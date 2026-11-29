@@ -55,57 +55,70 @@ function authHeaders(): HeadersInit {
   return headers;
 }
 
+// --- Instant Stream Prewarm Queue (deduplicated & batched for 0ms playback start) ---
+const warmedSongTimestamps = new Map<number, number>();
+let pendingPrewarmIds = new Set<number>();
+let prewarmFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function prewarmSongs(songIds: number[]): void {
+  if (!songIds || songIds.length === 0) return;
+  const now = Date.now();
+  let added = false;
+  for (const id of songIds) {
+    if (!id || id <= 0) continue;
+    const last = warmedSongTimestamps.get(id) || 0;
+    if (now - last < 35 * 60 * 1000) continue; // Already warmed within last 35 min
+    warmedSongTimestamps.set(id, now);
+    pendingPrewarmIds.add(id);
+    added = true;
+  }
+  if (!added) return;
+
+  if (!prewarmFlushTimer) {
+    prewarmFlushTimer = setTimeout(() => {
+      prewarmFlushTimer = null;
+      const batch = Array.from(pendingPrewarmIds).slice(0, 12);
+      pendingPrewarmIds = new Set(Array.from(pendingPrewarmIds).slice(12));
+      if (batch.length > 0) {
+        fetch(`${STREAM_BASE}/api/stream/prewarm?ids=${batch.join(',')}`).catch(() => {});
+      }
+      if (pendingPrewarmIds.size > 0) {
+        prewarmSongs([]);
+      }
+    }, 80);
+  }
+}
+
 // --- Music Catalog API ---
 
 export async function fetchSongs(search = '', language = '', limit = 1000, offset = 0): Promise<Song[]> {
   try {
-    // If specific search, fetch single page directly
-    if (search || limit <= 100) {
-      const params = new URLSearchParams();
-      if (search) params.set('search', search);
-      if (language) params.set('language', language);
-      params.set('limit', limit.toString());
-      if (offset) params.set('offset', offset.toString());
+    // Single-request high-speed catalog fetch (avoids spawning 12 cold serverless lambdas!)
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (language) params.set('language', language);
+    params.set('limit', Math.min(limit, 1000).toString());
+    if (offset) params.set('offset', offset.toString());
 
-      const res = await fetch(`${API_BASE}/api/songs?${params.toString()}`, {
-        headers: authHeaders(),
-      });
-      if (!res.ok) throw new Error('Failed to fetch songs');
-      const data = await res.json();
-      return data.data || [];
-    }
-
-    // High-speed parallel page fetcher: retrieves entire 1100+ track catalog concurrently
-    const pageOffsets = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100];
-    const pagePromises = pageOffsets.map(async (pageOff) => {
-      try {
-        const params = new URLSearchParams();
-        if (language) params.set('language', language);
-        params.set('limit', '100');
-        params.set('offset', pageOff.toString());
-
-        const res = await fetch(`${API_BASE}/api/songs?${params.toString()}`, {
-          headers: authHeaders(),
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return (data.data || []) as Song[];
-      } catch {
-        return [] as Song[];
-      }
+    const res = await fetch(`${API_BASE}/api/songs?${params.toString()}`, {
+      headers: authHeaders(),
     });
+    if (!res.ok) throw new Error('Failed to fetch songs');
+    const json = await res.json();
+    const firstPage = (json.data || []) as Song[];
+    const total = Number(json.total || firstPage.length);
 
-    const pages = await Promise.all(pagePromises);
-    const map = new Map<number, Song>();
-    for (const page of pages) {
-      for (const song of page) {
-        if (!map.has(song.id)) {
-          map.set(song.id, song);
-        }
-      }
+    if (search || limit <= 1000 || firstPage.length >= total || firstPage.length < 1000) {
+      return firstPage;
     }
 
-    return Array.from(map.values());
+    // Only fetch extra pages if catalog ever grows past 1000 songs
+    const extraRes = await fetch(`${API_BASE}/api/songs?limit=1000&offset=1000`, {
+      headers: authHeaders(),
+    });
+    if (!extraRes.ok) return firstPage;
+    const extraJson = await extraRes.json();
+    return [...firstPage, ...((extraJson.data || []) as Song[])];
   } catch (err) {
     console.warn('[API fetchSongs Error]:', err);
     return [];

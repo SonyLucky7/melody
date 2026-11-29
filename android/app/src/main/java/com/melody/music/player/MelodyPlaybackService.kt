@@ -152,13 +152,13 @@ class MelodyPlaybackService : MediaSessionService() {
         val defaultDataSourceFactory = DefaultDataSource.Factory(this, cachedHttpFactory)
         val smartDataSourceFactory = DataSource.Factory { defaultDataSourceFactory.createDataSource() }
 
-        // 3. Anti-Cut LoadControl: 30s–120s ahead buffer so network dips never cut audio mid-song
+        // 3. Instant-Start Anti-Cut LoadControl: starts audio in ~350ms while buffering up to 2 min ahead!
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 /* minBufferMs = */ 30_000,
                 /* maxBufferMs = */ 120_000,
-                /* bufferForPlaybackMs = */ 1_500,
-                /* bufferForPlaybackAfterRebufferMs = */ 2_500
+                /* bufferForPlaybackMs = */ 350,
+                /* bufferForPlaybackAfterRebufferMs = */ 1_200
             )
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()

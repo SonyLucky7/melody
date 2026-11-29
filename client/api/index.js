@@ -6,13 +6,53 @@ import jwt from 'jsonwebtoken';
 
 const { Pool } = pg;
 
-const DIRECT_CHUNK_BYTES = 1536 * 1024; // 1.5 MB per HTTP 206 chunk (3x below Vercel's 4.5 MB limit!)
+const INITIAL_BURST_BYTES = 384 * 1024; // 384 KB (~12s of 256kbps audio) for instant playback start!
+const DIRECT_CHUNK_BYTES = 1536 * 1024; // 1.5 MB per steady-state HTTP 206 chunk (3x below Vercel's 4.5 MB limit!)
 const telegramAgent = new https.Agent({ keepAlive: true, maxSockets: 64, timeout: 60000 });
 
 let pool = null;
 const songMetaCache = new Map();
 const tgUrlCache = new Map();
 const fileBotAffinity = new Map();
+let catalogLoadedAt = 0;
+let catalogLoadPromise = null;
+
+async function ensureCatalogCached(db) {
+  if (catalogLoadedAt > Date.now() - 5 * 60 * 1000 && songMetaCache.size > 0) return;
+  if (catalogLoadPromise) return await catalogLoadPromise;
+
+  const tokens = getBotTokens();
+  catalogLoadPromise = db
+    .query(
+      'SELECT id, file_size_bytes, telegram_file_id, r2_url, r2_key, tg_file_path, tg_bot_index, tg_path_expires_at FROM songs'
+    )
+    .then((r) => {
+      const now = Date.now();
+      const metaExp = now + 5 * 60 * 1000;
+      for (const row of r.rows) {
+        songMetaCache.set(row.id, { ...row, expiresAt: metaExp });
+        if (row.tg_bot_index !== null && row.tg_bot_index !== undefined && row.tg_bot_index >= 0 && row.tg_bot_index < tokens.length) {
+          fileBotAffinity.set(row.telegram_file_id, Number(row.tg_bot_index));
+          if (row.tg_file_path && row.tg_path_expires_at) {
+            const pathExp = new Date(row.tg_path_expires_at).getTime();
+            if (pathExp > now + 60 * 1000) {
+              tgUrlCache.set(row.telegram_file_id, {
+                downloadUrl: `https://api.telegram.org/file/bot${tokens[Number(row.tg_bot_index)]}/${row.tg_file_path}`,
+                expiresAt: pathExp,
+              });
+            }
+          }
+        }
+      }
+      catalogLoadedAt = Date.now();
+    })
+    .catch(() => {})
+    .finally(() => {
+      catalogLoadPromise = null;
+    });
+
+  return await catalogLoadPromise;
+}
 
 function getPool() {
   if (pool) return pool;
@@ -212,12 +252,30 @@ function fetchTelegramJson(url) {
   });
 }
 
-async function resolveTelegramUrl(fileId) {
+async function resolveTelegramUrl(fileId, songId = null, awaitDbSave = false) {
   const cached = tgUrlCache.get(fileId);
   if (cached && cached.expiresAt > Date.now()) return cached.downloadUrl;
 
   const tokens = getBotTokens();
   if (tokens.length === 0) throw new Error('TELEGRAM_BOT_TOKENS not configured');
+
+  const persistPath = (idx, filePath) => {
+    if (!songId) return Promise.resolve();
+    const db = getPool();
+    if (!db) return Promise.resolve();
+    const cachedSong = songMetaCache.get(songId);
+    if (cachedSong) {
+      cachedSong.tg_file_path = filePath;
+      cachedSong.tg_bot_index = idx;
+      cachedSong.tg_path_expires_at = new Date(Date.now() + 50 * 60 * 1000).toISOString();
+    }
+    return db
+      .query(
+        `UPDATE songs SET tg_file_path = $1, tg_bot_index = $2, tg_path_expires_at = NOW() + INTERVAL '50 minutes' WHERE id = $3`,
+        [filePath, idx, songId]
+      )
+      .catch(() => {});
+  };
 
   const tryBot = async (idx) => {
     const token = tokens[idx];
@@ -225,9 +283,12 @@ async function resolveTelegramUrl(fileId) {
       `https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`
     );
     if (data && data.ok && data.result && data.result.file_path) {
-      const downloadUrl = `https://api.telegram.org/file/bot${token}/${data.result.file_path}`;
+      const filePath = data.result.file_path;
+      const downloadUrl = `https://api.telegram.org/file/bot${token}/${filePath}`;
       fileBotAffinity.set(fileId, idx);
-      tgUrlCache.set(fileId, { downloadUrl, expiresAt: Date.now() + 45 * 60 * 1000 });
+      tgUrlCache.set(fileId, { downloadUrl, expiresAt: Date.now() + 50 * 60 * 1000 });
+      const savePromise = persistPath(idx, filePath);
+      if (awaitDbSave) await savePromise;
       return downloadUrl;
     }
     throw new Error(data?.description || 'getFile failed');
@@ -250,13 +311,18 @@ async function handleStream(req, res, songId, forceTelegram = false) {
   const isHead = req.method === 'HEAD';
   let song = songMetaCache.get(songId);
   if (!song || song.expiresAt <= Date.now()) {
-    const r = await db.query(
-      'SELECT id, title, artist, file_size_bytes, telegram_file_id, r2_url, r2_key FROM songs WHERE id = $1',
-      [songId]
-    );
-    if (r.rows.length === 0) return sendJson(res, 404, { error: 'SONG_NOT_FOUND', message: 'Song not found.' });
-    song = { ...r.rows[0], expiresAt: Date.now() + 5 * 60 * 1000 };
-    songMetaCache.set(songId, song);
+    // Load entire 859-song catalog stream metadata once (~90 KB) so every subsequent track is a 0ms RAM hit!
+    await ensureCatalogCached(db);
+    song = songMetaCache.get(songId);
+    if (!song) {
+      const r = await db.query(
+        'SELECT id, file_size_bytes, telegram_file_id, r2_url, r2_key, tg_file_path, tg_bot_index, tg_path_expires_at FROM songs WHERE id = $1',
+        [songId]
+      );
+      if (r.rows.length === 0) return sendJson(res, 404, { error: 'SONG_NOT_FOUND', message: 'Song not found.' });
+      song = { ...r.rows[0], expiresAt: Date.now() + 5 * 60 * 1000 };
+      songMetaCache.set(songId, song);
+    }
   }
 
   // Hybrid Fast Path: Cloudflare R2 Global Edge (₹0 unlimited egress, 0ms seek, zero Vercel payload cap!)
@@ -310,28 +376,35 @@ async function handleStream(req, res, songId, forceTelegram = false) {
   }
 
   const proxyAttempt = async (attempt) => {
-    const downloadUrl = await resolveTelegramUrl(song.telegram_file_id);
+    const wasUrlCached = Boolean(
+      tgUrlCache.get(song.telegram_file_id)?.expiresAt > Date.now()
+    );
+    const downloadUrl = await resolveTelegramUrl(song.telegram_file_id, songId, false);
     let rangeHeader = req.headers.range ? String(req.headers.range).trim() : '';
 
-    // Cap EVERY chunk to <= 1.5 MB so Vercel's 4.5 MB payload cap is never hit!
-    if (totalBytes > DIRECT_CHUNK_BYTES) {
+    // Adaptive Fast-Start Chunking:
+    // - Open-ended start from byte 0 ("bytes=0-" or no Range): burst first 384 KB (~12s audio) for instant start!
+    // - Explicit end range (e.g. offline downloader) or mid-song chunks (start > 0): full 1.5 MB cruise slices!
+    if (totalBytes > INITIAL_BURST_BYTES) {
       if (rangeHeader) {
         const m = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader);
         if (m) {
           const start = Math.max(0, parseInt(m[1], 10) || 0);
-          const reqEnd = m[2] ? parseInt(m[2], 10) : totalBytes - 1;
+          const hasExplicitEnd = Boolean(m[2]);
+          const chunkCap = start === 0 && !hasExplicitEnd ? INITIAL_BURST_BYTES : DIRECT_CHUNK_BYTES;
+          const reqEnd = hasExplicitEnd ? parseInt(m[2], 10) : totalBytes - 1;
           const clampedEnd = Math.min(reqEnd, totalBytes - 1);
-          const cappedEnd = Math.min(clampedEnd, start + DIRECT_CHUNK_BYTES - 1);
+          const cappedEnd = Math.min(clampedEnd, start + chunkCap - 1);
           if (start < totalBytes && cappedEnd >= start) {
             rangeHeader = `bytes=${start}-${cappedEnd}`;
           }
         }
       } else {
-        rangeHeader = `bytes=0-${DIRECT_CHUNK_BYTES - 1}`;
+        rangeHeader = `bytes=0-${INITIAL_BURST_BYTES - 1}`;
       }
     }
 
-    const headers = { 'User-Agent': 'MelodyVercelEdge/1.2.6' };
+    const headers = { 'User-Agent': 'MelodyVercelEdge/1.2.8' };
     if (rangeHeader) headers.Range = rangeHeader;
 
     const proto = downloadUrl.startsWith('https') ? https : http;
@@ -342,7 +415,7 @@ async function handleStream(req, res, songId, forceTelegram = false) {
           tgRes.resume();
           if (attempt === 0) {
             tgUrlCache.delete(song.telegram_file_id);
-            fileBotAffinity.delete(song.telegram_file_id);
+            song.tg_file_path = null;
             proxyAttempt(1).then(resolve).catch(reject);
             return;
           }
@@ -357,6 +430,7 @@ async function handleStream(req, res, songId, forceTelegram = false) {
           'Cache-Control': 'public, max-age=86400, s-maxage=86400, immutable',
           'X-Accel-Buffering': 'no',
           'X-Melody-Storage': 'telegram-pool',
+          'X-Melody-Url-Cache': wasUrlCached ? 'hit' : 'miss',
         };
         if (tgRes.headers['content-range']) outHeaders['Content-Range'] = tgRes.headers['content-range'];
         if (tgRes.headers['content-length']) outHeaders['Content-Length'] = tgRes.headers['content-length'];
@@ -457,7 +531,7 @@ export default async function handler(req, res) {
       const totalGb = Number((Number(check.rows[0]?.total_bytes || 0) / 1073741824).toFixed(2));
       return sendJson(res, 200, {
         status: 'healthy',
-        version: '1.2.7-hybrid-r2-telegram',
+        version: '1.2.8-bom1-instant-start',
         runtime: 'vercel-serverless',
         database: 'connected',
         songsCount: total,
@@ -474,16 +548,50 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Audio Stream & Prewarm
+    // 2. Audio Stream & Prewarm (Single + Batch Prewarm for instant Spotify-speed playback!)
+    if ((pathname === '/api/stream/prewarm' || pathname === '/stream/prewarm') && method === 'GET') {
+      const idsParam = (urlObj.searchParams.get('ids') || '').trim();
+      const ids = Array.from(
+        new Set(
+          idsParam
+            .split(',')
+            .map((x) => parseInt(x.trim(), 10))
+            .filter((n) => Number.isFinite(n) && n > 0)
+        )
+      ).slice(0, 12);
+
+      if (ids.length === 0) return sendJson(res, 200, { success: true, warmed: 0 });
+      await ensureCatalogCached(db);
+
+      let warmed = 0;
+      await Promise.all(
+        ids.map(async (id) => {
+          const s = songMetaCache.get(id);
+          if (!s || s.r2_url || !s.telegram_file_id) return;
+          const cached = tgUrlCache.get(s.telegram_file_id);
+          if (cached && cached.expiresAt > Date.now() + 5 * 60 * 1000) {
+            warmed++;
+            return;
+          }
+          try {
+            await resolveTelegramUrl(s.telegram_file_id, id, true);
+            warmed++;
+          } catch {}
+        })
+      );
+      return sendJson(res, 200, { success: true, requested: ids.length, warmed });
+    }
+
     let m = pathname.match(/^\/(?:api\/)?stream\/(\d+)\/prewarm$/);
     if (m && method === 'GET') {
       const id = parseInt(m[1], 10);
-      const r = await db.query('SELECT telegram_file_id, r2_url FROM songs WHERE id = $1', [id]);
-      if (r.rows[0]?.r2_url) {
+      await ensureCatalogCached(db);
+      const s = songMetaCache.get(id);
+      if (s?.r2_url) {
         return sendJson(res, 200, { success: true, songId: id, storage: 'cloudflare-r2' });
       }
-      if (r.rows[0]?.telegram_file_id) {
-        resolveTelegramUrl(r.rows[0].telegram_file_id).catch(() => {});
+      if (s?.telegram_file_id) {
+        await resolveTelegramUrl(s.telegram_file_id, id, true).catch(() => {});
       }
       return sendJson(res, 200, { success: true, songId: id, storage: 'telegram-pool' });
     }

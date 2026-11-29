@@ -30,6 +30,7 @@ import {
   clearUserProfile,
   fetchDevices,
   activateLicence,
+  prewarmSongs,
   UserProfile,
 } from './services/api';
 import { Song, Playlist, ActiveDevice } from './types';
@@ -372,6 +373,13 @@ export const App: React.FC = () => {
     }
   }, [songs, currentView, selectedPlaylist, playlistSongs.length]);
 
+  // Silently pre-warm top 10 tracks of the currently viewed playlist so tapping any song plays instantly!
+  useEffect(() => {
+    if (currentView === 'playlist' && playlistSongs.length > 0) {
+      prewarmSongs(playlistSongs.slice(0, 10).map((s) => s.id));
+    }
+  }, [currentView, playlistSongs]);
+
   useEffect(() => {
     loadCatalog();
     checkUrlActivation();
@@ -421,6 +429,9 @@ export const App: React.FC = () => {
     ]);
 
     setSongs(fetchedSongs);
+    if (fetchedSongs.length > 0) {
+      prewarmSongs(fetchedSongs.slice(0, 10).map((s) => s.id));
+    }
 
     // Merge public playlists with fetched ones
     const playlistMap = new Map<number, Playlist>();

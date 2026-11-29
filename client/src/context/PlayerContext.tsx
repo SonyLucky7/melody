@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useRef, useEffect, ReactNode, useCallback } from 'react';
 import { Song } from '../types';
-import { STREAM_BASE, recordPlayback, fetchFavourites, addFavourite, removeFavourite } from '../services/api';
+import { STREAM_BASE, recordPlayback, fetchFavourites, addFavourite, removeFavourite, prewarmSongs } from '../services/api';
 import {
   OfflineTrack,
   getOfflineSong,
@@ -522,12 +522,9 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           return;
         }
 
-        if (attempt === 1 && typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
-          const altUrl = targetSrc.includes('onrender.com')
-            ? `/api/stream/${song.id}?r=${Date.now()}`
-            : `https://melody-mzsm.onrender.com/api/stream/${song.id}?r=${Date.now()}`;
-          console.warn(`[Melody Stream] Failing over for track #${song.id} at ${savedPos.toFixed(1)}s...`);
-          setTimeout(() => reloadAtSavedTime(altUrl, savedPos), 450);
+        if (attempt === 1) {
+          console.warn(`[Melody Stream] Retrying track #${song.id} at ${savedPos.toFixed(1)}s (retry 2)...`);
+          setTimeout(() => reloadAtSavedTime(`${streamUrl}?r=${Date.now()}`, savedPos), 450);
           return;
         }
 
@@ -566,17 +563,18 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       // Async record stats in background
       recordPlayback(song.id).catch(() => {});
 
-      // Lightweight server-side Telegram URL pre-warm ONLY (zero extra audio bandwidth / no 429 overload)
+      // Lightweight server-side Telegram URL pre-warm for next 2 tracks in queue (instant Next skip!)
       const activeList = isShuffleRef.current && shuffledQueueRef.current.length > 0
         ? shuffledQueueRef.current
         : (queueList || queueRef.current);
       const currentIdx = activeList.findIndex((s) => s.id === song.id);
       if (activeList.length > 1 && currentIdx !== -1) {
-        const nextIdx = (currentIdx + 1) % activeList.length;
-        const nextSong = activeList[nextIdx];
-        if (nextSong && nextSong.id !== song.id) {
-          fetch(`${STREAM_BASE}/api/stream/${nextSong.id}/prewarm`).catch(() => {});
+        const nextIds: number[] = [];
+        for (let step = 1; step <= 2 && step < activeList.length; step++) {
+          const cand = activeList[(currentIdx + step) % activeList.length];
+          if (cand && cand.id !== song.id) nextIds.push(cand.id);
         }
+        if (nextIds.length > 0) prewarmSongs(nextIds);
       }
     } catch (err) {
       if (requestId !== playRequestIdRef.current) return;

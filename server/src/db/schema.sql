@@ -25,11 +25,17 @@ CREATE TABLE IF NOT EXISTS songs (
   cover_url VARCHAR(500),
   r2_url TEXT,
   r2_key TEXT,
+  tg_file_path TEXT,
+  tg_bot_index SMALLINT,
+  tg_path_expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 ALTER TABLE songs ADD COLUMN IF NOT EXISTS r2_url TEXT;
 ALTER TABLE songs ADD COLUMN IF NOT EXISTS r2_key TEXT;
+ALTER TABLE songs ADD COLUMN IF NOT EXISTS tg_file_path TEXT;
+ALTER TABLE songs ADD COLUMN IF NOT EXISTS tg_bot_index SMALLINT;
+ALTER TABLE songs ADD COLUMN IF NOT EXISTS tg_path_expires_at TIMESTAMPTZ;
 
 -- Search Index on lower-cased title, artist, and language
 CREATE INDEX IF NOT EXISTS idx_songs_search ON songs (LOWER(title), LOWER(artist), LOWER(language));

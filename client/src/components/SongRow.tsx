@@ -2,7 +2,7 @@ import React from 'react';
 import { Play, Pause, Heart, Loader2, ListPlus, Trash2 } from 'lucide-react';
 import { Song } from '../types';
 import { usePlayer } from '../context/PlayerContext';
-import { getFullCoverUrl } from '../services/api';
+import { getFullCoverUrl, prewarmSongs } from '../services/api';
 
 interface SongRowProps {
   index: number;
@@ -51,6 +51,8 @@ export const SongRow: React.FC<SongRowProps> = ({
   return (
     <div
       onClick={handleRowClick}
+      onMouseEnter={() => prewarmSongs([song.id])}
+      onTouchStart={() => prewarmSongs([song.id])}
       className={`group flex items-center justify-between px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-md cursor-pointer transition-colors ${
         isCurrent ? 'bg-white/10' : 'hover:bg-white/5'
       }`}

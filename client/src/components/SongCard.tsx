@@ -2,7 +2,7 @@ import React from 'react';
 import { Play, Pause, Loader2, ListPlus } from 'lucide-react';
 import { Song } from '../types';
 import { usePlayer } from '../context/PlayerContext';
-import { getFullCoverUrl } from '../services/api';
+import { getFullCoverUrl, prewarmSongs } from '../services/api';
 
 interface SongCardProps {
   song: Song;
@@ -33,6 +33,8 @@ export const SongCard: React.FC<SongCardProps> = ({ song, queueContext, onSelect
   return (
     <div
       onClick={handleCardClick}
+      onMouseEnter={() => prewarmSongs([song.id])}
+      onTouchStart={() => prewarmSongs([song.id])}
       className="group relative p-3.5 bg-[#181818] hover:bg-[#282828] rounded-md transition-all duration-300 cursor-pointer shadow-md flex flex-col"
     >
       <div className="relative aspect-square w-full rounded-md overflow-hidden bg-gradient-to-br from-neutral-800 to-neutral-900 mb-3 shadow-lg">
