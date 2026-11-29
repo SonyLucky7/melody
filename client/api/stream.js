@@ -17,8 +17,8 @@ function getPool() {
   pool = new Pool({
     connectionString: sanitized,
     ssl: { rejectUnauthorized: false },
-    max: 3,
-    idleTimeoutMillis: 15000,
+    max: 2,
+    idleTimeoutMillis: 5000,
     connectionTimeoutMillis: 8000,
     allowExitOnIdle: true,
   });
