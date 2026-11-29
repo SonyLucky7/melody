@@ -4,10 +4,18 @@ import { query } from '../db/client';
 
 export const CURATED_PLAYLISTS = [
   {
+    id: 15,
+    name: 'A Hindi',
+    description: 'Jhume Re Gori, Afghan Jalebi, Chikni Chameli, Dholida, Pinga, Ghoomar, Nagada Sang Dhol & Bollywood hits.',
+    total_songs: 10,
+    cover_url: 'https://mosaic.scdn.co/640/ab67616d00001e0209da21afe2776c8de40a80c5ab67616d00001e027037561f1e7a2c5ff3cd0a38ab67616d00001e028cc367c22cb50f8e2d0f9777ab67616d00001e02d54393280e88a142bf31265f',
+    query: `SELECT s.id, s.title, s.artist, s.album, s.language, s.duration_seconds, s.cover_url FROM playlist_songs ps JOIN songs s ON s.id = ps.song_id WHERE ps.playlist_id = 15 ORDER BY ps.position ASC, ps.song_id ASC`,
+  },
+  {
     id: 14,
     name: 'A Telugu',
-    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Emai Poyave, Hoyna Hoyna & Telugu melodies.',
-    total_songs: 25,
+    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Othaiyadi Pathayila, Vazhithunaiye, Katchi Sera, Aasa Kooda & South melodies.',
+    total_songs: 34,
     cover_url: 'https://mosaic.scdn.co/640/ab67616d00001e02455b426149833ff977f81656ab67616d00001e027e23cd1ca5abcf039d176f08ab67616d00001e027fe12eefb56610912fa8f9b4ab67616d00001e0284351604b643064b97982db5',
     query: `SELECT s.id, s.title, s.artist, s.album, s.language, s.duration_seconds, s.cover_url FROM playlist_songs ps JOIN songs s ON s.id = ps.song_id WHERE ps.playlist_id = 14 ORDER BY ps.position ASC, ps.song_id ASC`,
   },

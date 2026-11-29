@@ -202,6 +202,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const stallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const midSongRetryCountRef = useRef<number>(0);
   const lastRecoveredTimeRef = useRef<number>(0);
+  const handleNextTrackRef = useRef<(isNaturalEnd?: boolean) => void>(() => {});
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -633,6 +634,11 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }
   }, [playSong]);
 
+  // Keep handleNextTrackRef synced without ever tearing down the <audio> element!
+  useEffect(() => {
+    handleNextTrackRef.current = handleNextTrack;
+  }, [handleNextTrack]);
+
   // Previous Track Logic
   const handlePrevTrack = useCallback(() => {
     const audio = audioRef.current;
@@ -777,8 +783,50 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
     const handleEnded = () => {
       clearStallWatchdog();
-      // Autoplay: trigger next track using freshest ref state
-      handleNextTrack(true);
+      const curSong = currentSongRef.current;
+      const expectedSec =
+        curSong && curSong.duration_seconds > 15
+          ? curSong.duration_seconds
+          : Number.isFinite(audio.duration) && audio.duration > 15
+            ? audio.duration
+            : 0;
+      const playedSec = audio.currentTime > 1 ? audio.currentTime : lastRecoveredTimeRef.current;
+
+      // Guard against premature EOF/network-drop auto-skipping (especially noticeable in Shuffle mode!):
+      // If stream ended >6s before the real song duration, seamlessly resume THIS track instead of skipping!
+      if (
+        curSong &&
+        expectedSec > 15 &&
+        playedSec > 1 &&
+        playedSec < expectedSec - 6 &&
+        !userPausedRef.current &&
+        midSongRetryCountRef.current < 3
+      ) {
+        midSongRetryCountRef.current++;
+        lastRecoveredTimeRef.current = playedSec;
+        const activeReqId = playRequestIdRef.current;
+        console.warn(
+          `[Melody Anti-Skip Guard] Premature EOF on "${curSong.title}" at ${playedSec.toFixed(1)}s / ${expectedSec}s — resuming cleanly instead of skipping!`
+        );
+        const resumeUrl = `${STREAM_BASE}/api/stream/${curSong.id}?r=${Date.now()}`;
+        audio.src = resumeUrl;
+        const onReady = () => {
+          audio.removeEventListener('loadedmetadata', onReady);
+          if (activeReqId !== playRequestIdRef.current || userPausedRef.current) return;
+          if (playedSec > 1 && Number.isFinite(audio.duration) && playedSec < audio.duration - 1) {
+            try {
+              audio.currentTime = playedSec;
+            } catch {}
+          }
+          audio.play().catch(() => {});
+        };
+        audio.addEventListener('loadedmetadata', onReady, { once: true });
+        audio.load();
+        return;
+      }
+
+      // Genuine track completion: advance to next track using freshest ref state
+      handleNextTrackRef.current(true);
     };
 
     const handleVisibility = () => {
@@ -829,7 +877,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       audio.removeEventListener('error', handleError);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [handleNextTrack]);
+  }, []);
 
   // Update Media Session API for Lockscreen and OS media controls
   useEffect(() => {

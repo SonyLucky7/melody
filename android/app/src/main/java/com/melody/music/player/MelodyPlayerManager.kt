@@ -105,6 +105,35 @@ object MelodyPlayerManager {
         playbackService.player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 val mediaId = mediaItem?.mediaId?.toLongOrNull()
+                val prevSong = _currentSong.value
+                val prevDurMs = _durationMs.value
+
+                // Anti-Skip Guard: If ExoPlayer auto-advanced prematurely due to a transient stream EOF
+                // (e.g. >8s before track end), recover the interrupted track at its exact saved timestamp!
+                if (
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO &&
+                    prevSong != null &&
+                    mediaId != null &&
+                    mediaId != prevSong.id &&
+                    prevDurMs > 20_000L &&
+                    lastKnownPositionMs in 2_000L..(prevDurMs - 8_000L) &&
+                    retryCountForCurrentSong < 3 &&
+                    MelodyDownloadManager.getLocalFile(prevSong.id) == null
+                ) {
+                    retryCountForCurrentSong++
+                    val resumeAt = lastKnownPositionMs
+                    _isBuffering.value = true
+                    scope.launch {
+                        startPlaybackInternal(
+                            song = prevSong,
+                            useFallbackEdge = false,
+                            resumePositionMs = resumeAt,
+                            cacheBust = true
+                        )
+                    }
+                    return
+                }
+
                 if (mediaId != null) {
                     val matched = _queue.value.find { it.id == mediaId }
                         ?: originalQueue.find { it.id == mediaId }

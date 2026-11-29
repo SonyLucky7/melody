@@ -8,6 +8,10 @@
     "api/index.js": {
       "maxDuration": 30,
       "memory": 1024
+    },
+    "api/stream.js": {
+      "maxDuration": 60,
+      "memory": 1024
     }
   },
   "redirects": [
@@ -29,11 +33,15 @@
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/index"
+      "source": "/api/stream/:path*",
+      "destination": "/api/stream"
     },
     {
       "source": "/stream/:path*",
+      "destination": "/api/stream"
+    },
+    {
+      "source": "/api/:path*",
       "destination": "/api/index"
     },
     {
