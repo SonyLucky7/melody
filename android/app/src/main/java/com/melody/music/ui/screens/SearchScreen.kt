@@ -124,12 +124,12 @@ fun SearchScreen(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MelodyCard,
-                unfocusedContainerColor = MelodyCard,
-                focusedBorderColor = MelodyPrimary,
-                unfocusedBorderColor = Color.Transparent,
+                focusedContainerColor = Color(0x18FFFFFF),
+                unfocusedContainerColor = Color(0x12FFFFFF),
+                focusedBorderColor = MelodyGlassHighlight,
+                unfocusedBorderColor = MelodyGlassBorder,
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White
             ),

@@ -1,6 +1,7 @@
 package com.melody.music.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -152,7 +154,12 @@ fun HomeScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MelodyBg)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFF141122), Color(0xFF0A0B12), MelodyBg)
+                )
+            )
+            .statusBarsPadding()
             .padding(horizontal = 16.dp)
     ) {
         item {
@@ -444,17 +451,23 @@ fun PlaylistCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val cardShape = RoundedCornerShape(18.dp)
     Column(
         modifier = modifier
-            .width(140.dp)
+            .width(148.dp)
+            .clip(cardShape)
+            .background(Color(0x12FFFFFF))
+            .border(0.75.dp, MelodyGlassBorder, cardShape)
             .clickable { onClick() }
+            .padding(9.dp)
     ) {
         AsyncImage(
             model = playlist.coverUrl ?: "https://melody-chi-nine.vercel.app/Melody-Logo-512.png",
             contentDescription = playlist.name,
             modifier = Modifier
-                .size(140.dp)
-                .clip(RoundedCornerShape(8.dp)),
+                .size(130.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(0.5.dp, Color(0x26FFFFFF), RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -462,12 +475,12 @@ fun PlaylistCard(
             text = playlist.name,
             color = Color.White,
             fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = playlist.description ?: "${playlist.totalSongs ?: 0} tracks • 320k Free",
+            text = playlist.description ?: "${playlist.totalSongs ?: 0} tracks",
             color = MelodyTextSecondary,
             fontSize = 11.sp,
             lineHeight = 14.sp,
@@ -479,24 +492,28 @@ fun PlaylistCard(
 
 @Composable
 fun QuickPickCard(song: Song, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(MelodyCard)
+            .clip(shape)
+            .background(Color(0x14FFFFFF))
+            .border(0.75.dp, MelodyGlassBorder, shape)
             .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
             model = song.getFullCoverUrl(),
             contentDescription = song.title,
-            modifier = Modifier.size(54.dp),
+            modifier = Modifier
+                .size(54.dp)
+                .clip(RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)),
             contentScale = ContentScale.Crop
         )
         Text(
             text = song.title,
             color = Color.White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 10.dp)
@@ -522,19 +539,25 @@ fun SongListItem(
     val isDownloading = downloadingIds.contains(song.id)
     val downloadPct = progressMap[song.id]
 
+    val rowShape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isCurrent) Color(0x1FA855F7) else Color.Transparent)
+            .clip(rowShape)
+            .background(if (isCurrent) Color(0x1FFFFFFF) else Color(0x0AFFFFFF))
+            .border(
+                width = if (isCurrent) 1.dp else 0.5.dp,
+                color = if (isCurrent) MelodyGlassHighlight else Color(0x10FFFFFF),
+                shape = rowShape
+            )
             .clickable { onClick() }
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(6.dp)),
+                .clip(RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(

@@ -92,11 +92,18 @@ data class Playlist(
 
 val PUBLIC_PLAYLISTS = listOf(
     Playlist(
+        15L,
+        "A Hindi",
+        10,
+        "https://mosaic.scdn.co/640/ab67616d00001e0209da21afe2776c8de40a80c5ab67616d00001e027037561f1e7a2c5ff3cd0a38ab67616d00001e028cc367c22cb50f8e2d0f9777ab67616d00001e02d54393280e88a142bf31265f",
+        "Jhume Re Gori, Afghan Jalebi, Chikni Chameli, Dholida, Pinga, Ghoomar, Nagada Sang Dhol & Bollywood hits."
+    ),
+    Playlist(
         14L,
         "A Telugu",
-        25,
+        34,
         "https://mosaic.scdn.co/640/ab67616d00001e02455b426149833ff977f81656ab67616d00001e027e23cd1ca5abcf039d176f08ab67616d00001e027fe12eefb56610912fa8f9b4ab67616d00001e0284351604b643064b97982db5",
-        "Vennelave Vennelave, Maate Vinadhuga, Inthandham, Emai Poyave, Hoyna Hoyna & Telugu melodies."
+        "Vennelave Vennelave, Maate Vinadhuga, Inthandham, Othaiyadi Pathayila, Vazhithunaiye, Katchi Sera & South melodies."
     ),
     Playlist(
         13L,
@@ -222,6 +229,11 @@ fun getPlaylistSongsFallback(playlist: Playlist, allSongs: List<Song>): List<Son
     val nameLower = playlist.name.lowercase()
     val id = playlist.id
     return when {
+        id == 15L || nameLower == "a hindi" ->
+            allSongs.filter {
+                it.album?.equals("A Hindi", ignoreCase = true) == true ||
+                it.title.contains("chikni chameli", ignoreCase = true)
+            }
         id == 14L || nameLower == "a telugu" || nameLower == "adithi" ->
             allSongs.filter {
                 it.album?.equals("A Telugu", ignoreCase = true) == true ||

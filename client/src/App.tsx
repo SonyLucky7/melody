@@ -361,7 +361,7 @@ export const App: React.FC = () => {
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
 
-  const { playSong, favourites, refreshFavourites } = usePlayer();
+  const { currentSong, playSong, favourites, refreshFavourites } = usePlayer();
 
   // Keep Liked Songs list 100% synchronized in real time with PlayerContext favourites Set
   const syncedLikedSongs = React.useMemo(() => {
@@ -628,14 +628,39 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-black text-white select-none">
-      {/* 0. Mobile Top Dismissible App Install Banner (Spotify mobile web pattern) */}
+    <div className="relative flex flex-col h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-[#07080d] text-white select-none">
+      {/* Ambient Living iOS Liquid Glass Backdrop (Dynamic Blurred Album Aura + Calm Studio Mesh) */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div
+          className="absolute -top-28 -left-24 w-[480px] h-[480px] rounded-full opacity-25 blur-[130px]"
+          style={{ background: 'radial-gradient(circle, rgba(191,90,242,0.55) 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute -bottom-32 -right-24 w-[520px] h-[520px] rounded-full opacity-20 blur-[140px]"
+          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.45) 0%, transparent 70%)' }}
+        />
+        {currentSong?.cover_url && (
+          <div
+            className="absolute inset-0 bg-cover bg-center scale-125 blur-[110px] saturate-[1.45] opacity-[0.26] transition-all duration-1000"
+            style={{ backgroundImage: `url(${getFullCoverUrl(currentSong.cover_url)})` }}
+          />
+        )}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 80% at 50% 15%, rgba(12,13,20,0.42) 0%, rgba(7,8,13,0.82) 72%, rgba(5,6,10,0.95) 100%)',
+          }}
+        />
+      </div>
+
+      {/* 0. Mobile Top Dismissible Frosted Glass App Banner */}
       {showMobileInstallBanner && (
-        <div className="md:hidden flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-purple-950 via-[#181818] to-neutral-900 border-b border-purple-500/20 text-white z-50 flex-shrink-0 animate-fade-in">
+        <div className="relative z-50 md:hidden flex items-center justify-between mx-2.5 mt-2 px-3 py-2 rounded-2xl ios-glass-dock text-white flex-shrink-0 animate-fade-in">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setShowMobileInstallBanner(false)}
-              className="text-neutral-400 hover:text-white p-1 -ml-1 transition-colors flex-shrink-0"
+              className="text-white/50 hover:text-white p-1 -ml-1 transition-colors flex-shrink-0"
               title="Dismiss"
             >
               <X className="w-4 h-4" />
@@ -643,68 +668,66 @@ export const App: React.FC = () => {
             <img
               src="/Melody-AppIcon-1024.png"
               alt="Melody App"
-              className="w-7 h-7 rounded-lg shadow-md border border-white/10 flex-shrink-0 object-cover"
+              className="w-7 h-7 rounded-[9px] shadow-md ring-1 ring-white/15 flex-shrink-0 object-cover"
             />
             <div className="flex flex-col truncate">
-              <span className="text-[11px] font-bold text-white truncate flex items-center gap-1">
-                Melody Android App
-                <span className="px-1 py-0.2 text-[8px] rounded-full bg-purple-600/40 text-purple-300 font-mono">v1.2.6</span>
+              <span className="text-[11px] font-semibold text-white truncate flex items-center gap-1.5">
+                Melody App
+                <span className="px-1.5 py-0.5 text-[8px] rounded-full bg-white/10 text-white/80 font-mono">v1.2.8</span>
               </span>
-              <span className="text-[9px] text-purple-200/80 truncate">Free lossless 320k streaming & offline mode</span>
+              <span className="text-[10px] text-white/55 truncate">Lossless audio & offline mode</span>
             </div>
           </div>
           <button
             onClick={() => setIsDownloadModalOpen(true)}
-            className="flex-shrink-0 ml-2 px-3 py-1 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-black active:scale-95 transition-all shadow-lg flex items-center gap-1 cursor-pointer"
+            className="flex-shrink-0 ml-2 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#09090d] text-xs font-semibold active:scale-95 transition-all shadow-md flex items-center gap-1 cursor-pointer"
           >
-            <ArrowDownCircle className="w-3.5 h-3.5 text-black" />
-            <span>Install</span>
+            <ArrowDownCircle className="w-3.5 h-3.5" />
+            <span>Get</span>
           </button>
         </div>
       )}
 
-      {/* 1. Spotify Modern Full-Width Top Header Bar (Clean & Responsive on Mobile) */}
-      <header className="h-14 sm:h-16 px-3 md:px-6 bg-black flex items-center justify-between z-40 flex-shrink-0 select-none">
-        {/* Left: Melody Circular Brand Icon & Wordmark */}
+      {/* 1. Clean Translucent iOS Top Navigation Header */}
+      <header className="relative z-40 h-14 sm:h-16 px-3 sm:px-5 flex items-center justify-between flex-shrink-0 select-none">
+        {/* Left: Melody Brand Icon & Wordmark */}
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div 
             onClick={() => handleSelectView('home')} 
-            className="flex items-center gap-2 cursor-pointer group"
+            className="flex items-center gap-2.5 cursor-pointer group"
             title="Melody Home"
           >
             <img 
               src="/Melody-AppIcon-1024.png" 
               alt="Melody Logo" 
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform object-cover" 
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-[11px] shadow-lg shadow-black/40 ring-1 ring-white/15 group-hover:scale-105 transition-transform object-cover" 
             />
-            <span className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-1.5 leading-none">
+            <span className="text-base sm:text-[18px] font-bold tracking-[-0.025em] text-white flex items-center gap-1.5 leading-none">
               Melody
             </span>
           </div>
         </div>
 
-        {/* Center: Circular Home Button + Capsule Pill Search Bar (Desktop Only) */}
-        <div className="hidden sm:flex items-center gap-2 max-w-xl w-full justify-center px-1 sm:px-2">
-          {/* Circular Home Button */}
+        {/* Center: Frosted Home Pill + iOS Capsule Search Bar (Desktop) */}
+        <div className="hidden sm:flex items-center gap-2.5 max-w-xl w-full justify-center px-2">
           <button
             onClick={() => handleSelectView('home')}
-            className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all flex-shrink-0 cursor-pointer ${
+            className={`w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center transition-all flex-shrink-0 cursor-pointer ios-glass-pill active:scale-95 ${
               currentView === 'home'
-                ? 'bg-[#2a2a2a] text-white scale-105 shadow-md shadow-black/40'
-                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828] hover:scale-105'
+                ? 'bg-white/[0.16] text-white border-white/20'
+                : 'text-white/60 hover:text-white'
             }`}
             title="Home"
           >
-            <Home className="w-5 h-5 fill-current" />
+            <Home className="w-[18px] h-[18px]" />
           </button>
 
-          {/* Spotify Capsule Pill Search Bar */}
-          <div className="relative flex-1 max-w-[474px] group">
-            <div className="flex items-center h-10 md:h-12 bg-[#1f1f1f] hover:bg-[#282828] focus-within:bg-[#1f1f1f] border border-transparent focus-within:border-white/20 rounded-full px-3 md:px-4 transition-all shadow-inner">
-              <Search className="w-4 h-4 md:w-5 md:h-5 text-[#b3b3b3] group-hover:text-white flex-shrink-0 mr-2 md:mr-3 transition-colors" />
+          <div className="relative flex-1 max-w-[460px] group">
+            <div className="flex items-center h-10 md:h-11 ios-glass-pill focus-within:bg-white/[0.12] focus-within:border-white/25 rounded-full px-3.5 md:px-4 transition-all">
+              <Search className="w-4 h-4 text-white/50 group-hover:text-white/80 flex-shrink-0 mr-2.5 transition-colors" />
               <input
                 type="text"
-                placeholder="What do you want to play?"
+                placeholder="Search songs, artists, playlists..."
                 value={searchQuery}
                 onFocus={() => {
                   if (currentView !== 'search') handleSelectView('search');
@@ -713,100 +736,92 @@ export const App: React.FC = () => {
                   setSearchQuery(e.target.value);
                   if (currentView !== 'search') handleSelectView('search');
                 }}
-                className="w-full bg-transparent text-xs sm:text-sm text-white placeholder:text-[#b3b3b3] placeholder:font-normal outline-none"
+                className="w-full bg-transparent text-xs sm:text-[13px] text-white placeholder:text-white/45 outline-none"
               />
-              {/* Divider */}
-              <div className="hidden sm:block h-5 w-[1px] bg-white/20 mx-3 flex-shrink-0" />
-              {/* Browse Library Drawer Icon */}
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="text-white/45 hover:text-white p-1 mr-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <div className="hidden sm:block h-4 w-[1px] bg-white/15 mx-2.5 flex-shrink-0" />
               <button
                 onClick={() => handleSelectView('library')}
-                title="Browse Your Library"
-                className="hidden sm:block text-[#b3b3b3] hover:text-white transition-colors flex-shrink-0 p-1 cursor-pointer"
+                title="Browse Library"
+                className="hidden sm:block text-white/50 hover:text-white transition-colors flex-shrink-0 p-1 cursor-pointer"
               >
-                <FolderArchive className="w-5 h-5" />
+                <FolderArchive className="w-[18px] h-[18px]" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Right Section: Explore Premium, Install App, Bell, Users, Profile Avatar */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0" ref={profileMenuRef}>
-          {/* White Pill Button: Explore Premium (Desktop Only) */}
-          <button
-            onClick={userProfile ? () => setIsProfileModalOpen(true) : openLoginModal}
-            className="hidden md:flex items-center px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-200 text-sm font-bold tracking-tight transition-all hover:scale-105 active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
-          >
-            Explore Premium
-          </button>
-
-          {/* Install App Pill Button (Prominently visible on mobile & desktop - opens multi-platform modal) */}
+        {/* Right Section: Cohesive Frosted Glass Action Pills */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0" ref={profileMenuRef}>
           <button
             onClick={() => setIsDownloadModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white active:scale-95 text-[#09090d] text-xs sm:text-[13px] font-semibold shadow-[0_6px_20px_rgba(255,255,255,0.16)] transition-all whitespace-nowrap cursor-pointer"
             title="Download Melody for Android, TV, Windows, Mac & iOS"
           >
-            <ArrowDownCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-            <span className="hidden sm:inline">Install App</span>
-            <span className="sm:hidden">Install</span>
+            <ArrowDownCircle className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Get App</span>
+            <span className="sm:hidden">App</span>
           </button>
 
-          {/* Sponsor Melody Pill Button (GitHub Sponsors + Binance USDT BEP20) */}
           <button
             onClick={() => setIsSponsorModalOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pink-500/15 hover:bg-pink-500/25 active:scale-95 text-pink-200 hover:text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer border border-pink-500/30"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full ios-glass-pill active:scale-95 text-white/85 hover:text-white text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer"
             title="Sponsor Melody on GitHub or Binance USDT (BEP20)"
           >
-            <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 fill-pink-400" />
+            <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
             <span className="hidden sm:inline">Sponsor</span>
           </button>
 
-          {/* 24/7 Customer Support Button */}
           <button
             onClick={() => setIsSupportModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer border border-white/5"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full ios-glass-pill active:scale-95 text-white/80 hover:text-white text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer"
             title="Customer Support & Help"
           >
-            <Headphones className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400" />
+            <Headphones className="w-3.5 h-3.5 text-white/70" />
             <span className="hidden md:inline">Support</span>
           </button>
 
-          {/* Notification Bell */}
           <button
             onClick={() => setIsHelpOpen(true)}
-            className="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-[#b3b3b3] hover:text-white items-center justify-center transition-all cursor-pointer"
+            className="hidden sm:flex w-9 h-9 rounded-full ios-glass-pill text-white/65 hover:text-white items-center justify-center cursor-pointer active:scale-95"
             title="Updates & Help"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-4 h-4" />
           </button>
 
-          {/* Friends / Devices Activity */}
           <button
             onClick={() => setIsDevicesOpen(true)}
-            className="hidden md:flex w-10 h-10 rounded-full hover:bg-white/10 text-[#b3b3b3] hover:text-white items-center justify-center transition-all cursor-pointer"
+            className="hidden md:flex w-9 h-9 rounded-full ios-glass-pill text-white/65 hover:text-white items-center justify-center cursor-pointer active:scale-95"
             title="Active Devices & Sessions"
           >
-            <Users className="w-5 h-5" />
+            <Users className="w-4 h-4" />
           </button>
 
-          {/* User Profile Avatar with Blue Online Status Dot */}
+          {/* User Profile Glass Avatar */}
           <div className="relative">
             <button
               onClick={() => userProfile ? setIsProfileMenuOpen(!isProfileMenuOpen) : openLoginModal()}
-              className="relative w-9 h-9 rounded-full bg-[#242424] hover:bg-[#333333] border border-white/10 flex items-center justify-center cursor-pointer transition-transform hover:scale-105 shadow-md text-white font-bold text-xs"
+              className="relative w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center cursor-pointer active:scale-95 text-white font-semibold text-xs"
               title={userProfile ? `${userProfile.firstName} ${userProfile.surname}` : 'Log In / Profile'}
             >
               {userProfile ? (
                 <span>{getInitials()}</span>
               ) : (
-                <User className="w-4 h-4 text-[#b3b3b3]" />
+                <User className="w-4 h-4 text-white/75" />
               )}
-              {/* Online indicator dot */}
-              <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#3d91f4] border-2 border-black" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#30d158] ring-2 ring-[#07080d]" />
             </button>
 
-            {/* Profile Dropdown Menu */}
+            {/* Profile Frosted Glass Popover */}
             {isProfileMenuOpen && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#181824] border border-purple-500/20 shadow-2xl p-4 z-50 text-xs space-y-3 animate-fade-in">
+              <div className="absolute right-0 mt-2.5 w-72 rounded-[24px] ios-glass-sheet p-4 z-50 text-xs space-y-3 animate-fade-in">
                 {userProfile ? (
                   <>
                     <div className="flex items-center gap-3 pb-3 border-b border-white/5">
@@ -909,8 +924,8 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Workspace: Sidebar + Floating Spotify Rounded Card */}
-      <div className="flex flex-1 overflow-hidden px-1 sm:px-2 pb-1 sm:pb-2 gap-2">
+      {/* Main Workspace: Frosted Glass Sidebar + Floating Glass Canvas */}
+      <div className="relative z-10 flex flex-1 overflow-hidden px-2 sm:px-3 pb-1.5 gap-2.5">
         <Sidebar
           currentView={currentView}
           selectedArtist={selectedArtist}
@@ -927,26 +942,29 @@ export const App: React.FC = () => {
           userProfile={userProfile}
         />
 
-        {/* Main Content Area with Spotify Dark Gradient */}
-        <main className="flex-1 min-h-0 flex flex-col overflow-y-auto bg-gradient-to-b from-[#20202b] via-[#121212] to-[#121212] rounded-lg border border-white/5 overscroll-contain">
+        {/* Main Content Area: Floating iOS Translucent Glass Surface */}
+        <main className="flex-1 min-h-0 flex flex-col overflow-y-auto ios-glass-shell rounded-[24px] sm:rounded-[26px] overscroll-contain">
           {/* View Router */}
-          <div className="p-3 sm:p-6 flex-1 pb-44 md:pb-24 overflow-x-hidden">
-            {/* VIEW: HOME (Exact Spotify Dashboard) */}
+          <div className="p-4 sm:p-6 md:p-7 flex-1 pb-44 md:pb-24 overflow-x-hidden">
+            {/* VIEW: HOME */}
             {currentView === 'home' && (
-              <div className="space-y-6 sm:space-y-8">
-                {/* Time-of-day Spotify Greeting */}
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{getGreeting()}</h1>
+              <div className="space-y-7 sm:space-y-9">
+                {/* Editorial iOS Greeting */}
+                <div className="flex items-end justify-between">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-[-0.03em]">{getGreeting()}</h1>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/[0.09] text-[11px] font-medium text-white/60 tabular-nums">
+                    {songs.length} tracks
+                  </span>
                 </div>
 
-                {/* 1. Top 6 Spotify Quick-Picks Grid (Responsive anti-truncation grid) */}
+                {/* 1. Top 6 iOS Frosted Quick-Picks Grid */}
                 {songs.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                     {songs.slice(0, 6).map((song) => (
                       <div
                         key={song.id}
                         onClick={() => playSong(song, songs)}
-                        className="group flex items-center gap-3 bg-white/5 hover:bg-white/15 rounded-md overflow-hidden cursor-pointer transition-all border border-white/5 shadow-sm pr-3 h-14 sm:h-16 min-w-0"
+                        className="group flex items-center gap-3 ios-glass-card rounded-[16px] overflow-hidden cursor-pointer pr-3 h-14 sm:h-16 min-w-0"
                       >
                         <img
                           src={getFullCoverUrl(song.cover_url)}
@@ -956,21 +974,24 @@ export const App: React.FC = () => {
                           }}
                           className="w-14 h-14 sm:w-16 sm:h-16 object-cover flex-shrink-0"
                         />
-                        <span className="font-bold text-xs sm:text-sm truncate flex-1 min-w-0 leading-snug">{song.title}</span>
-                        <div className="hidden lg:flex w-9 h-9 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white items-center justify-center shadow-xl shadow-purple-900/30 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all flex-shrink-0">
-                          <Play className="w-4 h-4 fill-white ml-0.5" />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="font-semibold text-[13px] sm:text-sm text-white truncate tracking-[-0.01em]">{song.title}</span>
+                          <span className="text-[11px] text-white/50 truncate">{song.artist}</span>
+                        </div>
+                        <div className="hidden lg:flex w-8 h-8 rounded-full bg-white/95 hover:bg-white text-[#09090d] items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all flex-shrink-0">
+                          <Play className="w-3.5 h-3.5 fill-[#09090d] ml-0.5" />
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
 
-                {/* 2. Popular Artists Section (Spotify Circular Avatars - Zero Clipping on All Screens) */}
+                {/* 2. Popular Artists Section */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Popular Artists</h2>
-                      <p className="text-xs text-[#b3b3b3] mt-0.5">Explore discographies and top hits</p>
+                      <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.025em]">Popular Artists</h2>
+                      <p className="text-xs text-white/50 mt-0.5">Explore discographies and top hits</p>
                     </div>
                   </div>
 
@@ -985,26 +1006,26 @@ export const App: React.FC = () => {
                       <div
                         key={artist.name}
                         onClick={() => handleSelectView('artist', artist.name)}
-                        className="group p-3 sm:p-4 bg-[#181818] hover:bg-[#282828] rounded-md transition-all cursor-pointer flex flex-col items-center text-center relative min-w-0 overflow-hidden"
+                        className="group p-3.5 sm:p-4 ios-glass-card rounded-[22px] cursor-pointer flex flex-col items-center text-center relative min-w-0 overflow-hidden"
                       >
-                        <div className="relative aspect-square w-full max-w-[136px] rounded-full overflow-hidden bg-neutral-800 mb-3 shadow-xl">
+                        <div className="relative aspect-square w-full max-w-[128px] rounded-full overflow-hidden bg-white/[0.05] mb-3 shadow-xl ring-1 ring-white/15">
                           <img
                             src={artist.img}
                             alt={artist.name}
                             onError={(e) => {
                               (e.target as HTMLImageElement).src = '/Melody-Logo-512.png';
                             }}
-                            className="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-110 transition-all duration-300"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         </div>
                         <div className="w-full flex items-center justify-center gap-1 min-w-0 px-1">
-                          <span className="font-bold text-xs sm:text-sm text-white truncate" title={artist.name}>
+                          <span className="font-semibold text-xs sm:text-[13px] text-white truncate" title={artist.name}>
                             {artist.name}
                           </span>
-                          <CheckCircle2 className="w-3.5 h-3.5 fill-blue-500 text-white flex-shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 fill-[#0a84ff] text-white flex-shrink-0" />
                         </div>
-                        <span className="text-[10px] sm:text-xs text-[#b3b3b3] mt-0.5 font-medium truncate w-full">
-                          Artist &bull; {artist.count} Tracks
+                        <span className="text-[11px] text-white/50 mt-0.5 font-medium truncate w-full tabular-nums">
+                          {artist.count} tracks
                         </span>
                       </div>
                     ))}
@@ -1015,29 +1036,29 @@ export const App: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold text-white tracking-tight">Playlists & Collections</h2>
-                      <p className="text-xs text-[#b3b3b3] mt-0.5">Explore your curated mixes and uploaded playlists</p>
+                      <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.025em]">Playlists & Collections</h2>
+                      <p className="text-xs text-white/50 mt-0.5">Curated mixes and custom playlists</p>
                     </div>
                     <button
                       onClick={handleCreatePlaylist}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-white text-xs font-semibold active:scale-95 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>New Playlist</span>
+                      <span>New</span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-                    {/* Create New Playlist Card */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+                    {/* Create New Playlist Glass Card */}
                     <div
                       onClick={handleCreatePlaylist}
-                      className="group p-4 bg-[#181818] hover:bg-[#282828] rounded-md transition-all cursor-pointer flex flex-col items-center justify-center text-center aspect-square border-2 border-dashed border-white/10 hover:border-purple-500/50"
+                      className="group p-4 ios-glass-card rounded-[20px] cursor-pointer flex flex-col items-center justify-center text-center aspect-square border-dashed border-white/15 hover:border-white/30"
                     >
-                      <div className="w-14 h-14 rounded-full bg-purple-600/20 text-purple-400 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all shadow-lg">
-                        <PlusSquare className="w-7 h-7" />
+                      <div className="w-12 h-12 rounded-2xl bg-white/[0.08] ring-1 ring-white/15 text-[#bf5af2] flex items-center justify-center mb-3 group-hover:scale-105 group-hover:bg-white/15 transition-all">
+                        <PlusSquare className="w-6 h-6" />
                       </div>
-                      <span className="font-bold text-sm text-white">Create Playlist</span>
-                      <span className="text-[11px] text-[#b3b3b3] mt-0.5">Add your favorite tracks</span>
+                      <span className="font-semibold text-[13px] text-white">New Playlist</span>
+                      <span className="text-[11px] text-white/45 mt-0.5">Build a collection</span>
                     </div>
 
                     {/* All User & Public Curated Playlists */}
@@ -1047,28 +1068,28 @@ export const App: React.FC = () => {
                         <div
                           key={pl.id}
                           onClick={() => handleSelectView('playlist', pl)}
-                          className="group relative p-3.5 bg-[#181818] hover:bg-[#282828] rounded-md transition-all duration-300 cursor-pointer shadow-md flex flex-col"
+                          className="group relative p-3 ios-glass-card rounded-[20px] cursor-pointer flex flex-col"
                         >
-                          <div className="relative aspect-square w-full rounded-md overflow-hidden bg-gradient-to-br from-purple-900/60 via-indigo-950/80 to-neutral-900 mb-3 shadow-lg flex items-center justify-center border border-white/5">
+                          <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-white/[0.05] mb-3 shadow-lg flex items-center justify-center ring-1 ring-white/10">
                             {pl.cover_url ? (
                               <img 
                                 src={pl.cover_url} 
                                 alt={pl.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 onError={(e) => {
                                   (e.currentTarget as HTMLElement).style.display = 'none';
                                 }}
                               />
                             ) : (
-                              <Disc className="w-16 h-16 text-purple-400/60 group-hover:scale-110 group-hover:text-purple-300 transition-all duration-300" />
+                              <Disc className="w-14 h-14 text-white/30 group-hover:scale-105 transition-all duration-300" />
                             )}
-                            <div className="absolute bottom-2 right-2 w-11 h-11 rounded-full bg-[#a855f7] hover:bg-[#9333ea] active:scale-95 text-white flex items-center justify-center shadow-2xl opacity-0 group-hover:opacity-100 group-hover:scale-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-                              <Play className="w-5 h-5 fill-white ml-0.5" />
+                            <div className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white/95 hover:bg-white active:scale-95 text-[#09090d] backdrop-blur-md flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                              <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
                             </div>
                           </div>
-                          <span className="font-bold text-sm text-white truncate w-full" title={pl.name}>{pl.name}</span>
-                          <p className="text-xs text-[#b3b3b3] mt-1 line-clamp-2 leading-relaxed">
-                            {pl.description || `${songCount} songs • High Quality Audio`}
+                          <span className="font-semibold text-[13px] text-white truncate w-full tracking-[-0.01em]" title={pl.name}>{pl.name}</span>
+                          <p className="text-[11px] text-white/50 mt-0.5 line-clamp-2 leading-relaxed">
+                            {pl.description || `${songCount} tracks`}
                           </p>
                         </div>
                       );
@@ -1286,20 +1307,20 @@ export const App: React.FC = () => {
             {/* VIEW: SEARCH */}
             {currentView === 'search' && (
               <div className="space-y-4 sm:space-y-6">
-                {/* Mobile Search Bar */}
+                {/* Mobile Frosted Glass Search Bar */}
                 <div className="sm:hidden relative">
-                  <div className="flex items-center h-11 bg-[#242424] focus-within:bg-[#1f1f1f] border border-white/10 focus-within:border-purple-500/50 rounded-full px-3.5 shadow-lg">
-                    <Search className="w-4 h-4 text-neutral-400 mr-2 flex-shrink-0" />
+                  <div className="flex items-center h-11 ios-glass-pill focus-within:bg-white/[0.12] focus-within:border-white/25 rounded-full px-3.5">
+                    <Search className="w-4 h-4 text-white/50 mr-2 flex-shrink-0" />
                     <input
                       type="text"
-                      placeholder="What do you want to play?"
+                      placeholder="Search songs, artists, playlists..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       autoFocus
-                      className="w-full bg-transparent text-xs text-white placeholder:text-neutral-400 outline-none"
+                      className="w-full bg-transparent text-xs text-white placeholder:text-white/45 outline-none"
                     />
                     {searchQuery && (
-                      <button onClick={() => setSearchQuery('')} className="p-1 text-neutral-400 hover:text-white">
+                      <button onClick={() => setSearchQuery('')} className="p-1 text-white/50 hover:text-white">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -1307,27 +1328,27 @@ export const App: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl sm:text-2xl font-bold text-white">Search Results</h2>
-                  <span className="text-xs text-[#b3b3b3]">{filteredSongs.length} matches</span>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.025em]">Search Results</h2>
+                  <span className="text-xs text-white/50 tabular-nums">{filteredSongs.length} matches</span>
                 </div>
 
-                {/* Artist Matches (only render when at least one artist matches) */}
+                {/* Artist Matches */}
                 {matchedSearchArtists.length > 0 && (
                   <div className="space-y-2 sm:space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#b3b3b3]">Artists</h3>
-                    <div className="flex flex-wrap gap-2.5 sm:gap-4">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/45">Artists</h3>
+                    <div className="flex flex-wrap gap-2.5 sm:gap-3">
                       {matchedSearchArtists.map((artistName) => (
                           <div
                             key={artistName}
                             onClick={() => handleSelectView('artist', artistName)}
-                            className="flex items-center gap-2.5 p-2 sm:p-3 bg-[#181818] hover:bg-[#282828] rounded-md cursor-pointer transition-all"
+                            className="flex items-center gap-2.5 p-2.5 sm:p-3 ios-glass-card rounded-2xl cursor-pointer"
                           >
-                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold text-xs sm:text-sm text-white">
+                            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.12] ring-1 ring-white/15 flex items-center justify-center font-semibold text-xs sm:text-sm text-white">
                               {artistName[0]}
                             </div>
                             <div>
-                              <div className="text-xs sm:text-sm font-bold text-white">{artistName}</div>
-                              <div className="text-[10px] sm:text-xs text-[#b3b3b3]">Artist</div>
+                              <div className="text-xs sm:text-sm font-semibold text-white">{artistName}</div>
+                              <div className="text-[10px] sm:text-xs text-white/50">Artist</div>
                             </div>
                           </div>
                         ))}
@@ -1336,7 +1357,7 @@ export const App: React.FC = () => {
                 )}
 
                 {/* Songs Table Header */}
-                <div className="grid grid-cols-[28px_1fr_auto] md:grid-cols-[36px_1fr_1fr_80px] px-2.5 sm:px-3.5 py-2 border-b border-white/10 text-xs font-semibold text-[#b3b3b3] uppercase tracking-wider">
+                <div className="grid grid-cols-[28px_1fr_auto] md:grid-cols-[36px_1fr_1fr_80px] px-3 sm:px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-semibold text-white/45 uppercase tracking-[0.08em]">
                   <span className="text-center">#</span>
                   <span>Title</span>
                   <span className="hidden md:block">Album</span>
@@ -1357,7 +1378,7 @@ export const App: React.FC = () => {
                 </div>
 
                 {filteredSongs.length === 0 && (
-                  <div className="py-16 text-center text-[#b3b3b3] text-sm">
+                  <div className="py-16 text-center text-white/50 text-sm">
                     No songs found matching "{searchQuery}".
                   </div>
                 )}
@@ -1370,91 +1391,89 @@ export const App: React.FC = () => {
                 {/* Library Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300">
+                    <div className="w-10 h-10 rounded-2xl ios-glass-pill flex items-center justify-center text-[#bf5af2]">
                       <Library className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Your Library</h1>
-                      <p className="text-xs text-[#b3b3b3]">Playlists, downloads, and favorites</p>
+                      <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-[-0.03em]">Library</h1>
+                      <p className="text-xs text-white/50">Playlists, favorites, and collections</p>
                     </div>
                   </div>
                   <button
                     onClick={handleCreatePlaylist}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-md cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 hover:bg-white text-[#09090d] text-xs font-semibold transition-all active:scale-95 shadow-md cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Create</span>
+                    <span>New</span>
                   </button>
                 </div>
 
-                {/* Quick Pinned Cards: Liked Songs & Offline Android App Banner */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Liked Songs Tile */}
+                {/* Quick Pinned Frosted Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div
                     onClick={() => handleSelectView('favourites')}
-                    className="group flex items-center gap-4 p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-purple-900/50 via-indigo-900/30 to-[#181818] border border-purple-500/20 hover:border-purple-500/50 cursor-pointer transition-all hover:scale-[1.01]"
+                    className="group flex items-center gap-4 p-4 rounded-[22px] ios-glass-card cursor-pointer"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#bf5af2] to-[#ff375f] flex items-center justify-center shadow-lg ring-1 ring-white/25 flex-shrink-0">
                       <Heart className="w-6 h-6 sm:w-7 sm:h-7 fill-white text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-sm sm:text-base text-white truncate">Liked Songs</h3>
-                      <p className="text-xs text-neutral-400">{syncedLikedSongs.length} tracks &bull; Auto-synced</p>
+                      <h3 className="font-semibold text-sm sm:text-base text-white truncate">Liked Songs</h3>
+                      <p className="text-xs text-white/50 tabular-nums">{syncedLikedSongs.length} tracks · Auto-synced</p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                   </div>
 
-                  {/* Offline Downloads: Android App Exclusive CTA */}
                   <div
                     onClick={() => setIsDownloadModalOpen(true)}
-                    className="group flex items-center gap-4 p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-cyan-950/50 via-blue-950/30 to-[#181818] border border-cyan-500/20 hover:border-cyan-500/50 cursor-pointer transition-all hover:scale-[1.01]"
+                    className="group flex items-center gap-4 p-4 rounded-[22px] ios-glass-card cursor-pointer"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center shadow-lg flex-shrink-0">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0a84ff] to-[#30d158] flex items-center justify-center shadow-lg ring-1 ring-white/25 flex-shrink-0">
                       <ArrowDownCircle className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-sm sm:text-base text-white truncate">Offline Mode (Android App)</h3>
-                      <p className="text-xs text-neutral-400">Download songs to device & play without internet</p>
+                      <h3 className="font-semibold text-sm sm:text-base text-white truncate">Offline Mode (Android App)</h3>
+                      <p className="text-xs text-white/50">Save tracks to device for offline playback</p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                   </div>
                 </div>
 
                 {/* All Playlists Section */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">All Playlists ({playlists.length})</h2>
+                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-[-0.02em]">All Playlists ({playlists.length})</h2>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                     {playlists.map((pl) => {
                       const songCount = pl.total_songs ?? pl.song_count ?? 0;
                       return (
                         <div
                           key={pl.id}
                           onClick={() => handleSelectView('playlist', pl)}
-                          className="group relative p-2.5 sm:p-3.5 bg-[#181818] hover:bg-[#282828] rounded-md transition-all duration-300 cursor-pointer shadow-md flex flex-col"
+                          className="group relative p-3 ios-glass-card rounded-[20px] cursor-pointer flex flex-col"
                         >
-                          <div className="relative aspect-square w-full rounded-md overflow-hidden bg-gradient-to-br from-purple-900/60 via-indigo-950/80 to-neutral-900 mb-2.5 shadow-lg flex items-center justify-center border border-white/5">
+                          <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-white/[0.05] mb-2.5 shadow-lg flex items-center justify-center ring-1 ring-white/10">
                             {pl.cover_url ? (
                               <img
                                 src={pl.cover_url}
                                 alt={pl.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 onError={(e) => {
                                   (e.currentTarget as HTMLElement).style.display = 'none';
                                 }}
                               />
                             ) : (
-                              <Disc className="w-12 h-12 text-purple-400/60" />
+                              <Disc className="w-12 h-12 text-white/35" />
                             )}
-                            <div className="absolute bottom-2 right-2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#a855f7] hover:bg-[#9333ea] active:scale-95 text-white flex items-center justify-center shadow-2xl opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all">
-                              <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5" />
+                            <div className="absolute bottom-2.5 right-2.5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white active:scale-95 text-[#09090d] backdrop-blur-md flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
+                              <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
                             </div>
                           </div>
-                          <span className="font-bold text-xs sm:text-sm text-white truncate w-full" title={pl.name}>{pl.name}</span>
-                          <p className="text-[10px] sm:text-xs text-[#b3b3b3] mt-0.5 line-clamp-2 leading-relaxed">
-                            {pl.description || `${songCount} tracks • Studio 320k`}
+                          <span className="font-semibold text-xs sm:text-[13px] text-white truncate w-full" title={pl.name}>{pl.name}</span>
+                          <p className="text-[10px] sm:text-[11px] text-white/50 mt-0.5 line-clamp-2 leading-relaxed">
+                            {pl.description || `${songCount} tracks`}
                           </p>
                         </div>
                       );
@@ -1467,21 +1486,21 @@ export const App: React.FC = () => {
             {/* VIEW: LIKED SONGS */}
             {currentView === 'favourites' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-4 sm:gap-6 bg-gradient-to-t from-transparent to-blue-900/30 p-4 sm:p-8 rounded-xl border border-white/5">
-                  <div className="w-28 h-28 sm:w-44 sm:h-44 rounded-md bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-2xl flex-shrink-0">
-                    <Heart className="w-14 h-14 sm:w-20 sm:h-20 fill-white text-white" />
+                <div className="flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-5 sm:gap-6 ios-glass-card p-5 sm:p-8 rounded-[28px]">
+                  <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-[22px] bg-gradient-to-br from-[#bf5af2] via-[#ff375f] to-[#ff9f0a] flex items-center justify-center shadow-2xl ring-1 ring-white/25 flex-shrink-0">
+                    <Heart className="w-12 h-12 sm:w-16 sm:h-16 fill-white text-white" />
                   </div>
                   <div className="space-y-2">
-                    <span className="text-[11px] sm:text-xs uppercase font-extrabold tracking-widest text-blue-400">Playlist</span>
-                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white">Liked Songs</h1>
-                    <p className="text-xs text-[#b3b3b3]">{syncedLikedSongs.length} favourite tracks</p>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/[0.1] ring-1 ring-white/15 text-[10px] uppercase font-semibold tracking-[0.08em] text-white/85">Collection</span>
+                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-[-0.03em]">Liked Songs</h1>
+                    <p className="text-xs text-white/55 tabular-nums">{syncedLikedSongs.length} favourite tracks</p>
                     {syncedLikedSongs.length > 0 && (
                       <div className="pt-2">
                         <button
                           onClick={() => playSong(syncedLikedSongs[0], syncedLikedSongs)}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white font-extrabold text-sm shadow-xl shadow-purple-950/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-white/90 text-[#09090d] font-semibold text-sm shadow-[0_10px_28px_rgba(255,255,255,0.2)] transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
                         >
-                          <Play className="w-4 h-4 fill-white" />
+                          <Play className="w-4 h-4 fill-[#09090d]" />
                           <span>Play All</span>
                         </button>
                       </div>
@@ -1542,9 +1561,17 @@ export const App: React.FC = () => {
               const isSystemPlaylist = PUBLIC_PLAYLISTS.some((p) => p.id === selectedPlaylist.id);
               return (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 p-4 sm:p-8 rounded-2xl bg-gradient-to-b sm:bg-gradient-to-r from-purple-900/40 via-neutral-900/60 to-black/80 border border-white/10 shadow-2xl">
-                  {/* Playlist Cover Art with fallback */}
-                  <div className="relative w-36 h-36 sm:w-48 sm:h-48 rounded-xl overflow-hidden shadow-2xl shadow-purple-950/60 flex-shrink-0 border border-white/10 bg-neutral-900">
+                <div className="relative overflow-hidden flex flex-col sm:flex-row items-center sm:items-end gap-5 sm:gap-6 p-5 sm:p-8 rounded-[28px] ios-glass-card">
+                  {selectedPlaylist.cover_url && (
+                    <div
+                      className="absolute inset-0 bg-cover bg-center scale-125 blur-[70px] opacity-30 pointer-events-none"
+                      style={{ backgroundImage: `url(${selectedPlaylist.cover_url})` }}
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08090f]/80 via-[#08090f]/30 to-transparent pointer-events-none" />
+
+                  {/* Playlist Cover Art */}
+                  <div className="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-[20px] overflow-hidden shadow-2xl shadow-black/60 flex-shrink-0 ring-1 ring-white/20 bg-white/[0.05]">
                     {selectedPlaylist.cover_url ? (
                       <img
                         src={selectedPlaylist.cover_url}
@@ -1555,36 +1582,34 @@ export const App: React.FC = () => {
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-700 via-indigo-800 to-neutral-900">
-                        <Disc className="w-16 h-16 text-purple-300" />
+                      <div className="w-full h-full flex items-center justify-center bg-white/[0.06]">
+                        <Disc className="w-16 h-16 text-white/40" />
                       </div>
                     )}
                   </div>
 
-                  <div className="space-y-2.5 flex-1 min-w-0 text-center sm:text-left w-full">
+                  <div className="relative z-10 space-y-2.5 flex-1 min-w-0 text-center sm:text-left w-full">
                     <div className="flex items-center justify-center sm:justify-start gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider border border-purple-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/[0.1] backdrop-blur-md text-white/85 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] ring-1 ring-white/15">
                         {isSystemPlaylist ? 'Curated Playlist' : 'Your Playlist'}
                       </span>
-                      <span className="text-[11px] text-neutral-400">Studio 320k Audio</span>
+                      <span className="text-[11px] text-white/50">Studio Audio</span>
                     </div>
 
-                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white truncate" title={selectedPlaylist.name}>
+                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-[-0.03em] truncate" title={selectedPlaylist.name}>
                       {selectedPlaylist.name}
                     </h1>
 
                     {selectedPlaylist.description && (
-                      <p className="text-xs sm:text-sm text-neutral-300 max-w-xl line-clamp-2">
+                      <p className="text-xs sm:text-sm text-white/65 max-w-xl line-clamp-2">
                         {selectedPlaylist.description}
                       </p>
                     )}
 
-                    <p className="text-xs text-neutral-400 flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
-                      <span>Melody Music</span>
-                      <span>•</span>
-                      <span className="font-semibold text-white">{playlistSongs.length} songs</span>
-                      <span>•</span>
-                      <span>Free Streaming</span>
+                    <p className="text-xs text-white/50 flex items-center justify-center sm:justify-start gap-1.5 flex-wrap tabular-nums">
+                      <span>Melody</span>
+                      <span>·</span>
+                      <span className="font-semibold text-white/90">{playlistSongs.length} songs</span>
                     </p>
 
                     <div className="flex items-center justify-center sm:justify-start gap-3 pt-2">
@@ -1595,17 +1620,16 @@ export const App: React.FC = () => {
                           }
                         }}
                         disabled={playlistSongs.length === 0}
-                        className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-40 text-white font-extrabold text-sm shadow-xl shadow-purple-950/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-white/90 disabled:opacity-40 text-[#09090d] font-semibold text-sm shadow-[0_10px_28px_rgba(255,255,255,0.2)] transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
                       >
-                        <Play className="w-4 h-4 fill-white" />
+                        <Play className="w-4 h-4 fill-[#09090d]" />
                         <span>Play All</span>
                       </button>
 
-                      {/* Only allow deleting custom playlists, never system curated */}
                       {!isSystemPlaylist && (
                         <button
                           onClick={() => handleDeletePlaylist(selectedPlaylist.id)}
-                          className="px-4 py-2 rounded-full bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/30 text-neutral-400 hover:text-red-400 text-xs font-semibold transition-colors cursor-pointer"
+                          className="px-4 py-2 rounded-full ios-glass-pill hover:bg-red-500/15 hover:border-red-500/30 text-white/70 hover:text-red-300 text-xs font-medium transition-colors cursor-pointer"
                         >
                           Delete Playlist
                         </button>
@@ -1646,53 +1670,61 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Persistent Bottom Spotify-Style Player */}
+      {/* Persistent Bottom Floating iOS Glass Player Dock */}
       <PlayerBar onSelectArtist={(artist) => handleSelectView('artist', artist)} />
 
-      {/* Spotify Mobile Bottom Navigation Bar (md:hidden) */}
-      <nav className="md:hidden flex items-center justify-around bg-[#121212]/95 backdrop-blur-xl border-t border-white/10 py-1.5 px-2 z-40 select-none flex-shrink-0 pb-[max(8px,env(safe-area-inset-bottom))]">
-        <button
-          onClick={() => handleSelectView('home')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            currentView === 'home' ? 'text-white' : 'text-[#b3b3b3]'
-          }`}
-        >
-          <Home className={`w-5 h-5 ${currentView === 'home' ? 'text-[#a855f7] fill-current' : ''}`} />
-          <span className="text-[10px] font-bold">Home</span>
-        </button>
+      {/* Floating iOS Liquid Glass Mobile Tab Bar (md:hidden) */}
+      <div className="md:hidden px-3 pb-[max(10px,env(safe-area-inset-bottom))] z-40 flex-shrink-0 select-none">
+        <nav className="flex items-center justify-around ios-glass-dock rounded-[26px] py-1.5 px-2">
+          <button
+            onClick={() => handleSelectView('home')}
+            className={`flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-full transition-all cursor-pointer ${
+              currentView === 'home'
+                ? 'bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                : 'text-white/55'
+            }`}
+          >
+            <Home className={`w-[18px] h-[18px] ${currentView === 'home' ? 'text-[#bf5af2]' : ''}`} />
+            <span className="text-[10px] font-semibold">Home</span>
+          </button>
 
-        <button
-          onClick={() => handleSelectView('search')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            currentView === 'search' ? 'text-white' : 'text-[#b3b3b3]'
-          }`}
-        >
-          <Search className={`w-5 h-5 ${currentView === 'search' ? 'text-[#a855f7] stroke-[2.5]' : ''}`} />
-          <span className="text-[10px] font-bold">Search</span>
-        </button>
+          <button
+            onClick={() => handleSelectView('search')}
+            className={`flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-full transition-all cursor-pointer ${
+              currentView === 'search'
+                ? 'bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                : 'text-white/55'
+            }`}
+          >
+            <Search className={`w-[18px] h-[18px] ${currentView === 'search' ? 'text-[#bf5af2] stroke-[2.5]' : ''}`} />
+            <span className="text-[10px] font-semibold">Search</span>
+          </button>
 
-        <button
-          onClick={() => handleSelectView('library')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-all ${
-            currentView === 'library' ? 'text-white' : 'text-[#b3b3b3]'
-          }`}
-        >
-          <Library className={`w-5 h-5 ${currentView === 'library' ? 'text-[#a855f7]' : ''}`} />
-          <span className="text-[10px] font-bold">Your Library</span>
-        </button>
+          <button
+            onClick={() => handleSelectView('library')}
+            className={`flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-full transition-all cursor-pointer ${
+              currentView === 'library'
+                ? 'bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                : 'text-white/55'
+            }`}
+          >
+            <Library className={`w-[18px] h-[18px] ${currentView === 'library' ? 'text-[#bf5af2]' : ''}`} />
+            <span className="text-[10px] font-semibold">Library</span>
+          </button>
 
-        <button
-          onClick={() => setIsDownloadModalOpen(true)}
-          className="flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg text-purple-400 hover:text-purple-300 transition-all active:scale-95 cursor-pointer"
-          title="Download Melody App for All Devices"
-        >
-          <div className="relative">
-            <ArrowDownCircle className="w-5 h-5 text-[#a855f7]" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          </div>
-          <span className="text-[10px] font-extrabold text-white">Download</span>
-        </button>
-      </nav>
+          <button
+            onClick={() => setIsDownloadModalOpen(true)}
+            className="flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-full text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer"
+            title="Get Melody App"
+          >
+            <div className="relative">
+              <ArrowDownCircle className="w-[18px] h-[18px] text-[#bf5af2]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#30d158]" />
+            </div>
+            <span className="text-[10px] font-semibold text-white">App</span>
+          </button>
+        </nav>
+      </div>
 
       {/* Interactive Modals */}
       <ActivationModal

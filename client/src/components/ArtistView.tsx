@@ -129,13 +129,14 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
   const visibleSongs = showAll ? artistSongs : artistSongs.slice(0, 10);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 pb-16 select-none">
-      {/* 1. Header Hero Banner */}
-      <div
-        className="relative -mx-3 -mt-3 sm:-mx-6 sm:-mt-6 p-4 sm:p-8 md:p-12 min-h-[220px] sm:min-h-[280px] md:min-h-[320px] flex flex-col justify-end overflow-hidden"
-        style={{ background: meta.banner }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/30 pointer-events-none" />
+    <div className="space-y-6 animate-fade-in pb-16 select-none">
+      {/* 1. iOS Frosted Glass Artist Hero Banner */}
+      <div className="relative rounded-[28px] overflow-hidden ios-glass-card p-5 sm:p-8 md:p-10 min-h-[210px] sm:min-h-[260px] flex flex-col justify-end">
+        <div
+          className="absolute inset-0 bg-cover bg-center scale-125 blur-[70px] opacity-35 pointer-events-none"
+          style={{ backgroundImage: `url(${meta.avatar})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090a10]/90 via-[#090a10]/35 to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-4 sm:gap-6">
           <img
@@ -144,54 +145,58 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
             onError={(e) => {
               (e.target as HTMLImageElement).src = '/Melody-Logo-512.png';
             }}
-            className="w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full object-cover shadow-2xl border-4 border-white/10 flex-shrink-0"
+            className="w-24 h-24 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full object-cover shadow-2xl ring-2 ring-white/20 flex-shrink-0"
           />
 
           <div className="space-y-1.5 sm:space-y-2">
-            <div className="flex items-center justify-center sm:justify-start gap-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-white/90">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-blue-500 text-white" />
+            <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.1] backdrop-blur-md ring-1 ring-white/15 text-[11px] font-semibold text-white/90">
+              <CheckCircle2 className="w-3.5 h-3.5 fill-[#0a84ff] text-white" />
               Verified Artist
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-6xl font-black text-white tracking-tight break-words">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-[-0.03em] break-words">
               {artistName}
             </h1>
 
-            <p className="text-xs sm:text-sm text-neutral-300 font-medium">
-              {meta.listeners} monthly listeners &bull; <span className="text-[#a855f7] font-bold">{meta.rank}</span>
+            <p className="text-xs sm:text-sm text-white/65 font-medium tabular-nums">
+              {meta.listeners} monthly listeners &bull; <span className="text-[#d896ff] font-semibold">{meta.rank}</span>
             </p>
           </div>
         </div>
       </div>
 
       {/* 2. Action Bar */}
-      <div className="flex items-center gap-2.5 sm:gap-4 pt-2 flex-wrap">
-        {/* Purple Big Play Button */}
+      <div className="flex items-center gap-3 pt-1 flex-wrap">
         <button
           onClick={handlePlayArtist}
           disabled={artistSongs.length === 0}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#a855f7] hover:bg-[#9333ea] hover:scale-105 active:scale-95 text-white flex items-center justify-center shadow-2xl shadow-purple-900/40 transition-all disabled:opacity-40"
+          className="h-11 px-6 rounded-full bg-white hover:bg-white/90 hover:scale-[1.03] active:scale-95 text-[#09090d] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(255,255,255,0.2)] transition-all disabled:opacity-40 cursor-pointer"
           title={isCurrentArtistPlaying ? 'Pause' : 'Play'}
         >
           {isCurrentArtistPlaying ? (
-            <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-white text-white" />
+            <>
+              <Pause className="w-4 h-4 fill-[#09090d]" />
+              <span>Pause</span>
+            </>
           ) : (
-            <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-white text-white ml-0.5 sm:ml-1" />
+            <>
+              <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
+              <span>Play</span>
+            </>
           )}
         </button>
 
-        {/* Follow Button */}
         <button
           onClick={() => setIsFollowing(!isFollowing)}
-          className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
+          className={`h-11 px-5 rounded-full text-xs font-semibold tracking-wide ios-glass-pill active:scale-95 cursor-pointer ${
             isFollowing
-              ? 'border-white text-white bg-white/10'
-              : 'border-white/30 text-white hover:border-white hover:scale-105'
+              ? 'bg-white/15 text-white border-white/25'
+              : 'text-white/85 hover:text-white'
           }`}
         >
           {isFollowing ? (
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5" /> Following
+              <Check className="w-3.5 h-3.5 text-[#bf5af2]" /> Following
             </span>
           ) : (
             'Follow'
@@ -348,15 +353,15 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
 
       {/* 4. Discography Section */}
       <div className="space-y-4 pt-4">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Discography</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">Discography</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
           {artistSongs.slice(0, 25).map((song) => (
             <div
               key={song.id}
               onClick={() => playSong(song, artistSongs)}
-              className="group p-3.5 bg-[#181818] hover:bg-[#282828] rounded-md transition-all duration-300 cursor-pointer flex flex-col"
+              className="group p-3 ios-glass-card rounded-[20px] cursor-pointer flex flex-col"
             >
-              <div className="relative aspect-square w-full rounded-md overflow-hidden bg-neutral-900 mb-3 shadow-lg">
+              <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-white/[0.04] mb-3 shadow-lg ring-1 ring-white/10">
                 <img
                   src={getFullCoverUrl(song.cover_url)}
                   alt={song.title}
@@ -365,12 +370,12 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                   }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute bottom-2 right-2 w-11 h-11 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white flex items-center justify-center shadow-xl opacity-0 scale-90 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all">
-                  <Play className="w-5 h-5 fill-white ml-0.5" />
+                <div className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#09090d] flex items-center justify-center shadow-xl opacity-0 scale-90 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all">
+                  <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
                 </div>
               </div>
-              <span className="text-sm font-bold text-white truncate">{song.title}</span>
-              <span className="text-xs text-[#b3b3b3] truncate mt-1">2024 &bull; Single</span>
+              <span className="text-[13px] font-semibold text-white truncate">{song.title}</span>
+              <span className="text-[11px] text-white/50 truncate mt-0.5">Single</span>
             </div>
           ))}
         </div>
@@ -378,18 +383,20 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
 
       {/* 5. About Section */}
       <div className="space-y-4 pt-4">
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">About</h2>
-        <div className="p-6 bg-[#181818] rounded-xl border border-white/5 space-y-4 max-w-2xl">
+        <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">About</h2>
+        <div className="p-6 ios-glass-card rounded-[24px] space-y-4 max-w-2xl">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-neutral-800 overflow-hidden shadow-md flex items-center justify-center text-2xl font-bold text-white">
-              {artistName.slice(0, 1)}
-            </div>
+            <img
+              src={meta.avatar}
+              alt={artistName}
+              className="w-14 h-14 rounded-full object-cover ring-1 ring-white/15 shadow-md"
+            />
             <div>
-              <div className="text-lg font-bold text-white">{artistName}</div>
-              <div className="text-xs text-[#a855f7] font-bold">{meta.listeners} monthly listeners</div>
+              <div className="text-base font-bold text-white tracking-[-0.01em]">{artistName}</div>
+              <div className="text-xs text-[#d896ff] font-semibold tabular-nums">{meta.listeners} monthly listeners</div>
             </div>
           </div>
-          <p className="text-sm text-[#b3b3b3] leading-relaxed">{meta.bio}</p>
+          <p className="text-sm text-white/65 leading-relaxed">{meta.bio}</p>
         </div>
       </div>
     </div>

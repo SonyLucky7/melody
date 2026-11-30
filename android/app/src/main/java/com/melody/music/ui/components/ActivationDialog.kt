@@ -17,7 +17,7 @@ import com.google.gson.Gson
 import com.melody.music.data.api.ApiClient
 import com.melody.music.data.model.AndroidUserProfile
 import com.melody.music.player.MelodyPlayerManager
-import com.melody.music.ui.theme.MelodyCard
+import com.melody.music.ui.theme.MelodyCardSolid
 import com.melody.music.ui.theme.MelodyPrimary
 import kotlinx.coroutines.launch
 
@@ -42,8 +42,8 @@ fun ActivationDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MelodyCard),
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = MelodyCardSolid),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(

@@ -167,7 +167,7 @@ fun LibraryScreen(
                     )
                 }
             },
-            containerColor = MelodyCard,
+            containerColor = MelodyCardSolid,
             confirmButton = {
                 Button(
                     onClick = {
@@ -267,7 +267,7 @@ fun LibraryScreen(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MelodyPrimary,
                             selectedLabelColor = Color.White,
-                            containerColor = MelodyCard,
+                            containerColor = MelodyCardSolid,
                             labelColor = MelodyTextSecondary
                         )
                     )
@@ -609,7 +609,7 @@ fun CustomPlaylistScreen(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete Playlist", color = Color.White, fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete '${playlist.name}'? This cannot be undone.", color = MelodyTextSecondary) },
-            containerColor = MelodyCard,
+            containerColor = MelodyCardSolid,
             confirmButton = {
                 TextButton(
                     onClick = {

@@ -3,49 +3,54 @@ package com.melody.music.ui.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Spotify Dark Palette with Melody Brand Purple Accent
-val MelodyPrimary = Color(0xFFA855F7) // Melody Brand Purple
-val MelodyPrimaryVariant = Color(0xFF9333EA) // Deep Purple
-val MelodyPrimaryLight = Color(0xFFC084FC) // Light Purple
-val MelodyPrimaryDark = Color(0xFF7E22CE) // Dark Purple
-val MelodyPrimaryGlow = Color(0x33A855F7) // 20% Purple Glow
+// Clean iOS Liquid Glass Dark Palette (Apple System Purple + Obsidian Frosted Surfaces)
+val MelodyPrimary = Color(0xFFBF5AF2) // Apple iOS Dark System Purple
+val MelodyPrimaryVariant = Color(0xFF9F42D8) // Deep Amethyst
+val MelodyPrimaryLight = Color(0xFFD896FF) // Soft Frosted Lavender
+val MelodyPrimaryDark = Color(0xFF7D2BB3) // Rich Violet
+val MelodyPrimaryGlow = Color(0x33BF5AF2) // 20% Ambient Amethyst Glow
 
-val MelodyBg = Color(0xFF121212) // Spotify Pure Dark Background
-val MelodySurface = Color(0xFF181818) // Spotify Card Surface
-val MelodyCard = Color(0xFF242424) // Spotify Elevated Tile
-val MelodyCardHover = Color(0xFF2A2A2A)
-val MelodyCardActive = Color(0xFF333333)
+val MelodyBg = Color(0xFF07080D) // Deep iOS Obsidian Canvas
+val MelodySurface = Color(0xCC141620) // Translucent Frosted Glass Surface
+val MelodyCard = Color(0x16FFFFFF) // Airy Frosted Glass Card Fill (~9% white)
+val MelodyCardSolid = Color(0xE0181A24) // Elevated Frosted Dock/Sheet Surface
+val MelodyCardHover = Color(0x22FFFFFF)
+val MelodyCardActive = Color(0x2BFFFFFF)
+
+val MelodyGlassBorder = Color(0x1FFFFFFF) // Specular Hairline Glass Border (~12%)
+val MelodyGlassHighlight = Color(0x30FFFFFF) // Top Edge Specular Rim (~19%)
+val MelodyDockBg = Color(0xD8161823) // Floating iOS Capsule Dock Fill
 
 val MelodyTextPrimary = Color(0xFFFFFFFF)
-val MelodyTextSecondary = Color(0xFFB3B3B3)
-val MelodyTextMuted = Color(0xFF727272)
-val MelodyDivider = Color(0xFF282828)
-val MelodyBorder = Color(0xFF282828)
+val MelodyTextSecondary = Color(0xFFA2A7B5) // Crisp Cool-Tinted Secondary Text
+val MelodyTextMuted = Color(0xFF6B7080)
+val MelodyDivider = Color(0x1AFFFFFF)
+val MelodyBorder = Color(0x20FFFFFF)
 
-// Status & Special Accents
-val MelodyEmerald = Color(0xFF10B981)
-val MelodyHeart = Color(0xFFA855F7)
-val MelodyOffline = Color(0xFF38BDF8) // Cyan for downloaded/offline
+// Status & Special Accents (iOS System Semantics)
+val MelodyEmerald = Color(0xFF30D158) // iOS System Green
+val MelodyHeart = Color(0xFFFF375F) // iOS System Pink/Rose
+val MelodyOffline = Color(0xFF64D2FF) // iOS System Cyan
 
-// Spotify-style Browse Category Colors
-val GenrePop = Color(0xFF8D67AB)
-val GenreHipHop = Color(0xFFBA5D07)
-val GenreIndie = Color(0xFF608108)
-val GenreRock = Color(0xFFE91429)
-val GenreChill = Color(0xFF477D95)
-val GenreDance = Color(0xFFD84000)
-val GenreBollywood = Color(0xFF0D73EC)
-val GenreRnb = Color(0xFFDC148C)
+// Browse Category Colors (Refined Low-Saturation Tones)
+val GenrePop = Color(0xFF7D5BA6)
+val GenreHipHop = Color(0xFFAA5B1B)
+val GenreIndie = Color(0xFF4F7B38)
+val GenreRock = Color(0xFFC43B4B)
+val GenreChill = Color(0xFF3E6F88)
+val GenreDance = Color(0xFFBA4E24)
+val GenreBollywood = Color(0xFF2866B8)
+val GenreRnb = Color(0xFFB3327A)
 
 val MelodyColorScheme = darkColorScheme(
     primary = MelodyPrimary,
     onPrimary = Color.White,
     primaryContainer = MelodyPrimaryVariant,
     onPrimaryContainer = Color.White,
-    surface = MelodySurface,
+    surface = MelodyCardSolid,
     onSurface = MelodyTextPrimary,
     background = MelodyBg,
     onBackground = MelodyTextPrimary,
-    surfaceVariant = MelodyCard,
+    surfaceVariant = Color(0xFF1A1C28),
     onSurfaceVariant = MelodyTextSecondary
 )

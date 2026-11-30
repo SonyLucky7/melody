@@ -53,23 +53,25 @@ export const SongRow: React.FC<SongRowProps> = ({
       onClick={handleRowClick}
       onMouseEnter={() => prewarmSongs([song.id])}
       onTouchStart={() => prewarmSongs([song.id])}
-      className={`group flex items-center justify-between px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-md cursor-pointer transition-colors ${
-        isCurrent ? 'bg-white/10' : 'hover:bg-white/5'
+      className={`group flex items-center justify-between px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl cursor-pointer transition-all ${
+        isCurrent
+          ? 'bg-white/[0.1] ring-1 ring-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+          : 'hover:bg-white/[0.06]'
       }`}
     >
-      <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0">
-        {/* Track # or Play Button or Loading Spinner or Animated Purple Equalizer */}
-        <div className="w-6 flex items-center justify-center text-xs font-mono text-[#b3b3b3]">
+      <div className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
+        {/* Track # or Play Button or Loading Spinner or Animated Equalizer */}
+        <div className="w-6 flex items-center justify-center text-xs tabular-nums text-white/45">
           {isCurrent && isLoadingTrack ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#a855f7]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#bf5af2]" />
           ) : isCurrent && isPlaying ? (
             <span className="flex items-end gap-0.5 h-3">
-              <span className="w-0.5 h-full bg-[#a855f7] animate-pulse"></span>
-              <span className="w-0.5 h-2/3 bg-[#a855f7] animate-pulse delay-75"></span>
-              <span className="w-0.5 h-4/5 bg-[#a855f7] animate-pulse delay-150"></span>
+              <span className="w-0.5 h-full bg-[#bf5af2] rounded-full animate-pulse"></span>
+              <span className="w-0.5 h-2/3 bg-[#bf5af2] rounded-full animate-pulse delay-75"></span>
+              <span className="w-0.5 h-4/5 bg-[#bf5af2] rounded-full animate-pulse delay-150"></span>
             </span>
           ) : (
-            <span className={`group-hover:hidden ${isCurrent ? 'text-[#a855f7] font-bold' : ''}`}>
+            <span className={`group-hover:hidden ${isCurrent ? 'text-[#d896ff] font-semibold' : ''}`}>
               {index + 1}
             </span>
           )}
@@ -91,11 +93,11 @@ export const SongRow: React.FC<SongRowProps> = ({
           onError={(e) => {
             (e.target as HTMLImageElement).src = '/Melody-Logo-512.png';
           }}
-          className="w-10 h-10 rounded object-cover shadow-sm flex-shrink-0"
+          className="w-10 h-10 rounded-[10px] object-cover shadow-md ring-1 ring-white/10 flex-shrink-0"
         />
 
         <div className="flex flex-col truncate pr-2">
-          <span className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#a855f7]' : 'text-white'}`}>
+          <span className={`text-[13.5px] font-semibold tracking-[-0.01em] truncate ${isCurrent ? 'text-[#d896ff]' : 'text-white'}`}>
             {song.title}
           </span>
           <span
@@ -105,7 +107,7 @@ export const SongRow: React.FC<SongRowProps> = ({
                 onSelectArtist(song.artist);
               }
             }}
-            className="text-xs text-[#b3b3b3] truncate hover:text-white hover:underline cursor-pointer"
+            className="text-xs text-white/55 truncate hover:text-white cursor-pointer transition-colors"
           >
             {song.artist}
           </span>
@@ -113,57 +115,54 @@ export const SongRow: React.FC<SongRowProps> = ({
       </div>
 
       {/* Album Name */}
-      <div className="hidden md:block w-1/4 truncate text-xs text-[#b3b3b3] font-medium pr-4">
+      <div className="hidden md:block w-1/4 truncate text-xs text-white/45 font-medium pr-4">
         {song.album || 'Single'}
       </div>
 
-      {/* Actions: Heart Like, Add to Playlist, & Duration (Offline Downloads are Android App Exclusive) */}
-      <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-        {/* User-Scoped Heart Like Button */}
+      {/* Actions: Heart Like, Add to Playlist, & Duration */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
         <button
           onClick={(e) => {
             e.stopPropagation();
             toggleFavourite(song);
           }}
-          className="p-1 text-neutral-400 hover:text-white transition-colors"
+          className="p-1.5 rounded-full text-white/45 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
           title={isLiked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
         >
           <Heart
             className={`w-4 h-4 ${
-              isLiked ? 'fill-[#a855f7] text-[#a855f7]' : 'opacity-70 sm:opacity-0 group-hover:opacity-100'
+              isLiked ? 'fill-rose-400 text-rose-400' : 'opacity-70 sm:opacity-0 group-hover:opacity-100'
             }`}
           />
         </button>
 
-        {/* Add to Custom Playlist Button */}
         {onAddToPlaylist && (
           <button
             onClick={(e) => {
               e.stopPropagation();
               onAddToPlaylist(song);
             }}
-            className="p-1 text-neutral-400 hover:text-white transition-colors opacity-70 sm:opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-full text-white/45 hover:text-white hover:bg-white/[0.08] transition-all opacity-70 sm:opacity-0 group-hover:opacity-100 cursor-pointer"
             title="Add to Playlist"
           >
             <ListPlus className="w-4 h-4" />
           </button>
         )}
 
-        {/* Remove from Playlist Button (if inside custom playlist) */}
         {onRemoveFromPlaylist && (
           <button
             onClick={(e) => {
               e.stopPropagation();
               onRemoveFromPlaylist(song);
             }}
-            className="p-1 text-neutral-400 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-full text-white/45 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
             title="Remove from this Playlist"
           >
             <Trash2 className="w-4 h-4" />
           </button>
         )}
 
-        <span className="text-xs font-mono text-[#b3b3b3] w-10 text-right">
+        <span className="text-xs tabular-nums text-white/45 w-10 text-right">
           {formatDuration(song.duration_seconds)}
         </span>
       </div>

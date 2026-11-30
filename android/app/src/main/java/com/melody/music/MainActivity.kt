@@ -7,7 +7,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Key
@@ -16,9 +20,14 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -42,6 +51,8 @@ import com.melody.music.ui.screens.SearchScreen
 import com.melody.music.ui.tv.TvMainScreen
 import com.melody.music.ui.theme.MelodyBg
 import com.melody.music.ui.theme.MelodyColorScheme
+import com.melody.music.ui.theme.MelodyGlassBorder
+import com.melody.music.ui.theme.MelodyGlassHighlight
 import com.melody.music.ui.theme.MelodyPrimary
 import com.melody.music.ui.theme.MelodyTextSecondary
 import kotlinx.coroutines.Dispatchers
@@ -324,8 +335,18 @@ fun MelodyApp() {
     Scaffold(
         containerColor = MelodyBg,
         bottomBar = {
-            Column {
-                // Persistent Spotify-style Floating Mini Player
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color(0xD907080D), Color(0xFF07080D))
+                        )
+                    )
+                    .navigationBarsPadding()
+                    .padding(bottom = 8.dp)
+            ) {
+                // Floating iOS Liquid Glass Mini Player Pill
                 if (currentSong != null) {
                     MiniPlayerBar(
                         song = currentSong,
@@ -337,84 +358,66 @@ fun MelodyApp() {
                     )
                 }
 
-                // Spotify Standard Bottom Navigation (Home, Search, Your Library, Licence)
-                NavigationBar(
-                    containerColor = Color(0xFF121212),
-                    tonalElevation = 8.dp
-                ) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0 && selectedArtist == null && selectedPlaylist == null,
-                        onClick = {
-                            selectedTab = 0
-                            selectedArtist = null
-                            selectedPlaylist = null
-                        },
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MelodyPrimary,
-                            selectedTextColor = MelodyPrimary,
-                            unselectedIconColor = MelodyTextSecondary,
-                            unselectedTextColor = MelodyTextSecondary,
-                            indicatorColor = Color(0x22A855F7)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1 && selectedArtist == null && selectedPlaylist == null,
-                        onClick = {
-                            selectedTab = 1
-                            selectedArtist = null
-                            selectedPlaylist = null
-                        },
-                        icon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                        label = { Text("Search") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MelodyPrimary,
-                            selectedTextColor = MelodyPrimary,
-                            unselectedIconColor = MelodyTextSecondary,
-                            unselectedTextColor = MelodyTextSecondary,
-                            indicatorColor = Color(0x22A855F7)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 2 && selectedArtist == null && selectedPlaylist == null,
-                        onClick = {
-                            selectedTab = 2
-                            selectedArtist = null
-                            selectedPlaylist = null
-                        },
-                        icon = { Icon(Icons.Default.LibraryMusic, contentDescription = "Library") },
-                        label = { Text("Your Library") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MelodyPrimary,
-                            selectedTextColor = MelodyPrimary,
-                            unselectedIconColor = MelodyTextSecondary,
-                            unselectedTextColor = MelodyTextSecondary,
-                            indicatorColor = Color(0x22A855F7)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3 && selectedArtist == null && selectedPlaylist == null,
-                        onClick = {
-                            selectedTab = 3
-                            selectedArtist = null
-                            selectedPlaylist = null
-                        },
-                        icon = {
-                            Icon(
-                                if (isActivated) Icons.Default.Person else Icons.Default.Key,
-                                contentDescription = "Profile"
+                // Floating iOS 26 Capsule Tab Dock
+                val dockShape = RoundedCornerShape(28.dp)
+                val tabItems = listOf(
+                    Triple(0, "Home", Icons.Default.Home),
+                    Triple(1, "Search", Icons.Default.Search),
+                    Triple(2, "Library", Icons.Default.LibraryMusic),
+                    Triple(3, if (isActivated) "Profile" else "VIP", if (isActivated) Icons.Default.Person else Icons.Default.Key)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                        .clip(dockShape)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xE8202332), Color(0xF5131520))
                             )
-                        },
-                        label = { Text(if (isActivated) "Profile" else "VIP") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MelodyPrimary,
-                            selectedTextColor = MelodyPrimary,
-                            unselectedIconColor = MelodyTextSecondary,
-                            unselectedTextColor = MelodyTextSecondary,
-                            indicatorColor = Color(0x22A855F7)
                         )
-                    )
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.verticalGradient(
+                                colors = listOf(MelodyGlassHighlight, MelodyGlassBorder)
+                            ),
+                            shape = dockShape
+                        )
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabItems.forEach { (index, label, icon) ->
+                        val isSelected = selectedTab == index && selectedArtist == null && selectedPlaylist == null
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(if (isSelected) Color(0x22FFFFFF) else Color.Transparent)
+                                .clickable {
+                                    selectedTab = index
+                                    selectedArtist = null
+                                    selectedPlaylist = null
+                                }
+                                .padding(vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label,
+                                tint = if (isSelected) MelodyPrimary else MelodyTextSecondary,
+                                modifier = Modifier.size(21.dp)
+                            )
+                            Text(
+                                text = label,
+                                fontSize = 10.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else MelodyTextSecondary,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
