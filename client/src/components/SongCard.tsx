@@ -88,7 +88,7 @@ export const SongCard: React.FC<SongCardProps> = ({ song, queueContext, onSelect
       <div className="flex flex-col px-0.5">
         <span
           className={`text-[13px] font-semibold tracking-[-0.01em] truncate transition-colors ${
-            isCurrent ? 'text-[#d896ff]' : 'text-white'
+            isCurrent ? 'text-white' : 'text-white/95'
           }`}
         >
           {song.title}

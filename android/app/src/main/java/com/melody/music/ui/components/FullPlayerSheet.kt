@@ -331,7 +331,7 @@ fun FullPlayerSheet(
                         Icon(
                             imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = "Like",
-                            tint = if (isLiked) Color(0xFFFB7185) else Color(0xCCFFFFFF),
+                            tint = if (isLiked) Color.White else Color(0x88FFFFFF),
                             modifier = Modifier.size(25.dp)
                         )
                     }

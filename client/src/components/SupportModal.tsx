@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   X,
-  Send,
   HelpCircle,
   RefreshCw,
   ExternalLink,
@@ -34,26 +33,29 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, onR
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in select-none">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xl animate-fade-in select-none"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-lg bg-[#121218] border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg ios-glass-sheet rounded-[28px] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/5 bg-gradient-to-r from-purple-950/60 via-[#181822] to-neutral-900/60 flex items-center justify-between flex-shrink-0">
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/[0.08] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/30 flex items-center justify-center text-purple-300">
+            <div className="w-10 h-10 rounded-2xl bg-white/[0.09] ring-1 ring-white/15 flex items-center justify-center text-white">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-white tracking-tight">Melody Support & Help</h2>
-              <p className="text-xs text-neutral-400">Need help or facing playback issues? We're here for you.</p>
+              <h2 className="text-lg font-semibold text-white tracking-[-0.02em]">Support &amp; Resync</h2>
+              <p className="text-xs text-[#a1a1aa]">Playback diagnostics and cloud cache refresh</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5" />
@@ -62,45 +64,44 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, onR
 
         {/* Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-4 custom-scrollbar flex-1">
-          {/* Option 1: GitHub Support Portal */}
           <a
             href="https://github.com/SonyLucky7/melody/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all group"
+            className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] transition-all group"
           >
             <div className="flex items-center gap-3.5 min-w-0 pr-2">
-              <div className="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.08] text-white/80 flex items-center justify-center flex-shrink-0">
                 <Globe className="w-5 h-5" />
               </div>
               <div className="truncate">
-                <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors truncate">
+                <h3 className="text-sm font-semibold text-white truncate">
                   Official Support &amp; Bug Reports
                 </h3>
-                <p className="text-xs text-neutral-400 truncate">github.com/SonyLucky7/melody/issues</p>
+                <p className="text-xs text-[#71717a] truncate">github.com/SonyLucky7/melody/issues</p>
               </div>
             </div>
-            <ExternalLink className="w-4 h-4 text-neutral-400 group-hover:text-white flex-shrink-0 transition-colors" />
+            <ExternalLink className="w-4 h-4 text-white/45 group-hover:text-white flex-shrink-0 transition-colors" />
           </a>
 
-          {/* Quick Troubleshooting & Cache Resync */}
-          <div className="p-4 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-3">
-            <h4 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
-              <HelpCircle className="w-4 h-4 text-purple-400" />
+          {/* Troubleshooting & Cache Resync */}
+          <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.07] space-y-3">
+            <h4 className="text-xs font-semibold text-white flex items-center gap-2 uppercase tracking-[0.06em]">
+              <HelpCircle className="w-4 h-4 text-white/70" />
               Quick Troubleshooting
             </h4>
 
-            <div className="space-y-2 text-xs text-neutral-300">
+            <div className="space-y-2.5 text-xs text-[#a1a1aa]">
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-purple-400 mt-0.5 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-white/70 mt-0.5 flex-shrink-0" />
                 <span>
-                  <strong>Songs taking 2-3s to start?</strong> We run load-balanced high-speed cloud streaming servers. Once pre-buffered, subsequent tracks play instantly!
+                  <strong className="text-white">Fast Streaming:</strong> Tracks pre-buffer on hover and stream directly from Mumbai edge nodes.
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-purple-400 mt-0.5 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-white/70 mt-0.5 flex-shrink-0" />
                 <span>
-                  <strong>Not seeing new tracks or playlists?</strong> Click the button below to clear cached data and pull fresh metadata from our cloud.
+                  <strong className="text-white">Missing recent playlists?</strong> Clear local metadata cache below to pull the latest catalog.
                 </span>
               </div>
             </div>
@@ -108,18 +109,18 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, onR
             <button
               onClick={handleClearAndResync}
               disabled={resynced}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 active:scale-98 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 border border-white/10"
+              className="w-full mt-2 py-2.5 px-4 rounded-full bg-white hover:bg-[#e4e4e7] active:scale-[0.99] text-[#09090b] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${resynced ? 'animate-spin text-emerald-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${resynced ? 'animate-spin' : ''}`} />
               <span>{resynced ? 'Refreshing Melody Cloud...' : 'Clear Cache & Force Resync'}</span>
             </button>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 bg-[#0a0a0e] border-t border-white/5 flex items-center justify-between text-[11px] text-neutral-400 flex-shrink-0">
-          <span>Melody Support Desk</span>
-          <span className="text-purple-300 font-mono">24/7 Available</span>
+        <div className="px-5 py-3.5 bg-black/35 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-[#71717a] flex-shrink-0">
+          <span>Melody Support</span>
+          <span className="text-white/70 font-mono">Cloud Sync Active</span>
         </div>
       </div>
     </div>

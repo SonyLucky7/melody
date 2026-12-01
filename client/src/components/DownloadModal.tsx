@@ -7,12 +7,8 @@ import {
   Apple,
   Download,
   CheckCircle2,
-  ExternalLink,
   ShieldCheck,
   Zap,
-  Sparkles,
-  ArrowRight,
-  HelpCircle,
 } from 'lucide-react';
 
 interface DownloadModalProps {
@@ -28,7 +24,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
 
   if (!isOpen) return null;
 
-  const apkUrl = '/Melody-v1.2.8.apk';
+  const apkUrl = '/Melody-v1.2.9.apk';
 
   const copyUrl = () => {
     const fullUrl = `${window.location.origin}${apkUrl}`;
@@ -38,102 +34,69 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in select-none">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xl animate-fade-in select-none"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-2xl bg-[#121218] border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-2xl ios-glass-sheet rounded-[28px] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="relative px-5 py-4 sm:px-6 sm:py-5 border-b border-white/5 bg-gradient-to-r from-purple-950/60 via-[#181822] to-neutral-900/60 flex items-center justify-between flex-shrink-0">
+        <div className="relative px-5 py-4 sm:px-6 sm:py-5 border-b border-white/[0.08] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
             <img
               src="/Melody-AppIcon-1024.png"
               alt="Melody Icon"
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-lg border border-white/10 object-cover"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] shadow-lg ring-1 ring-white/15 object-cover"
             />
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-semibold text-white tracking-[-0.025em] flex items-center gap-2">
                 Download Melody
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                  v1.2.8
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/85 border border-white/15">
+                  v1.2.9
                 </span>
               </h2>
-              <p className="text-xs text-neutral-400">
-                Experience studio lossless music across all your devices
+              <p className="text-xs text-[#a1a1aa]">
+                Lossless studio audio across all your devices
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Platform Selector Tabs */}
-        <div className="flex items-center gap-1 sm:gap-2 px-4 pt-3 pb-2 bg-[#0d0d12] border-b border-white/5 overflow-x-auto custom-scrollbar flex-shrink-0">
-          <button
-            onClick={() => setActiveTab('android')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === 'android'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                : 'text-neutral-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Smartphone className="w-4 h-4" />
-            <span>Android</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('tv')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === 'tv'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                : 'text-neutral-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Tv className="w-4 h-4" />
-            <span>Google & Android TV</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('windows')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === 'windows'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                : 'text-neutral-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Monitor className="w-4 h-4" />
-            <span>Windows PC</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('mac')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === 'mac'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                : 'text-neutral-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Apple className="w-4 h-4" />
-            <span>macOS</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('ios')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === 'ios'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                : 'text-neutral-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Apple className="w-4 h-4" />
-            <span>iOS (iPhone / iPad)</span>
-          </button>
+        {/* Platform Selector Tabs — Pure White Active Pill */}
+        <div className="flex items-center gap-1.5 px-4 py-3 bg-black/25 border-b border-white/[0.07] overflow-x-auto no-scrollbar flex-shrink-0">
+          {[
+            { id: 'android' as PlatformTab, label: 'Android', icon: Smartphone },
+            { id: 'tv' as PlatformTab, label: 'Google & Android TV', icon: Tv },
+            { id: 'windows' as PlatformTab, label: 'Windows', icon: Monitor },
+            { id: 'mac' as PlatformTab, label: 'macOS', icon: Apple },
+            { id: 'ios' as PlatformTab, label: 'iOS', icon: Apple },
+          ].map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? 'bg-white text-[#09090b] shadow-[0_4px_14px_rgba(255,255,255,0.14)]'
+                    : 'text-white/60 hover:text-white hover:bg-white/[0.07]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Tab Content Body */}
@@ -141,77 +104,67 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
           {/* 1. ANDROID */}
           {activeTab === 'android' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.09]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-white">Melody for Android</span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span className="text-base font-semibold text-white">Melody for Android</span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/85 border border-white/15">
                       Official APK
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-300">
-                    Android 7.0 to Android 16 • Signed Release APK • Lock Screen Controls & Offline Mode
+                  <p className="text-xs text-[#a1a1aa]">
+                    Android 7.0 – 16 · Signed Release APK · Lock Screen Controls &amp; Offline Mode
                   </p>
                 </div>
 
                 <a
                   href={apkUrl}
-                  download="Melody-v1.2.8.apk"
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  download="Melody-v1.2.9.apk"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white hover:bg-[#e4e4e7] active:scale-95 text-[#09090b] font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer flex-shrink-0"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download APK (v1.2.8)</span>
+                  <span>Download APK (v1.2.9)</span>
                 </a>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">Lossless Offline Storage</h4>
-                    <p className="text-[11px] text-neutral-400">
-                      Save tracks directly to your app library for 0-data playback.
-                    </p>
+                {[
+                  {
+                    title: 'Lossless Offline Storage',
+                    desc: 'Save tracks directly to your app library for 0-data playback.',
+                  },
+                  {
+                    title: 'Lock Screen & Widgets',
+                    desc: 'Home screen widget, Bluetooth auto-resume & lock screen controls.',
+                  },
+                  {
+                    title: 'Monochrome iOS Glass UI',
+                    desc: 'Distraction-free smoked glass interface where album art leads.',
+                  },
+                  {
+                    title: 'Studio Equalizer',
+                    desc: '6-band parametric EQ and real-time audio engine.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex items-start gap-3"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-white/75 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-semibold text-white">{item.title}</h4>
+                      <p className="text-[11px] text-[#71717a] mt-0.5">{item.desc}</p>
+                    </div>
                   </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">Lock Screen & Widgets</h4>
-                    <p className="text-[11px] text-neutral-400">
-                      Home screen widget, Bluetooth auto-resume, lock screen controls.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">0ms Hardware Back Nav</h4>
-                    <p className="text-[11px] text-neutral-400">
-                      Smooth navigation stack that never quits unexpectedly.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">Equalizer & Visualizers</h4>
-                    <p className="text-[11px] text-neutral-400">
-                      6-band parametric EQ, Vinyl Turntable & Radial spectrum modes.
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="text-center pt-1">
                 <button
                   onClick={copyUrl}
-                  className="text-xs text-neutral-400 hover:text-white underline transition-colors"
+                  className="text-xs text-[#a1a1aa] hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
                 >
-                  {copied ? 'Direct link copied!' : 'Copy direct download link to clipboard'}
+                  {copied ? 'Direct link copied to clipboard' : 'Copy direct download link'}
                 </button>
               </div>
             </div>
@@ -220,7 +173,6 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
           {/* 2. GOOGLE & ANDROID TV */}
           {activeTab === 'tv' && (
             <div className="space-y-4">
-              {/* Living Room TV Mockup Banner */}
               <div className="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
                 <img
                   src="/Melody-Android-TV-Preview.jpg"
@@ -230,57 +182,57 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20 pointer-events-none" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-600/80 text-white">
-                      10-Foot Leanback Experience
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/15">
+                      10-Foot Leanback
                     </span>
-                    <h3 className="text-sm font-bold text-white mt-1">Melody for Smart TVs</h3>
+                    <h3 className="text-sm font-semibold text-white mt-1.5">Melody for Smart TVs</h3>
                   </div>
-                  <span className="text-xs font-mono text-purple-300 bg-black/60 px-2 py-1 rounded border border-white/10">
+                  <span className="text-xs font-mono text-white/85 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
                     4K HDR 320k
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.09]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-white">Melody for Android TV & Google TV</span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
-                      Leanback Supported
+                    <span className="text-base font-semibold text-white">Android TV &amp; Google TV</span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/85 border border-white/15">
+                      Leanback
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-300">
-                    Supports Sony Bravia, Mi TV, TCL, OnePlus TV, Chromecast with Google TV & Fire TV
+                  <p className="text-xs text-[#a1a1aa]">
+                    Sony Bravia, Mi TV, TCL, OnePlus TV, Chromecast with Google TV &amp; Fire TV
                   </p>
                 </div>
 
                 <a
                   href={apkUrl}
-                  download="Melody-v1.2.8.apk"
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:brightness-110 active:scale-95 text-white font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  download="Melody-v1.2.9.apk"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white hover:bg-[#e4e4e7] active:scale-95 text-[#09090b] font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer flex-shrink-0"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download TV APK</span>
                 </a>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-900/60 border border-white/5 space-y-3">
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5 uppercase tracking-wider">
-                  <Tv className="w-4 h-4 text-purple-400" />
-                  How to Install on Your Smart TV
+              <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.07] space-y-3">
+                <h4 className="text-xs font-semibold text-white flex items-center gap-2 uppercase tracking-[0.06em]">
+                  <Tv className="w-4 h-4 text-white/70" />
+                  How to Install on Smart TV
                 </h4>
-                <ol className="text-xs text-neutral-300 space-y-2 list-decimal list-inside leading-relaxed">
+                <ol className="text-xs text-[#a1a1aa] space-y-2 list-decimal list-inside leading-relaxed">
                   <li>
                     Download the <strong className="text-white">Melody TV APK</strong> on your phone or PC.
                   </li>
                   <li>
-                    Install the free app <strong className="text-purple-300">"Send Files to TV"</strong> (SFTV) from Google Play Store on both your phone and TV.
+                    Install <strong className="text-white">&quot;Send Files to TV&quot;</strong> (SFTV) from Google Play Store on both devices.
                   </li>
                   <li>
-                    Send the downloaded APK from your phone to your TV and click <strong className="text-white">Install</strong>.
+                    Transfer the APK to your TV and select <strong className="text-white">Install</strong>.
                   </li>
                   <li>
-                    Open <strong className="text-white">Melody</strong> from your TV Apps row and enjoy lossless 320k sound with your home theater / soundbar!
+                    Open <strong className="text-white">Melody</strong> from your TV Apps row for 320k living room sound.
                   </li>
                 </ol>
               </div>
@@ -290,16 +242,16 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
           {/* 3. WINDOWS */}
           {activeTab === 'windows' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.09]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-white">Melody for Windows (10 & 11)</span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    <span className="text-base font-semibold text-white">Melody for Windows</span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/85 border border-white/15">
                       Standalone App
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-300">
-                    Keyboard Media Keys • Hardware Equalizer • Taskbar Controls
+                  <p className="text-xs text-[#a1a1aa]">
+                    Keyboard Media Keys · Studio Equalizer · Taskbar Controls
                   </p>
                 </div>
 
@@ -309,28 +261,28 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
                     if (prompt) {
                       prompt.prompt();
                     } else {
-                      alert('To install on Windows: Open this website in Microsoft Edge or Google Chrome, click the "Install Melody" icon in the URL address bar or Settings menu!');
+                      alert('To install on Windows: Open this website in Microsoft Edge or Google Chrome, then click the "Install Melody" icon in the URL address bar.');
                     }
                   }}
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white hover:bg-[#e4e4e7] active:scale-95 text-[#09090b] font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer flex-shrink-0"
                 >
                   <Monitor className="w-4 h-4" />
                   <span>Install for Windows</span>
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-900/60 border border-white/5 space-y-2.5">
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5 uppercase tracking-wider">
-                  <Zap className="w-4 h-4 text-purple-400" />
-                  Instant 1-Click Windows App Setup
+              <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.07] space-y-2.5">
+                <h4 className="text-xs font-semibold text-white flex items-center gap-2 uppercase tracking-[0.06em]">
+                  <Zap className="w-4 h-4 text-white/70" />
+                  1-Click Desktop Setup
                 </h4>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  In your browser's address bar (Edge or Chrome), click the{' '}
-                  <strong className="text-white">"Install app" icon</strong> (or press{' '}
+                <p className="text-xs text-[#a1a1aa] leading-relaxed">
+                  In Edge or Chrome, click the{' '}
+                  <strong className="text-white">&quot;Install app&quot;</strong> icon in the address bar (or{' '}
                   <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono text-[10px]">
                     Menu → Apps → Install Melody
                   </kbd>
-                  ). Melody installs as an isolated native desktop program with zero window lag and media key control!
+                  ) to run Melody as a clean native desktop window.
                 </p>
               </div>
             </div>
@@ -338,97 +290,70 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
 
           {/* 4. MACOS */}
           {activeTab === 'mac' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-white">Melody for macOS</span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-neutral-700 text-neutral-200">
-                    Sonoma / Ventura / Sequoia
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  Install Melody into your Mac Applications folder with full Touch Bar, Control Center, and Lock Screen media support.
-                </p>
+            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.09] space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-base font-semibold text-white">Melody for macOS</span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/80">
+                  Sonoma / Sequoia
+                </span>
+              </div>
+              <p className="text-xs text-[#a1a1aa] leading-relaxed">
+                Install Melody to your Mac Dock with full Control Center and Lock Screen media support.
+              </p>
 
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/5 space-y-2 text-xs text-neutral-300">
-                  <p className="font-bold text-white">Safari Instructions (macOS Sonoma+):</p>
-                  <p>1. Open this page in Safari</p>
-                  <p>2. Click <strong className="text-white">File</strong> in the top menu bar</p>
-                  <p>3. Select <strong className="text-purple-300">"Add to Dock..."</strong></p>
-                  <p>4. Launch Melody directly from your Mac Dock as a standalone app!</p>
-                </div>
+              <div className="p-3.5 rounded-xl bg-black/40 border border-white/[0.07] space-y-2 text-xs text-[#a1a1aa]">
+                <p className="font-semibold text-white">Safari Instructions:</p>
+                <p>1. Open this page in Safari</p>
+                <p>2. Click <strong className="text-white">File</strong> in the top menu bar</p>
+                <p>3. Select <strong className="text-white">&quot;Add to Dock...&quot;</strong></p>
+                <p>4. Launch Melody directly from your Mac Dock</p>
               </div>
             </div>
           )}
 
           {/* 5. IOS */}
           {activeTab === 'ios' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-white">Melody for iPhone & iPad</span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-neutral-700 text-neutral-200">
-                    iOS Web App
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  Install Melody directly onto your iOS Home Screen for a 100% full-screen native app experience without Safari address bars:
-                </p>
+            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.09] space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-base font-semibold text-white">Melody for iPhone &amp; iPad</span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.1] text-white/80">
+                  iOS Web App
+                </span>
+              </div>
+              <p className="text-xs text-[#a1a1aa] leading-relaxed">
+                Add Melody to your Home Screen for a full-screen native iOS experience without browser chrome:
+              </p>
 
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/5 space-y-2.5 text-xs text-neutral-300">
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
-                      1
+              <div className="p-3.5 rounded-xl bg-black/40 border border-white/[0.07] space-y-2.5 text-xs text-[#a1a1aa]">
+                {[
+                  <>Open <strong className="text-white">melody-chi-nine.vercel.app</strong> in <strong className="text-white">Safari</strong>.</>,
+                  <>Tap the <strong className="text-white">Share</strong> button at the bottom toolbar.</>,
+                  <>Scroll down and tap <strong className="text-white">&quot;Add to Home Screen&quot;</strong>.</>,
+                  <>Tap <strong className="text-white">Add</strong> in the top right corner.</>,
+                ].map((step, i) => (
+                  <div key={i} className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-white/[0.12] text-white font-semibold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
+                      {i + 1}
                     </span>
-                    <span>
-                      Open <strong className="text-white">melody-chi-nine.vercel.app</strong> in{' '}
-                      <strong className="text-white">Safari</strong>.
-                    </span>
+                    <span>{step}</span>
                   </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
-                      2
-                    </span>
-                    <span>
-                      Tap the <strong className="text-purple-300">Share button</strong> (the square with an arrow pointing up at the bottom).
-                    </span>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
-                      3
-                    </span>
-                    <span>
-                      Scroll down and tap <strong className="text-white">"Add to Home Screen"</strong>.
-                    </span>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">
-                      4
-                    </span>
-                    <span>
-                      Tap <strong className="text-purple-300">Add</strong> in top right. Melody appears on your iPhone Home Screen with high-res icon!
-                    </span>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 sm:px-6 bg-[#0a0a0e] border-t border-white/5 flex items-center justify-between text-[11px] text-neutral-400 flex-shrink-0">
-          <div className="flex items-center gap-1.5 text-purple-300">
-            <ShieldCheck className="w-4 h-4 text-purple-400" />
-            <span>100% Verified Safe & Virus-Free</span>
+        <div className="px-5 py-3.5 sm:px-6 bg-black/35 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-[#71717a] flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-white/75">
+            <ShieldCheck className="w-4 h-4 text-white/70" />
+            <span>Verified Signed Release</span>
           </div>
           <div className="flex items-center gap-3">
-            <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">
+            <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="hover:text-white underline underline-offset-4">
               Privacy Policy
             </a>
-            <a href="/terms.html" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">
+            <a href="/terms.html" target="_blank" rel="noopener noreferrer" className="hover:text-white underline underline-offset-4">
               Terms
             </a>
           </div>

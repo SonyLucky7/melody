@@ -3,6 +3,7 @@ package com.melody.music.ui.screens
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melody.music.R
@@ -54,7 +56,10 @@ fun ProfileScreen(
                     val body = res.body()
                     val userMap = body?.get("user") as? Map<*, *>
                     if (userMap != null) {
-                        val parsed = com.google.gson.Gson().fromJson(com.google.gson.Gson().toJson(userMap), com.melody.music.data.model.AndroidUserProfile::class.java)
+                        val parsed = com.google.gson.Gson().fromJson(
+                            com.google.gson.Gson().toJson(userMap),
+                            com.melody.music.data.model.AndroidUserProfile::class.java
+                        )
                         liveUser = parsed
                         ApiClient.currentUser = parsed
                         ApiClient.saveSession(context, ApiClient.deviceToken ?: "", parsed)
@@ -70,6 +75,9 @@ fun ProfileScreen(
 
     val user = liveUser ?: ApiClient.currentUser
     val likedSongIds by MelodyPlayerManager.likedSongIds.collectAsState()
+    val glassCardBrush = Brush.verticalGradient(
+        colors = listOf(Color(0x16FFFFFF), Color(0x0AFFFFFF))
+    )
 
     LazyColumn(
         modifier = modifier
@@ -79,116 +87,104 @@ fun ProfileScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(22.dp))
             Text(
-                text = "Your Profile",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black,
+                text = "ACCOUNT",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.4.sp,
+                color = MelodyTextMuted
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = if (isActivated && user != null) "Your Profile" else "Account",
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
 
         if (isActivated && user != null) {
-            // Authenticated VIP Profile View
+            // Monochrome Smoked-Glass Titanium Profile Card
             item {
-                // Profile Banner Card
+                val shape = RoundedCornerShape(24.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(Color(0xFF3B0764), Color(0xFF1E1B4B), Color(0xFF121212))
-                            )
-                        )
-                        .border(1.dp, Color(0x33A855F7), RoundedCornerShape(24.dp))
-                        .padding(20.dp)
+                        .clip(shape)
+                        .background(glassCardBrush)
+                        .border(0.75.dp, MelodyGlassBorder, shape)
+                        .padding(22.dp)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // Large Avatar with Gold Crown
-                        Box(contentAlignment = Alignment.BottomEnd) {
-                            Box(
-                                modifier = Modifier
-                                    .size(80.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(MelodyPrimary, Color(0xFF6366F1), Color(0xFFEC4899))
-                                        )
+                        // Brushed Silver Monogram Avatar
+                        Box(
+                            modifier = Modifier
+                                .size(76.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0x28FFFFFF), Color(0x0EFFFFFF))
                                     )
-                                    .border(2.dp, Color.White.copy(alpha = 0.3f), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                val initials = "${user.firstName.take(1)}${user.surname.take(1)}".uppercase()
-                                Text(
-                                    text = initials.ifBlank { "VIP" },
-                                    color = Color.White,
-                                    fontSize = 28.sp,
-                                    fontWeight = FontWeight.Black
                                 )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFFBBF24)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.Star,
-                                    contentDescription = "VIP",
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
+                                .border(1.dp, Color(0x33FFFFFF), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val initials = "${user.firstName.take(1)}${user.surname.take(1)}".uppercase()
+                            Text(
+                                text = initials.ifBlank { "M" },
+                                color = Color.White,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                        // User Full Name
                         Text(
                             text = "${user.firstName} ${user.surname}",
-                            fontSize = 22.sp,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
 
-                        // Mobile & Email
+                        Spacer(modifier = Modifier.height(2.dp))
+
                         Text(
-                            text = "+91 ${user.mobile}" + (user.email?.let { " • $it" } ?: ""),
+                            text = "+91 ${user.mobile}" + (user.email?.let { " · $it" } ?: ""),
                             fontSize = 12.sp,
                             color = MelodyTextSecondary
                         )
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        // VIP Badge
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0x33FBBF24),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FBBF24))
+                            color = Color(0x18FFFFFF),
+                            border = BorderStroke(0.75.dp, Color(0x2AFFFFFF))
                         ) {
                             Text(
-                                text = if (user.plan == "lifetime") "✨ LIFETIME VIP (FOREVER)" else "✨ ANNUAL VIP",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFBBF24),
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                                text = if (user.plan == "lifetime") "LIFETIME ACCESS" else "ACTIVE MEMBER",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 1.sp,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // Stats Cards
+            // Monochrome Smoked-Glass Stats
             item {
+                val statShape = RoundedCornerShape(18.dp)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -196,16 +192,16 @@ fun ProfileScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF1E1E1E))
-                            .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp))
+                            .clip(statShape)
+                            .background(glassCardBrush)
+                            .border(0.75.dp, MelodyGlassBorder, statShape)
                             .padding(14.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.Favorite, contentDescription = "Liked", tint = Color(0xFFEC4899), modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = likedSongIds.size.toString(), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+                            Icon(Icons.Default.Favorite, contentDescription = "Liked", tint = Color.White, modifier = Modifier.size(19.dp))
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(text = likedSongIds.size.toString(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             Text(text = "Liked Songs", fontSize = 11.sp, color = MelodyTextSecondary)
                         }
                     }
@@ -213,32 +209,33 @@ fun ProfileScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF1E1E1E))
-                            .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp))
+                            .clip(statShape)
+                            .background(glassCardBrush)
+                            .border(0.75.dp, MelodyGlassBorder, statShape)
                             .padding(14.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.Devices, contentDescription = "Devices", tint = MelodyPrimary, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "$activeDevicesCount / 5", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+                            Icon(Icons.Default.Devices, contentDescription = "Devices", tint = Color.White, modifier = Modifier.size(19.dp))
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(text = "$activeDevicesCount / 5", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             Text(text = "Active Devices", fontSize = 11.sp, color = MelodyTextSecondary)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // Licence Key Card with 1-Tap Copy
+            // Sync Licence Key Card
             item {
+                val keyShape = RoundedCornerShape(22.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFF181818))
-                        .border(1.dp, Color(0x33A855F7), RoundedCornerShape(20.dp))
+                        .clip(keyShape)
+                        .background(glassCardBrush)
+                        .border(0.75.dp, MelodyGlassBorder, keyShape)
                         .padding(16.dp)
                 ) {
                     Column {
@@ -248,26 +245,27 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "LICENCE KEY",
+                                text = "SYNC KEY",
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MelodyPrimary,
-                                letterSpacing = 1.sp
+                                fontWeight = FontWeight.SemiBold,
+                                color = MelodyTextSecondary,
+                                letterSpacing = 1.2.sp
                             )
                             Text(
                                 text = "Never Expires",
                                 fontSize = 11.sp,
-                                color = MelodyTextSecondary
+                                color = MelodyTextMuted
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.Black.copy(alpha = 0.5f))
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0x66000000))
+                                .border(0.5.dp, MelodyGlassBorder, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -276,48 +274,50 @@ fun ProfileScreen(
                                 text = user.formattedKey.ifBlank { user.licenceKey },
                                 color = Color.White,
                                 fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
                                 letterSpacing = 1.sp
                             )
 
                             Button(
                                 onClick = {
                                     clipboardManager.setText(AnnotatedString(user.formattedKey))
-                                    Toast.makeText(context, "Key copied to clipboard!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Key copied to clipboard", Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = MelodyPrimary
+                                    containerColor = Color.White,
+                                    contentColor = MelodyOnPrimary
                                 ),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(50)
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Copy", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(13.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text("Copy", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "💡 Use this key on web or other phones to load all your playlists and liked songs automatically!",
+                            text = "Use this key on Web or other phones to sync playlists and liked songs automatically.",
                             fontSize = 11.sp,
-                            color = MelodyTextSecondary
+                            color = MelodyTextMuted
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // Spotify Audio Settings & Cloud Status Card
+            // Audio Quality & Cloud Status Card
             item {
+                val cardShape = RoundedCornerShape(22.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFF181818))
-                        .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(20.dp))
+                        .clip(cardShape)
+                        .background(glassCardBrush)
+                        .border(0.75.dp, MelodyGlassBorder, cardShape)
                         .padding(16.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -327,22 +327,22 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "SETTINGS & CLOUD SYNC",
+                                text = "AUDIO & CLOUD SYNC",
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MelodyTextSecondary,
-                                letterSpacing = 1.sp
+                                fontWeight = FontWeight.SemiBold,
+                                color = MelodyTextMuted,
+                                letterSpacing = 1.2.sp
                             )
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = Color(0x3310B981)
+                                color = Color(0x18FFFFFF)
                             ) {
                                 Text(
-                                    text = "VIP ACTIVE",
+                                    text = "ACTIVE",
                                     fontSize = 9.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFF10B981),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
                         }
@@ -353,18 +353,18 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Streaming Audio Quality", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Text("High-fidelity audio stream from edge CDN", color = MelodyTextSecondary, fontSize = 11.sp)
+                                Text("Streaming Audio Quality", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text("High-fidelity stream from edge CDN", color = MelodyTextSecondary, fontSize = 11.sp)
                             }
                             Text(
                                 "320 kbps",
-                                color = MelodyPrimary,
-                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
                                 fontSize = 12.sp
                             )
                         }
 
-                        Divider(color = Color.White.copy(alpha = 0.05f))
+                        Divider(color = MelodyDivider)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -372,79 +372,79 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("PostgreSQL Cloud Database", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Playlists & liked songs synced in real time", color = MelodyTextSecondary, fontSize = 11.sp)
+                                Text("Cloud Library Sync", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text("Playlists & favourites synced in real time", color = MelodyTextSecondary, fontSize = 11.sp)
                             }
-                            Icon(Icons.Default.CloudDone, contentDescription = "Synced", tint = Color(0xFF10B981), modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CloudDone, contentDescription = "Synced", tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // Log Out Button
+            // Sign Out Button
             item {
                 Button(
                     onClick = {
                         ApiClient.clearSession(context)
-                        Toast.makeText(context, "Logged out successfully", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Signed out successfully", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0x22EF4444),
-                        contentColor = Color(0xFFEF4444)
+                        containerColor = Color(0x1AEF4444),
+                        contentColor = Color(0xFFF87171)
                     ),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(50)
                 ) {
-                    Icon(Icons.Default.ExitToApp, contentDescription = "Logout")
+                    Icon(Icons.Default.ExitToApp, contentDescription = "Sign Out", modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Log Out on this Phone", fontWeight = FontWeight.Bold)
+                    Text("Sign Out on this Device", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
             }
         } else {
-            // Unauthenticated Guest View
+            // Unauthenticated Clean Smoked-Glass Account Card
             item {
+                val shape = RoundedCornerShape(24.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(Color(0xFF3B0764), Color(0xFF1E1B4B))
-                            )
-                        )
+                        .clip(shape)
+                        .background(glassCardBrush)
+                        .border(0.75.dp, MelodyGlassBorder, shape)
                         .padding(24.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             modifier = Modifier
-                                .size(64.dp)
+                                .size(60.dp)
                                 .clip(CircleShape)
-                                .background(MelodyPrimary),
+                                .background(Color(0x1CFFFFFF))
+                                .border(1.dp, Color(0x2EFFFFFF), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.VpnKey, contentDescription = "Key", tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(Icons.Default.VpnKey, contentDescription = "Sync Key", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = "Melody VIP Access",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Black,
+                            text = "Melody Cloud Sync",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = "Log in with your licence key to unlock unlimited downloads, 320kbps audio, and sync your playlists across 5 devices.",
+                            text = "Sign in with your sync key to keep custom playlists and liked songs synchronized across up to 5 devices.",
                             fontSize = 13.sp,
                             color = MelodyTextSecondary,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            lineHeight = 19.sp
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -453,35 +453,33 @@ fun ProfileScreen(
                             onClick = onOpenActivation,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MelodyPrimary
+                                containerColor = Color.White,
+                                contentColor = MelodyOnPrimary
                             ),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(50)
                         ) {
-                            Text("Activate Licence Key / Buy VIP", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("Sign In / Enter Sync Key", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
 
-        // Voluntary Open-Source Sponsor Card (GitHub Sponsors + Binance USDT BEP20)
+        // Monochrome Voluntary Sponsor Card (GitHub Sponsors + Binance USDT BEP20)
         item {
             val binanceAddress = "0x992de9de5b80e98272e64a6f4cc3a49f4ec80198"
             var showBinanceQr by remember { mutableStateOf(false) }
+            val sponsorShape = RoundedCornerShape(22.dp)
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(Color(0xFF2B1033), Color(0xFF181822))
-                        )
-                    )
-                    .border(1.dp, Color(0x44EC4899), RoundedCornerShape(20.dp))
-                    .padding(16.dp)
+                    .clip(sponsorShape)
+                    .background(glassCardBrush)
+                    .border(0.75.dp, MelodyGlassBorder, sponsorShape)
+                    .padding(18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
@@ -493,18 +491,19 @@ fun ProfileScreen(
                             Text(
                                 text = "SPONSOR MELODY",
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color(0xFFF472B6),
-                                letterSpacing = 1.sp
+                                fontWeight = FontWeight.SemiBold,
+                                color = MelodyTextMuted,
+                                letterSpacing = 1.2.sp
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Support Open-Source Development",
                                 fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = Color.White
                             )
                             Text(
-                                text = "Voluntary support helps keep servers fast & free for everyone.",
+                                text = "Voluntary support keeps servers fast and free.",
                                 fontSize = 11.sp,
                                 color = MelodyTextSecondary
                             )
@@ -512,12 +511,12 @@ fun ProfileScreen(
                         Icon(
                             Icons.Default.Favorite,
                             contentDescription = "Sponsor",
-                            tint = Color(0xFFEC4899),
-                            modifier = Modifier.size(22.dp)
+                            tint = Color.White.copy(alpha = 0.85f),
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
-                    // GitHub Sponsors CTA
+                    // Pure White GitHub Sponsors CTA
                     Button(
                         onClick = {
                             try {
@@ -529,21 +528,24 @@ fun ProfileScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDB2777)),
-                        shape = RoundedCornerShape(12.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = MelodyOnPrimary
+                        ),
+                        shape = RoundedCornerShape(50)
                     ) {
-                        Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("GitHub Sponsors (@SonyLucky7)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("GitHub Sponsors (@SonyLucky7)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
 
-                    // Binance USDT (BEP20) Box
+                    // Monochrome Binance USDT (BEP20) Box
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF101018))
-                            .border(1.dp, Color(0x44F59E0B), RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color(0x55000000))
+                            .border(0.75.dp, MelodyGlassBorder, RoundedCornerShape(16.dp))
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -553,10 +555,10 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Binance USDT • BSC (BEP20)",
+                                text = "Binance USDT · BSC (BEP20)",
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFBBF24)
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
                             )
                             TextButton(
                                 onClick = { showBinanceQr = !showBinanceQr },
@@ -565,8 +567,8 @@ fun ProfileScreen(
                                 Text(
                                     text = if (showBinanceQr) "Hide QR" else "Show QR",
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFFDE68A)
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MelodyTextSecondary
                                 )
                             }
                         }
@@ -581,7 +583,7 @@ fun ProfileScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(172.dp)
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(16.dp))
                                         .background(Color.White)
                                         .padding(8.dp)
                                 ) {
@@ -598,13 +600,13 @@ fun ProfileScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFF1C1C28))
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0x14FFFFFF))
                                 .clickable {
                                     clipboardManager.setText(AnnotatedString(binanceAddress))
-                                    Toast.makeText(context, "Binance USDT (BEP20) address copied!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Binance USDT (BEP20) address copied", Toast.LENGTH_SHORT).show()
                                 }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -612,7 +614,7 @@ fun ProfileScreen(
                                 text = binanceAddress,
                                 fontSize = 10.sp,
                                 fontFamily = FontFamily.Monospace,
-                                color = Color.White,
+                                color = Color.White.copy(alpha = 0.9f),
                                 modifier = Modifier.weight(1f),
                                 maxLines = 2
                             )
@@ -620,15 +622,15 @@ fun ProfileScreen(
                             Icon(
                                 Icons.Default.ContentCopy,
                                 contentDescription = "Copy Binance Address",
-                                tint = Color(0xFFFBBF24),
-                                modifier = Modifier.size(16.dp)
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp)
                             )
                         }
 
                         Text(
-                            text = "Network: BNB Smart Chain (BEP20) • Don't send NFTs to this address.",
+                            text = "Network: BNB Smart Chain (BEP20) · Don't send NFTs to this address.",
                             fontSize = 10.sp,
-                            color = MelodyTextSecondary
+                            color = MelodyTextMuted
                         )
                     }
                 }
@@ -637,23 +639,24 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Legal, Privacy & App Version Card (always visible for Indus Appstore & Play compliance)
+        // Legal, Privacy & App Version Card
         item {
+            val legalShape = RoundedCornerShape(22.dp)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF181818))
-                    .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(20.dp))
+                    .clip(legalShape)
+                    .background(glassCardBrush)
+                    .border(0.75.dp, MelodyGlassBorder, legalShape)
                     .padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = "ABOUT & LEGAL",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MelodyTextSecondary,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.SemiBold,
+                        color = MelodyTextMuted,
+                        letterSpacing = 1.2.sp
                     )
 
                     Row(
@@ -673,13 +676,13 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Privacy Policy", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Privacy Policy", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Text("How Melody protects your data & offline library", color = MelodyTextSecondary, fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Privacy Policy", tint = MelodyPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Privacy Policy", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = Color.White.copy(alpha = 0.05f))
+                    Divider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier
@@ -698,13 +701,13 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Terms of Service", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Terms of Service", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Text("Usage terms, copyright & support information", color = MelodyTextSecondary, fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Terms of Service", tint = MelodyPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Terms of Service", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = Color.White.copy(alpha = 0.05f))
+                    Divider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier
@@ -724,13 +727,13 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Lock Screen & Notification Controls", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Text("Ensure Show on Lock screen is enabled in phone settings", color = MelodyTextSecondary, fontSize = 11.sp)
+                            Text("Lock Screen & Notification Controls", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text("Ensure Show on Lock screen is enabled in settings", color = MelodyTextSecondary, fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.NotificationsActive, contentDescription = "Notification Settings", tint = MelodyPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.NotificationsActive, contentDescription = "Notification Settings", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = Color.White.copy(alpha = 0.05f))
+                    Divider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -738,12 +741,12 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("App Version", color = MelodyTextSecondary, fontSize = 12.sp)
-                        Text("Melody v1.2.6 (Build 18)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Melody v1.2.9 (Build 21)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(96.dp))
+            Spacer(modifier = Modifier.height(104.dp))
         }
     }
 }

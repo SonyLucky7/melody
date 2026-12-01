@@ -57,7 +57,7 @@ fun MiniPlayerBar(
             .clip(pillShape)
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xEB222534), Color(0xF2151722))
+                    colors = listOf(Color(0xEB1D1D21), Color(0xF5121215))
                 )
             )
             .border(

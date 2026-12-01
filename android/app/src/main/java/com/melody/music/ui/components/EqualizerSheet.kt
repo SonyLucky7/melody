@@ -69,8 +69,8 @@ fun EqualizerSheet(
                         checked = eqEnabled,
                         onCheckedChange = { MelodyPlayerManager.setEqEnabled(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = MelodyPrimary,
+                            checkedThumbColor = MelodyOnPrimary,
+                            checkedTrackColor = Color.White,
                             uncheckedThumbColor = MelodyTextSecondary,
                             uncheckedTrackColor = MelodyCard
                         )
@@ -103,8 +103,8 @@ fun EqualizerSheet(
                         },
                         label = { Text(preset.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MelodyPrimary,
-                            selectedLabelColor = Color.White,
+                            selectedContainerColor = Color.White,
+                            selectedLabelColor = MelodyOnPrimary,
                             containerColor = MelodyCard,
                             labelColor = MelodyTextSecondary
                         )

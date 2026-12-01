@@ -58,26 +58,26 @@ fun ActivationDialog(
                     color = Color.White
                 )
                 Text(
-                    text = "12-character device licence key",
+                    text = "12-character device sync key",
                     fontSize = 12.sp,
-                    color = Color(0xFFA0A0B0),
+                    color = Color(0xFFA1A1AA),
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
                 TabRow(
                     selectedTabIndex = tab,
-                    containerColor = Color(0xFF14141E),
-                    contentColor = MelodyPrimary
+                    containerColor = Color(0xFF111114),
+                    contentColor = Color.White
                 ) {
                     Tab(
                         selected = tab == 0,
                         onClick = { tab = 0; statusMsg = "" },
-                        text = { Text("Activate Key", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        text = { Text("Activate Key", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                     )
                     Tab(
                         selected = tab == 1,
                         onClick = { tab = 1; statusMsg = "" },
-                        text = { Text("Get Free Key", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        text = { Text("Get Free Key", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                     )
                 }
 
@@ -86,7 +86,7 @@ fun ActivationDialog(
                 if (statusMsg.isNotEmpty()) {
                     Text(
                         text = statusMsg,
-                        color = if (statusMsg.contains("success", ignoreCase = true) || statusMsg.contains("generated", ignoreCase = true)) Color(0xFF10B981) else Color(0xFFEF4444),
+                        color = if (statusMsg.contains("success", ignoreCase = true) || statusMsg.contains("generated", ignoreCase = true)) Color.White else Color(0xFFF87171),
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -99,10 +99,12 @@ fun ActivationDialog(
                         label = { Text("Key (e.g. RAHS-HA98-7654)") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MelodyPrimary,
-                            unfocusedBorderColor = Color(0xFF2A2A3E),
+                            focusedBorderColor = Color.White,
+                            unfocusedBorderColor = Color(0x28FFFFFF),
                             focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            unfocusedTextColor = Color.White,
+                            focusedLabelColor = Color.White,
+                            unfocusedLabelColor = Color(0xFFA1A1AA)
                         )
                     )
 
@@ -149,18 +151,22 @@ fun ActivationDialog(
                         },
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MelodyPrimary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF09090B)
+                        ),
+                        shape = RoundedCornerShape(24.dp)
                     ) {
-                        Text(if (isLoading) "Activating..." else "Activate Device")
+                        Text(if (isLoading) "Activating..." else "Activate Device", fontWeight = FontWeight.SemiBold)
                     }
                 } else {
                     val fieldColors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MelodyPrimary,
-                        unfocusedBorderColor = Color(0xFF2A2A3E),
+                        focusedBorderColor = Color.White,
+                        unfocusedBorderColor = Color(0x28FFFFFF),
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedLabelColor = MelodyPrimary,
-                        unfocusedLabelColor = Color(0xFFA0A0B0)
+                        focusedLabelColor = Color.White,
+                        unfocusedLabelColor = Color(0xFFA1A1AA)
                     )
                     OutlinedTextField(
                         value = firstName,
@@ -222,9 +228,13 @@ fun ActivationDialog(
                         },
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MelodyPrimary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF09090B)
+                        ),
+                        shape = RoundedCornerShape(24.dp)
                     ) {
-                        Text(if (isLoading) "Generating..." else "Generate Free Key")
+                        Text(if (isLoading) "Generating..." else "Generate Free Key", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

@@ -60,18 +60,18 @@ export const SongRow: React.FC<SongRowProps> = ({
       }`}
     >
       <div className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
-        {/* Track # or Play Button or Loading Spinner or Animated Equalizer */}
-        <div className="w-6 flex items-center justify-center text-xs tabular-nums text-white/45">
+        {/* Track # or Play Button or Loading Spinner or Animated Monochrome Equalizer */}
+        <div className="w-6 flex items-center justify-center text-xs tabular-nums text-white/40">
           {isCurrent && isLoadingTrack ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#bf5af2]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
           ) : isCurrent && isPlaying ? (
             <span className="flex items-end gap-0.5 h-3">
-              <span className="w-0.5 h-full bg-[#bf5af2] rounded-full animate-pulse"></span>
-              <span className="w-0.5 h-2/3 bg-[#bf5af2] rounded-full animate-pulse delay-75"></span>
-              <span className="w-0.5 h-4/5 bg-[#bf5af2] rounded-full animate-pulse delay-150"></span>
+              <span className="w-0.5 h-full bg-white rounded-full animate-pulse"></span>
+              <span className="w-0.5 h-2/3 bg-white rounded-full animate-pulse delay-75"></span>
+              <span className="w-0.5 h-4/5 bg-white rounded-full animate-pulse delay-150"></span>
             </span>
           ) : (
-            <span className={`group-hover:hidden ${isCurrent ? 'text-[#d896ff] font-semibold' : ''}`}>
+            <span className={`group-hover:hidden ${isCurrent ? 'text-white font-semibold' : ''}`}>
               {index + 1}
             </span>
           )}
@@ -97,7 +97,7 @@ export const SongRow: React.FC<SongRowProps> = ({
         />
 
         <div className="flex flex-col truncate pr-2">
-          <span className={`text-[13.5px] font-semibold tracking-[-0.01em] truncate ${isCurrent ? 'text-[#d896ff]' : 'text-white'}`}>
+          <span className={`text-[13.5px] font-semibold tracking-[-0.015em] truncate ${isCurrent ? 'text-white' : 'text-white/95'}`}>
             {song.title}
           </span>
           <span
@@ -131,7 +131,7 @@ export const SongRow: React.FC<SongRowProps> = ({
         >
           <Heart
             className={`w-4 h-4 ${
-              isLiked ? 'fill-rose-400 text-rose-400' : 'opacity-70 sm:opacity-0 group-hover:opacity-100'
+              isLiked ? 'fill-white text-white' : 'opacity-70 sm:opacity-0 group-hover:opacity-100'
             }`}
           />
         </button>

@@ -3,11 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --ios-canvas: #07080d;
-  --ios-accent: #bf5af2;
-  --ios-accent-soft: rgba(191, 90, 242, 0.22);
-  --ios-glass-border: rgba(255, 255, 255, 0.095);
-  --ios-glass-specular: rgba(255, 255, 255, 0.16);
+  --ios-canvas: #09090b;
+  --ios-ink: #ffffff;
+  --ios-secondary: rgba(235, 235, 245, 0.58);
+  --ios-tertiary: rgba(235, 235, 245, 0.36);
+  --ios-hairline: rgba(255, 255, 255, 0.08);
+  --ios-specular: rgba(255, 255, 255, 0.14);
 }
 
 html, body, #root {
@@ -20,99 +21,109 @@ html, body, #root {
   inset: 0;
   overscroll-behavior: none;
   background-color: var(--ios-canvas);
+  color: var(--ios-ink);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Smooth momentum scrolling for mobile WebKit & modern touch devices */
-.overflow-y-auto {
+.overflow-y-auto,
+.overflow-x-auto {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   scroll-behavior: smooth;
 }
 
+/* Hide scrollbars cleanly on horizontal Apple Music rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @layer components {
-  /* Translucent iOS Liquid Glass Panel (Sidebar & Main Workspace) */
+  /* Smoked Titanium iOS Glass Shell (Sidebar & Main Canvas) */
   .ios-glass-shell {
-    background: linear-gradient(165deg, rgba(26, 28, 38, 0.56) 0%, rgba(15, 17, 24, 0.64) 100%);
-    backdrop-filter: blur(40px) saturate(185%);
-    -webkit-backdrop-filter: blur(40px) saturate(185%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(180deg, rgba(28, 28, 31, 0.62) 0%, rgba(18, 18, 20, 0.72) 100%);
+    backdrop-filter: blur(44px) saturate(130%);
+    -webkit-backdrop-filter: blur(44px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 20px 50px rgba(0, 0, 0, 0.42);
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 20px 52px rgba(0, 0, 0, 0.48);
   }
 
-  /* Floating iOS Liquid Glass Dock (Player Bar & Mobile Tab Bar) */
+  /* Floating Smoked Clear-Glass Dock (Player Bar & Mobile Tab Bar) */
   .ios-glass-dock {
-    background: linear-gradient(180deg, rgba(32, 34, 46, 0.68) 0%, rgba(18, 20, 28, 0.78) 100%);
-    backdrop-filter: blur(44px) saturate(210%);
-    -webkit-backdrop-filter: blur(44px) saturate(210%);
-    border: 1px solid rgba(255, 255, 255, 0.125);
+    background: linear-gradient(180deg, rgba(32, 32, 36, 0.74) 0%, rgba(20, 20, 23, 0.84) 100%);
+    backdrop-filter: blur(50px) saturate(145%);
+    -webkit-backdrop-filter: blur(50px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.115);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 18px 46px rgba(0, 0, 0, 0.54);
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 18px 48px rgba(0, 0, 0, 0.58);
   }
 
-  /* Airy iOS Frosted Card (Tracks, Playlists, Artists, Quick Picks) */
+  /* Minimalist Smoked Glass Card (Zero Neon, Pure Architectural Depth) */
   .ios-glass-card {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    border: 1px solid rgba(255, 255, 255, 0.085);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
+    backdrop-filter: blur(24px) saturate(125%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    border: 1px solid rgba(255, 255, 255, 0.075);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.13),
-      0 10px 28px rgba(0, 0, 0, 0.24);
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 8px 24px rgba(0, 0, 0, 0.28);
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-                background 240ms ease,
-                border-color 240ms ease,
+                background 220ms ease,
+                border-color 220ms ease,
                 box-shadow 240ms ease;
   }
 
   .ios-glass-card:hover {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.045) 100%);
-    border-color: rgba(255, 255, 255, 0.17);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.038) 100%);
+    border-color: rgba(255, 255, 255, 0.15);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 16px 36px rgba(0, 0, 0, 0.34);
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 16px 36px rgba(0, 0, 0, 0.38);
     transform: translateY(-2px);
   }
 
-  /* Translucent iOS Capsule Pill (Search, Buttons, Dropdowns) */
+  /* Pure Frosted Capsule Pill (Search, Secondary Controls) */
   .ios-glass-pill {
-    background: rgba(255, 255, 255, 0.075);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    transition: background 200ms ease, border-color 200ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: rgba(255, 255, 255, 0.065);
+    backdrop-filter: blur(28px) saturate(135%);
+    -webkit-backdrop-filter: blur(28px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.095);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    transition: background 180ms ease, border-color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ios-glass-pill:hover {
-    background: rgba(255, 255, 255, 0.13);
-    border-color: rgba(255, 255, 255, 0.19);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.17);
   }
 
-  /* Translucent iOS Sheet / Popover */
+  /* Elevated Frosted Sheet / Popover */
   .ios-glass-sheet {
-    background: linear-gradient(165deg, rgba(28, 30, 42, 0.80) 0%, rgba(16, 18, 26, 0.86) 100%);
-    backdrop-filter: blur(48px) saturate(200%);
-    -webkit-backdrop-filter: blur(48px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: linear-gradient(180deg, rgba(30, 30, 34, 0.86) 0%, rgba(18, 18, 21, 0.92) 100%);
+    backdrop-filter: blur(52px) saturate(140%);
+    -webkit-backdrop-filter: blur(52px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      0 28px 80px rgba(0, 0, 0, 0.65);
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 28px 80px rgba(0, 0, 0, 0.72);
   }
 }
 
-/* Automatically elevate all modal dialogs into cohesive iOS frosted glass sheets */
+/* Unified Monochrome Smoked-Glass Sheet Treatment for All Modals */
 .fixed.inset-0.z-50 > div[class*="bg-[#1"] {
-  background: linear-gradient(165deg, rgba(26, 28, 39, 0.82) 0%, rgba(14, 16, 24, 0.88) 100%) !important;
-  backdrop-filter: blur(48px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(48px) saturate(200%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 32px 90px rgba(0, 0, 0, 0.68) !important;
+  background: linear-gradient(180deg, rgba(28, 28, 32, 0.88) 0%, rgba(16, 16, 19, 0.94) 100%) !important;
+  backdrop-filter: blur(52px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(52px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.115) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 32px 96px rgba(0, 0, 0, 0.75) !important;
   border-radius: 28px !important;
 }
 
@@ -132,7 +143,6 @@ html, body, #root {
 }
 
 @layer utilities {
-  /* Ultra-thin iOS-style floating scrollbars */
   ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
@@ -141,20 +151,19 @@ html, body, #root {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.13);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.25);
   }
 }
 
 input[type="range"] {
-  accent-color: #bf5af2;
+  accent-color: #ffffff;
 }
 
-/* Vertical slider styling for Equalizer */
 input[type="range"].slider-vertical {
-  accent-color: #bf5af2;
+  accent-color: #ffffff;
   -webkit-appearance: slider-vertical;
 }

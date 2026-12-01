@@ -3,54 +3,56 @@ package com.melody.music.ui.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Clean iOS Liquid Glass Dark Palette (Apple System Purple + Obsidian Frosted Surfaces)
-val MelodyPrimary = Color(0xFFBF5AF2) // Apple iOS Dark System Purple
-val MelodyPrimaryVariant = Color(0xFF9F42D8) // Deep Amethyst
-val MelodyPrimaryLight = Color(0xFFD896FF) // Soft Frosted Lavender
-val MelodyPrimaryDark = Color(0xFF7D2BB3) // Rich Violet
-val MelodyPrimaryGlow = Color(0x33BF5AF2) // 20% Ambient Amethyst Glow
+// Pure Monochrome Smoked-Glass iOS Palette (Obsidian Charcoal + Ceramic White)
+// ZERO neon purple, pink, cyan, or gold — album artwork is the only source of color.
+val MelodyPrimary = Color(0xFFFFFFFF) // Pure Ceramic White Accent
+val MelodyPrimaryVariant = Color(0xFFE4E4E7) // Brushed Silver
+val MelodyPrimaryLight = Color(0xFFF4F4F5) // Soft Titanium White
+val MelodyPrimaryDark = Color(0xFFA1A1AA) // Muted Silver
+val MelodyPrimaryGlow = Color(0x18FFFFFF) // Whisper Specular Sheen
+val MelodyOnPrimary = Color(0xFF09090B) // Deep Obsidian text/icons on white buttons
 
-val MelodyBg = Color(0xFF07080D) // Deep iOS Obsidian Canvas
-val MelodySurface = Color(0xCC141620) // Translucent Frosted Glass Surface
-val MelodyCard = Color(0x16FFFFFF) // Airy Frosted Glass Card Fill (~9% white)
-val MelodyCardSolid = Color(0xE0181A24) // Elevated Frosted Dock/Sheet Surface
-val MelodyCardHover = Color(0x22FFFFFF)
-val MelodyCardActive = Color(0x2BFFFFFF)
+val MelodyBg = Color(0xFF09090B) // Pure Obsidian Charcoal Canvas
+val MelodySurface = Color(0xCC141417) // Smoked Frosted Glass Surface
+val MelodyCard = Color(0x14FFFFFF) // Airy Smoked Glass Card Fill (~8% white)
+val MelodyCardSolid = Color(0xEB18181B) // Elevated Smoked Sheet/Dialog Surface
+val MelodyCardHover = Color(0x20FFFFFF)
+val MelodyCardActive = Color(0x29FFFFFF)
 
-val MelodyGlassBorder = Color(0x1FFFFFFF) // Specular Hairline Glass Border (~12%)
-val MelodyGlassHighlight = Color(0x30FFFFFF) // Top Edge Specular Rim (~19%)
-val MelodyDockBg = Color(0xD8161823) // Floating iOS Capsule Dock Fill
+val MelodyGlassBorder = Color(0x1AFFFFFF) // Hairline Specular Border (~10%)
+val MelodyGlassHighlight = Color(0x2BFFFFFF) // Top Edge Specular Rim (~17%)
+val MelodyDockBg = Color(0xEB141417) // Floating iOS Capsule Dock Fill
 
 val MelodyTextPrimary = Color(0xFFFFFFFF)
-val MelodyTextSecondary = Color(0xFFA2A7B5) // Crisp Cool-Tinted Secondary Text
-val MelodyTextMuted = Color(0xFF6B7080)
-val MelodyDivider = Color(0x1AFFFFFF)
-val MelodyBorder = Color(0x20FFFFFF)
+val MelodyTextSecondary = Color(0xFFA1A1AA) // Neutral Apple Zinc-400
+val MelodyTextMuted = Color(0xFF71717A) // Neutral Apple Zinc-500
+val MelodyDivider = Color(0x14FFFFFF)
+val MelodyBorder = Color(0x1EFFFFFF)
 
-// Status & Special Accents (iOS System Semantics)
-val MelodyEmerald = Color(0xFF30D158) // iOS System Green
-val MelodyHeart = Color(0xFFFF375F) // iOS System Pink/Rose
-val MelodyOffline = Color(0xFF64D2FF) // iOS System Cyan
+// Monochrome Semantic Accents
+val MelodyEmerald = Color(0xFFE4E4E7) // Clean Silver Status
+val MelodyHeart = Color(0xFFFFFFFF) // Crisp Ceramic White Heart
+val MelodyOffline = Color(0xFFD4D4D8) // Clean Silver Offline Indicator
 
-// Browse Category Colors (Refined Low-Saturation Tones)
-val GenrePop = Color(0xFF7D5BA6)
-val GenreHipHop = Color(0xFFAA5B1B)
-val GenreIndie = Color(0xFF4F7B38)
-val GenreRock = Color(0xFFC43B4B)
-val GenreChill = Color(0xFF3E6F88)
-val GenreDance = Color(0xFFBA4E24)
-val GenreBollywood = Color(0xFF2866B8)
-val GenreRnb = Color(0xFFB3327A)
+// Browse Category Cards (Architectural Monochrome Tonal Graphite)
+val GenrePop = Color(0xFF1A1A1E)
+val GenreHipHop = Color(0xFF212126)
+val GenreIndie = Color(0xFF18181C)
+val GenreRock = Color(0xFF232328)
+val GenreChill = Color(0xFF1C1C21)
+val GenreDance = Color(0xFF25252B)
+val GenreBollywood = Color(0xFF1B1B20)
+val GenreRnb = Color(0xFF222227)
 
 val MelodyColorScheme = darkColorScheme(
     primary = MelodyPrimary,
-    onPrimary = Color.White,
+    onPrimary = MelodyOnPrimary,
     primaryContainer = MelodyPrimaryVariant,
-    onPrimaryContainer = Color.White,
+    onPrimaryContainer = MelodyOnPrimary,
     surface = MelodyCardSolid,
     onSurface = MelodyTextPrimary,
     background = MelodyBg,
     onBackground = MelodyTextPrimary,
-    surfaceVariant = Color(0xFF1A1C28),
+    surfaceVariant = Color(0xFF18181B),
     onSurfaceVariant = MelodyTextSecondary
 )

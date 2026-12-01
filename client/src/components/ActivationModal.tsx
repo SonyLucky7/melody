@@ -5,11 +5,6 @@ import {
   CheckCircle,
   AlertCircle,
   ShieldCheck,
-  MessageCircle,
-  Send,
-  Mail,
-  Sparkles,
-  Check,
 } from 'lucide-react';
 import { activateLicence } from '../services/api';
 
@@ -60,7 +55,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
     try {
       const { status, data } = await activateLicence(clean, deviceName.trim());
       if (data?.success || (status >= 200 && status < 300 && data?.token)) {
-        setSuccessMsg(data?.message || 'Logged in successfully! Your playlists and liked songs are synced.');
+        setSuccessMsg(data?.message || 'Signed in! Your playlists and liked songs are synced.');
         setTimeout(() => {
           onActivated();
           onClose();
@@ -91,76 +86,81 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-md bg-[#121218] border border-white/10 rounded-2xl shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Close Button */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xl animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-md ios-glass-sheet rounded-[28px] p-6 overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-full text-white/55 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-purple-600/30 flex-shrink-0">
-            <Key className="w-6 h-6" />
+        <div className="flex items-center gap-3.5 mb-5 pr-8">
+          <div className="w-11 h-11 rounded-2xl bg-white/[0.09] ring-1 ring-white/15 flex items-center justify-center text-white flex-shrink-0">
+            <Key className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-black text-white tracking-tight">
-              Melody Account & Cloud Sync
+            <h3 className="text-lg font-semibold text-white tracking-[-0.02em]">
+              Cloud Sync Sign In
             </h3>
-            <p className="text-xs text-neutral-400">
-              Restore your custom playlists, liked songs & profile
+            <p className="text-xs text-[#a1a1aa]">
+              Restore playlists, liked songs &amp; profile
             </p>
           </div>
         </div>
 
-        {/* Global Feedback Banners */}
+        {/* Feedback */}
         {errorMsg && (
-          <div className="mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+          <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-2">
+          <div className="mb-3 p-3 rounded-xl bg-white/[0.08] border border-white/20 text-white text-xs flex items-center gap-2">
             <CheckCircle className="w-4 h-4 flex-shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Form Content */}
+        {/* Form */}
         <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-neutral-300 uppercase tracking-wider mb-1">
-              Licence Key (Format: RAHS-HA98-7654)
+            <label className="block text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.06em] mb-1.5">
+              Licence Key (e.g. RAHS-HA98-7654)
             </label>
             <input
               type="text"
-              placeholder="e.g. RAHS-HA98-7654"
+              placeholder="RAHS-HA98-7654"
               value={loginKey}
               onChange={(e) => setLoginKey(e.target.value.toUpperCase())}
-              className="w-full bg-[#0a0a0f] border border-white/10 focus:border-purple-500 rounded-xl px-3 py-2.5 text-sm font-mono text-white tracking-widest placeholder:text-neutral-600 outline-none transition-colors"
+              className="w-full bg-black/45 border border-white/[0.1] focus:border-white/35 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white tracking-widest placeholder:text-white/25 outline-none transition-colors"
               maxLength={16}
               required
               autoFocus
             />
-            <p className="text-[10px] text-neutral-500 mt-1">
-              Your personal key connects your cloud database across all devices.
+            <p className="text-[11px] text-[#71717a] mt-1">
+              Connects your cloud library across web and mobile devices.
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-neutral-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-[0.06em] mb-1.5">
               Device Name
             </label>
             <input
               type="text"
               value={deviceName}
               onChange={(e) => setDeviceName(e.target.value)}
-              className="w-full bg-[#0a0a0f] border border-white/10 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-neutral-600 outline-none transition-colors"
+              className="w-full bg-black/45 border border-white/[0.1] focus:border-white/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-white/25 outline-none transition-colors"
               maxLength={30}
               required
             />
@@ -169,36 +169,36 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg ${
+            className={`w-full py-2.5 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
               loading
-                ? 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                : 'bg-white text-black hover:bg-neutral-200 shadow-white/10 cursor-pointer hover:scale-[1.01]'
+                ? 'bg-white/10 text-white/40 cursor-not-allowed'
+                : 'bg-white text-[#09090b] hover:bg-[#e4e4e7] cursor-pointer active:scale-[0.99]'
             }`}
           >
             <Key className="w-3.5 h-3.5" />
-            <span>{loading ? 'Authenticating...' : 'Log In & Sync Cloud Profile'}</span>
+            <span>{loading ? 'Authenticating...' : 'Sign In & Sync Profile'}</span>
           </button>
         </form>
 
-        {/* Free Cloud Perks Banner */}
-        <div className="mt-4 p-3 rounded-xl bg-purple-950/20 border border-purple-500/20 text-xs text-neutral-300 space-y-1.5">
+        {/* Perks Note */}
+        <div className="mt-4 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] text-xs space-y-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-white/75 flex-shrink-0" />
             <span className="font-semibold text-white">100% Free Forever</span>
           </div>
-          <p className="text-[11px] text-neutral-400">
-            All music, 320 kbps streaming, custom playlists, and offline downloads are completely free for everyone.
+          <p className="text-[11px] text-[#71717a]">
+            320 kbps streaming, custom playlists, and offline Android downloads with zero fees.
           </p>
         </div>
 
-        {/* Support & Key Retrieval */}
-        <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-neutral-400">
-          <span>Need your key or support?</span>
+        {/* Footer */}
+        <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-[#71717a]">
+          <span>Need assistance?</span>
           <a
             href="https://github.com/SonyLucky7/melody/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-purple-400 hover:text-purple-300 font-semibold"
+            className="text-white/80 hover:text-white font-semibold transition-colors"
           >
             Support Portal
           </a>

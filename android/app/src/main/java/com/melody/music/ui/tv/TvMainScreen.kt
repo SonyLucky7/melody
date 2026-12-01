@@ -182,7 +182,7 @@ fun TvMainScreen(
                         ) {
                             Text(
                                 text = "M",
-                                color = Color.White,
+                                color = Color(0xFF09090B),
                                 fontWeight = FontWeight.Black,
                                 fontSize = 20.sp
                             )
@@ -197,7 +197,7 @@ fun TvMainScreen(
                             )
                             Text(
                                 text = "Android TV Edition",
-                                color = Color(0xFF34D399),
+                                color = Color(0xFFE4E4E7),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp
                             )
@@ -309,7 +309,7 @@ fun TvMainScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(if (isFocused) Color(0xFF2E2244) else Color(0xFF1A1A24))
+                                    .background(if (isFocused) Color(0xFF242429) else Color(0xFF1A1A24))
                                     .border(BorderStroke(if (isFocused) 1.5.dp else 0.dp, MelodyPrimary), RoundedCornerShape(10.dp))
                                     .padding(8.dp)
                             ) {
@@ -636,7 +636,7 @@ fun TvMainScreen(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                                     modifier = Modifier
-                                                        .background(if (isFocused) Color.White else MelodyPrimary, RoundedCornerShape(20.dp))
+                                                        .background(if (isFocused) Color.White else Color(0x24FFFFFF), RoundedCornerShape(20.dp))
                                                         .padding(horizontal = 16.dp, vertical = 7.dp)
                                                 ) {
                                                     Icon(
@@ -718,7 +718,7 @@ fun TvMainScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Star,
                                                 contentDescription = "VIP",
-                                                tint = Color.White,
+                                                tint = Color(0xFF09090B),
                                                 modifier = Modifier.size(26.dp)
                                             )
                                         }
@@ -733,7 +733,7 @@ fun TvMainScreen(
                                             )
                                             Text(
                                                 text = if (isActivated) "Active • Studio Lossless FLAC Tier" else "Standard Tier • VIP Activation Available",
-                                                color = if (isActivated) Color(0xFF34D399) else Color(0xFFD8B4FE),
+                                                color = if (isActivated) Color(0xFFE4E4E7) else Color(0xFFA1A1AA),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -783,7 +783,7 @@ fun TvMainScreen(
                                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             modifier = Modifier
                                                 .background(
-                                                    if (isFocused) Color.White else MelodyPrimary,
+                                                    if (isFocused) Color.White else Color(0x24FFFFFF),
                                                     RoundedCornerShape(30.dp)
                                                 )
                                                 .padding(horizontal = 26.dp, vertical = 13.dp)
@@ -939,7 +939,7 @@ fun TvPlaylistDetailView(
                     ) {
                         Text(
                             text = "MELODY TV PLAYLIST",
-                            color = Color.White,
+                            color = Color(0xFF09090B),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.sp,
@@ -984,7 +984,7 @@ fun TvPlaylistDetailView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier
-                                        .background(if (isFocused) Color.White else MelodyPrimary, RoundedCornerShape(30.dp))
+                                        .background(if (isFocused) Color.White else Color(0x24FFFFFF), RoundedCornerShape(30.dp))
                                         .padding(horizontal = 22.dp, vertical = 11.dp)
                                 ) {
                                     Icon(
@@ -1006,7 +1006,7 @@ fun TvPlaylistDetailView(
 
                         Text(
                             text = "${playlistTracks.size} Tracks • 320k Lossless FLAC",
-                            color = Color(0xFF34D399),
+                            color = Color(0xFFE4E4E7),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             softWrap = false
@@ -1072,7 +1072,7 @@ fun TvPlaylistDetailView(
                         )
                         Text(
                             text = song.artist,
-                            color = if (isFocused) Color(0xFFD8B4FE) else MelodyTextSecondary,
+                            color = if (isFocused) Color(0xFFA1A1AA) else MelodyTextSecondary,
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
                             maxLines = 1,
@@ -1083,12 +1083,12 @@ fun TvPlaylistDetailView(
 
                     Box(
                         modifier = Modifier
-                            .background(Color(0x3310B981), RoundedCornerShape(4.dp))
+                            .background(Color(0x1CFFFFFF), RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = "320K",
-                            color = Color(0xFF34D399),
+                            color = Color(0xFFE4E4E7),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             softWrap = false
@@ -1219,7 +1219,7 @@ fun TvArtistDetailView(
                         ) {
                             Text(
                                 text = "VERIFIED ARTIST",
-                                color = Color.White,
+                                color = Color(0xFF09090B),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.sp,
@@ -1229,7 +1229,7 @@ fun TvArtistDetailView(
 
                         Text(
                             text = artist.monthlyListeners,
-                            color = Color(0xFFD8B4FE),
+                            color = Color(0xFFA1A1AA),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             softWrap = false
@@ -1273,7 +1273,7 @@ fun TvArtistDetailView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier
-                                        .background(if (isFocused) Color.White else MelodyPrimary, RoundedCornerShape(30.dp))
+                                        .background(if (isFocused) Color.White else Color(0x24FFFFFF), RoundedCornerShape(30.dp))
                                         .padding(horizontal = 22.dp, vertical = 11.dp)
                                 ) {
                                     Icon(
@@ -1295,7 +1295,7 @@ fun TvArtistDetailView(
 
                         Text(
                             text = "${artistSongs.size} Tracks Available • 320k Lossless",
-                            color = Color(0xFF34D399),
+                            color = Color(0xFFE4E4E7),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             softWrap = false
@@ -1372,7 +1372,7 @@ fun TvArtistDetailView(
                         )
                         Text(
                             text = song.artist,
-                            color = if (isFocused) Color(0xFFD8B4FE) else MelodyTextSecondary,
+                            color = if (isFocused) Color(0xFFA1A1AA) else MelodyTextSecondary,
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
                             maxLines = 1,
@@ -1383,12 +1383,12 @@ fun TvArtistDetailView(
 
                     Box(
                         modifier = Modifier
-                            .background(Color(0x3310B981), RoundedCornerShape(4.dp))
+                            .background(Color(0x1CFFFFFF), RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = "320K",
-                            color = Color(0xFF34D399),
+                            color = Color(0xFFE4E4E7),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             softWrap = false
@@ -1445,7 +1445,7 @@ fun TvNavRailItem(
     val bgColor by animateColorAsState(
         targetValue = when {
             isFocused -> Color(0xFF282838)
-            isSelected -> Color(0x33A855F7)
+            isSelected -> Color(0x22FFFFFF)
             else -> Color.Transparent
         },
         label = "nav_bg"

@@ -156,30 +156,40 @@ fun HomeScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF141122), Color(0xFF0A0B12), MelodyBg)
+                    colors = listOf(Color(0xFF121215), MelodyBg, MelodyBg)
                 )
             )
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = greeting,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color.White
-                )
+                Column {
+                    Text(
+                        text = "LISTEN NOW",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.4.sp,
+                        color = MelodyTextMuted
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = greeting,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onSwitchToTvMode != null) {
                         IconButton(onClick = onSwitchToTvMode) {
-                            Icon(Icons.Default.Tv, contentDescription = "Melody TV Mode", tint = MelodyPrimary)
+                            Icon(Icons.Default.Tv, contentDescription = "Melody TV Mode", tint = Color.White.copy(alpha = 0.8f))
                         }
                     }
                     if (onRefresh != null) {
@@ -190,7 +200,34 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Monochrome iOS Category Filter Capsules right under greeting
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(languages) { lang ->
+                    val isSelected = (selectedLanguage.isEmpty() && lang == "All") || selectedLanguage == lang
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedLanguage = if (lang == "All") "" else lang },
+                        shape = RoundedCornerShape(50),
+                        label = { Text(lang, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color.White,
+                            selectedLabelColor = MelodyOnPrimary,
+                            containerColor = MelodyCard,
+                            labelColor = MelodyTextSecondary
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = MelodyGlassBorder,
+                            selectedBorderColor = Color.White
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
         }
 
         // 1. Spotify 2x3 Quick Picks Grid with high-res album covers
@@ -352,31 +389,10 @@ fun HomeScreen(
             }
         }
 
-        // 5. Language Filter Pills
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(languages) { lang ->
-                    val isSelected = (selectedLanguage.isEmpty() && lang == "All") || selectedLanguage == lang
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedLanguage = if (lang == "All") "" else lang },
-                        label = { Text(lang, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MelodyPrimary,
-                            selectedLabelColor = Color.White,
-                            containerColor = MelodyCard,
-                            labelColor = MelodyTextSecondary
-                        )
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        // 6. Section Title: Featured Tracks
+        // 5. Section Title: Featured Tracks (or Selected Category)
         item {
             Text(
-                text = "Featured Tracks",
+                text = if (selectedLanguage.isEmpty()) "Featured Tracks" else "$selectedLanguage Tracks",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -403,7 +419,7 @@ fun HomeScreen(
                                 fontSize = 13.sp
                             )
                             TextButton(onClick = { selectedLanguage = "" }) {
-                                Text("Show All Songs", color = MelodyPrimary, fontWeight = FontWeight.Bold)
+                                Text("Show All Songs", color = Color.White, fontWeight = FontWeight.SemiBold)
                             }
                         } else if (!errorMessage.isNullOrBlank() && !isLoading) {
                             Text(
@@ -414,16 +430,19 @@ fun HomeScreen(
                             if (onRefresh != null) {
                                 Button(
                                     onClick = onRefresh,
-                                    colors = ButtonDefaults.buttonColors(containerColor = MelodyPrimary),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.White,
+                                        contentColor = MelodyOnPrimary
+                                    ),
                                     shape = RoundedCornerShape(24.dp)
                                 ) {
                                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Retry Connection", fontWeight = FontWeight.Bold)
+                                    Text("Retry Connection", fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         } else {
-                            CircularProgressIndicator(color = MelodyPrimary, modifier = Modifier.size(36.dp))
+                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(36.dp))
                             Text("Connecting to Melody Cloud...", color = MelodyTextSecondary, fontSize = 13.sp)
                         }
                     }

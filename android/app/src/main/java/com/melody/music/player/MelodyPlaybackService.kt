@@ -140,7 +140,7 @@ class MelodyPlaybackService : MediaSessionService() {
             .build()
 
         val httpDataSourceFactory = OkHttpDataSource.Factory(streamingOkHttp)
-            .setUserAgent("MelodyAndroid/1.2.8")
+            .setUserAgent("MelodyAndroid/1.2.9")
 
         // Cached HTTP DataSource for remote streams + direct FileDataSource for offline file:// downloads
         val cachedHttpFactory = CacheDataSource.Factory()

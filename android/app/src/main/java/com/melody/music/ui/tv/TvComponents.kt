@@ -157,7 +157,7 @@ fun TvSongCard(
                 ) {
                     Text(
                         text = "320K",
-                        color = Color(0xFF34D399),
+                        color = Color(0xFFE4E4E7),
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Black
                     )
@@ -181,7 +181,7 @@ fun TvSongCard(
 
             Text(
                 text = song.artist,
-                color = if (isFocused) Color(0xFFD8B4FE) else MelodyTextSecondary,
+                color = if (isFocused) Color(0xFFA1A1AA) else MelodyTextSecondary,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
                 maxLines = 1,
@@ -267,7 +267,7 @@ fun TvPlaylistCard(
 
             Text(
                 text = playlist.description ?: "${playlist.totalSongs ?: 0} tracks • Lossless",
-                color = if (isFocused) Color(0xFFD8B4FE) else MelodyTextSecondary,
+                color = if (isFocused) Color(0xFFA1A1AA) else MelodyTextSecondary,
                 fontSize = 11.sp,
                 lineHeight = 15.sp,
                 maxLines = 2,
@@ -327,7 +327,7 @@ fun TvArtistCard(
 
             Text(
                 text = rank,
-                color = if (isFocused) Color(0xFFD8B4FE) else MelodyTextSecondary,
+                color = if (isFocused) Color(0xFFA1A1AA) else MelodyTextSecondary,
                 fontSize = 11.sp,
                 maxLines = 1,
                 softWrap = false,
@@ -423,13 +423,13 @@ fun TvBillboardBanner(
 
                 Box(
                     modifier = Modifier
-                        .background(Color(0x3310B981), RoundedCornerShape(4.dp))
-                        .border(1.dp, Color(0xFF10B981), RoundedCornerShape(4.dp))
+                        .background(Color(0x1CFFFFFF), RoundedCornerShape(4.dp))
+                        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(4.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
                         text = "320K LOSSLESS FLAC",
-                        color = Color(0xFF34D399),
+                        color = Color(0xFFE4E4E7),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         softWrap = false,
@@ -456,7 +456,7 @@ fun TvBillboardBanner(
 
             Text(
                 text = subtitle,
-                color = Color(0xFFD8B4FE),
+                color = Color(0xFFA1A1AA),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 20.sp,

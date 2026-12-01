@@ -93,8 +93,8 @@ fun TvPlayerScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            MelodyPrimary.copy(alpha = 0.25f),
-                            Color(0xFF3B0764).copy(alpha = 0.15f),
+                            Color.White.copy(alpha = 0.08f),
+                            Color.White.copy(alpha = 0.03f),
                             Color.Transparent
                         )
                     )
@@ -118,12 +118,12 @@ fun TvPlayerScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .background(MelodyPrimary, RoundedCornerShape(6.dp))
+                            .background(Color.White, RoundedCornerShape(6.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "NOW PLAYING",
-                            color = Color.White,
+                            color = Color(0xFF09090B),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.sp
@@ -195,7 +195,7 @@ fun TvPlayerScreen(
 
                     Text(
                         text = song.artist,
-                        color = Color(0xFFD8B4FE),
+                        color = Color(0xFFA1A1AA),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         lineHeight = 24.sp,
@@ -209,15 +209,15 @@ fun TvPlayerScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(
                             modifier = Modifier
-                                .background(Color(0x3310B981), RoundedCornerShape(4.dp))
-                                .border(1.dp, Color(0xFF10B981), RoundedCornerShape(4.dp))
+                                .background(Color(0x18FFFFFF), RoundedCornerShape(4.dp))
+                                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(4.dp))
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
-                                text = "320K FLAC LOSSLESS",
-                                color = Color(0xFF34D399),
+                                text = "320K STUDIO AUDIO",
+                                color = Color.White,
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.Black
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
 
@@ -306,7 +306,7 @@ fun TvPlayerScreen(
                         TvControlIconButton(
                             icon = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = "Like",
-                            tint = if (isLiked) Color(0xFFEC4899) else MelodyTextSecondary,
+                            tint = if (isLiked) Color.White else MelodyTextSecondary,
                             onClick = { MelodyPlayerManager.toggleLike(song) }
                         )
                     }
@@ -480,10 +480,10 @@ fun TvFocusablePlayButton(
         modifier = Modifier
             .size(72.dp)
             .scale(scale)
-            .shadow(16.dp, CircleShape, ambientColor = MelodyPrimary, spotColor = MelodyPrimary)
+            .shadow(16.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(CircleShape)
-            .background(if (isFocused) Color.White else MelodyPrimary)
-            .border(BorderStroke(if (isFocused) 3.dp else 0.dp, MelodyPrimary), CircleShape)
+            .background(if (isFocused) Color.White else Color(0xFFE4E4E7))
+            .border(BorderStroke(if (isFocused) 3.dp else 0.dp, Color.White), CircleShape)
             .onFocusChanged { isFocused = it.isFocused }
             .focusable(interactionSource = interactionSource)
             .onKeyEvent { keyEvent ->
@@ -499,14 +499,14 @@ fun TvFocusablePlayButton(
         if (isBuffering) {
             CircularProgressIndicator(
                 modifier = Modifier.size(32.dp),
-                color = if (isFocused) Color.Black else Color.White,
+                color = Color(0xFF09090B),
                 strokeWidth = 3.dp
             )
         } else {
             Icon(
                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = if (isPlaying) "Pause" else "Play",
-                tint = if (isFocused) Color.Black else Color.White,
+                tint = Color(0xFF09090B),
                 modifier = Modifier.size(40.dp)
             )
         }

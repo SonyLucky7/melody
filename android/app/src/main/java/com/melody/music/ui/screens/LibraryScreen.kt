@@ -187,10 +187,13 @@ fun LibraryScreen(
                             newPlaylistName = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MelodyPrimary),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = MelodyOnPrimary
+                    ),
                     enabled = newPlaylistName.trim().isNotEmpty()
                 ) {
-                    Text("Create", fontWeight = FontWeight.Bold)
+                    Text("Create", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -227,14 +230,14 @@ fun LibraryScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(MelodyPrimary),
+                            .background(Color(0x1CFFFFFF)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "M",
                             color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
                         )
                     }
                     Text(
@@ -263,11 +266,12 @@ fun LibraryScreen(
                     FilterChip(
                         selected = isSelected,
                         onClick = { selectedFilter = filter },
+                        shape = RoundedCornerShape(50),
                         label = { Text(filter, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MelodyPrimary,
-                            selectedLabelColor = Color.White,
-                            containerColor = MelodyCardSolid,
+                            selectedContainerColor = Color.White,
+                            selectedLabelColor = MelodyOnPrimary,
+                            containerColor = MelodyCard,
                             labelColor = MelodyTextSecondary
                         )
                     )
@@ -282,7 +286,7 @@ fun LibraryScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { activeSubView = "LIKED" }
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -290,10 +294,10 @@ fun LibraryScreen(
                     Box(
                         modifier = Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(
-                                Brush.linearGradient(
-                                    listOf(Color(0xFF8B5CF6), Color(0xFFD946EF))
+                                Brush.verticalGradient(
+                                    listOf(Color(0x26FFFFFF), Color(0x10FFFFFF))
                                 )
                             ),
                         contentAlignment = Alignment.Center
@@ -302,7 +306,7 @@ fun LibraryScreen(
                             Icons.Default.Favorite,
                             contentDescription = "Liked",
                             tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(28.dp)
                         )
                     }
 
@@ -312,7 +316,7 @@ fun LibraryScreen(
                         Text(
                             text = "Liked Songs",
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = Color.White
                         )
                         Row(
@@ -322,11 +326,11 @@ fun LibraryScreen(
                             Icon(
                                 Icons.Default.PushPin,
                                 contentDescription = "Pinned",
-                                tint = MelodyPrimary,
+                                tint = Color.White.copy(alpha = 0.7f),
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "Playlist • ${likedSongs.size} songs",
+                                text = "Playlist · ${likedSongs.size} songs",
                                 fontSize = 13.sp,
                                 color = MelodyTextSecondary
                             )
@@ -341,7 +345,7 @@ fun LibraryScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { selectedPlaylist = pl }
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -349,10 +353,10 @@ fun LibraryScreen(
                     Box(
                         modifier = Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(
-                                Brush.linearGradient(
-                                    listOf(Color(0xFF0D9488), Color(0xFF14B8A6))
+                                Brush.verticalGradient(
+                                    listOf(Color(0x22FFFFFF), Color(0x0EFFFFFF))
                                 )
                             ),
                         contentAlignment = Alignment.Center
@@ -361,7 +365,7 @@ fun LibraryScreen(
                             Icons.Default.QueueMusic,
                             contentDescription = "Playlist",
                             tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(28.dp)
                         )
                     }
 
@@ -441,15 +445,19 @@ fun LibraryScreen(
                     Box(
                         modifier = Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1E293B)),
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0x22FFFFFF), Color(0x0EFFFFFF))
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Default.DownloadDone,
                             contentDescription = "Downloaded",
-                            tint = MelodyOffline,
-                            modifier = Modifier.size(32.dp)
+                            tint = Color.White,
+                            modifier = Modifier.size(28.dp)
                         )
                     }
 
@@ -647,7 +655,7 @@ fun CustomPlaylistScreen(
                     .height(260.dp)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF4A148C), Color(0xFF1E0A3C), MelodyBg)
+                            listOf(Color(0xFF1E1E22), Color(0xFF121215), MelodyBg)
                         )
                     )
                     .statusBarsPadding()
@@ -744,18 +752,18 @@ fun CustomPlaylistScreen(
                         },
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (allDownloaded) Color(0x2210B981) else Color(0x18A855F7),
-                            contentColor = if (allDownloaded) MelodyOffline else Color.White
+                            containerColor = Color(0x16FFFFFF),
+                            contentColor = Color.White
                         )
                     ) {
                         if (anyDownloading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = MelodyPrimary,
+                                color = Color.White,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         } else {
                             Icon(
                                 imageVector = if (allDownloaded) Icons.Default.DownloadDone else Icons.Default.FileDownload,
@@ -766,15 +774,15 @@ fun CustomPlaylistScreen(
                             Text(
                                 text = if (allDownloaded) "Saved Offline" else "Download All",
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
 
                     FloatingActionButton(
                         onClick = { onSongClick(songs.first(), songs) },
-                        containerColor = MelodyPrimary,
-                        contentColor = Color.White,
+                        containerColor = Color.White,
+                        contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {
@@ -870,7 +878,7 @@ fun LikedSongsScreen(
                     .height(240.dp)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9), MelodyBg)
+                            listOf(Color(0xFF202025), Color(0xFF121215), MelodyBg)
                         )
                     )
                     .statusBarsPadding()
@@ -925,18 +933,18 @@ fun LikedSongsScreen(
                         },
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (allDownloaded) Color(0x2210B981) else Color(0x18A855F7),
-                            contentColor = if (allDownloaded) MelodyOffline else Color.White
+                            containerColor = Color(0x16FFFFFF),
+                            contentColor = Color.White
                         )
                     ) {
                         if (anyDownloading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = MelodyPrimary,
+                                color = Color.White,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         } else {
                             Icon(
                                 imageVector = if (allDownloaded) Icons.Default.DownloadDone else Icons.Default.FileDownload,
@@ -947,15 +955,15 @@ fun LikedSongsScreen(
                             Text(
                                 text = if (allDownloaded) "Saved Offline" else "Download All",
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
 
                     FloatingActionButton(
                         onClick = { onSongClick(likedSongs.first()) },
-                        containerColor = MelodyPrimary,
-                        contentColor = Color.White,
+                        containerColor = Color.White,
+                        contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {
@@ -1020,7 +1028,7 @@ fun DownloadedSongsScreen(
                     .height(240.dp)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF0284C7), Color(0xFF0369A1), MelodyBg)
+                            listOf(Color(0xFF1D1D22), Color(0xFF121215), MelodyBg)
                         )
                     )
                     .statusBarsPadding()
@@ -1070,8 +1078,8 @@ fun DownloadedSongsScreen(
                 if (downloaded.isNotEmpty()) {
                     FloatingActionButton(
                         onClick = { onSongClick(downloaded.first().toSong()) },
-                        containerColor = MelodyPrimary,
-                        contentColor = Color.White,
+                        containerColor = Color.White,
+                        contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {

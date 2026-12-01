@@ -538,12 +538,12 @@ export const NowPlayingView: React.FC = () => {
             onClick={() => toggleFavourite(currentSong)}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer flex-shrink-0 border ${
               isLiked
-                ? 'bg-white/12 border-white/20 text-rose-400'
+                ? 'bg-white/15 border-white/25 text-white'
                 : 'bg-white/[0.05] hover:bg-white/[0.11] border-white/[0.08] text-white/70 hover:text-white'
             }`}
             title={isLiked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
           >
-            <Heart className={`w-5 h-5 transition-transform ${isLiked ? 'fill-rose-400 text-rose-400 scale-105' : ''}`} />
+            <Heart className={`w-5 h-5 transition-transform ${isLiked ? 'fill-white text-white scale-105' : ''}`} />
           </button>
         </div>
 

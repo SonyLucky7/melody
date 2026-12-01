@@ -1,6 +1,6 @@
 import React from 'react';
-import { X, RotateCcw, Sliders, Volume2, Sparkles } from 'lucide-react';
-import { usePlayer, EQ_FREQUENCIES, EQ_BAND_LABELS, EQ_BAND_TYPES, EQ_PRESETS } from '../context/PlayerContext';
+import { X, RotateCcw, Sliders, Volume2 } from 'lucide-react';
+import { usePlayer, EQ_BAND_LABELS, EQ_BAND_TYPES, EQ_PRESETS } from '../context/PlayerContext';
 
 export const EqualizerModal: React.FC = () => {
   const {
@@ -17,9 +17,6 @@ export const EqualizerModal: React.FC = () => {
 
   if (!isEqModalOpen) return null;
 
-  // Compute SVG spline curve points for visual frequency curve
-  // Width: 460px, Height: 120px, 0dB is at y=60px
-  // Gain -12dB -> y=105px, +12dB -> y=15px
   const svgWidth = 460;
   const svgHeight = 120;
   const points = eqBands.map((gain, i) => {
@@ -29,7 +26,6 @@ export const EqualizerModal: React.FC = () => {
     return { x, y };
   });
 
-  // Construct smooth SVG path
   let pathD = `M ${points[0].x} ${points[0].y}`;
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i];
@@ -38,48 +34,50 @@ export const EqualizerModal: React.FC = () => {
     pathD += ` C ${mx} ${p0.y}, ${mx} ${p1.y}, ${p1.x} ${p1.y}`;
   }
 
-  // Fill area path closing down to bottom
   const fillPathD = `${pathD} L ${points[points.length - 1].x} ${svgHeight} L ${points[0].x} ${svgHeight} Z`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xl p-4 animate-fade-in"
+      onClick={() => setIsEqModalOpen(false)}
+    >
       <div
-        className="w-full max-w-xl bg-[#181818] border border-[#282828] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-xl ios-glass-sheet rounded-[28px] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between border-b border-white/5 bg-[#1f1f1f]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#a855f7]/20 flex items-center justify-center text-[#a855f7]">
+        <div className="px-6 py-4 flex items-center justify-between border-b border-white/[0.08]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-2xl bg-white/[0.09] ring-1 ring-white/15 flex items-center justify-center text-white">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-white tracking-[-0.02em] flex items-center gap-2">
                 Equalizer
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white/10 text-neutral-300">
-                  Melody Studio DSP
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-white/[0.09] text-white/75">
+                  Studio DSP
                 </span>
               </h2>
-              <p className="text-xs text-[#b3b3b3]">Fine-tune 6-band studio frequency response</p>
+              <p className="text-xs text-[#a1a1aa]">6-band precision frequency shaping</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Master Toggle */}
+          <div className="flex items-center gap-3.5">
+            {/* Master Toggle — Monochrome iOS Switch */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#b3b3b3]">
-                {isEqEnabled ? 'Enabled' : 'Bypassed'}
+              <span className="text-xs font-medium text-[#a1a1aa]">
+                {isEqEnabled ? 'On' : 'Off'}
               </span>
               <button
                 onClick={toggleEq}
-                className={`w-11 h-6 rounded-full p-1 transition-colors relative ${
-                  isEqEnabled ? 'bg-[#a855f7]' : 'bg-[#3e3e3e]'
+                className={`w-11 h-6 rounded-full p-1 transition-colors relative cursor-pointer ${
+                  isEqEnabled ? 'bg-white' : 'bg-white/[0.16]'
                 }`}
                 title="Toggle Equalizer"
               >
                 <div
-                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                    isEqEnabled ? 'translate-x-5' : 'translate-x-0'
+                  className={`w-4 h-4 rounded-full transition-transform ${
+                    isEqEnabled ? 'translate-x-5 bg-[#09090b]' : 'translate-x-0 bg-white'
                   }`}
                 />
               </button>
@@ -87,22 +85,22 @@ export const EqualizerModal: React.FC = () => {
 
             <button
               onClick={() => setIsEqModalOpen(false)}
-              className="text-[#b3b3b3] hover:text-white p-1 rounded-full hover:bg-white/10 transition-colors"
+              className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="p-6 space-y-6 overflow-y-auto custom-scrollbar">
           {/* Preset Selector */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#b3b3b3]">Sound Presets</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">Presets</span>
               <button
                 onClick={resetEq}
-                className="text-xs text-[#b3b3b3] hover:text-white flex items-center gap-1 transition-colors"
+                className="text-xs text-[#a1a1aa] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
                 title="Reset to Flat"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -117,10 +115,10 @@ export const EqualizerModal: React.FC = () => {
                   <button
                     key={name}
                     onClick={() => setEqPreset(name)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#a855f7] text-white shadow-lg shadow-purple-900/30 scale-105'
-                        : 'bg-[#242424] text-[#b3b3b3] hover:text-white hover:bg-[#2e2e2e]'
+                        ? 'bg-white text-[#09090b] shadow-[0_4px_14px_rgba(255,255,255,0.14)]'
+                        : 'bg-white/[0.06] text-white/70 hover:text-white hover:bg-white/[0.12]'
                     }`}
                   >
                     {name}
@@ -130,48 +128,44 @@ export const EqualizerModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Interactive SVG Frequency Spectrum Curve */}
-          <div className="relative bg-[#121212] rounded-lg p-3 border border-white/5 overflow-hidden">
-            <div className="absolute top-2 left-3 text-[10px] font-mono text-neutral-500 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-[#a855f7]" />
+          {/* Monochrome Studio Frequency Curve */}
+          <div className="relative bg-black/45 rounded-2xl p-3 border border-white/[0.08] overflow-hidden">
+            <div className="absolute top-2.5 left-3.5 text-[10px] font-mono text-[#71717a] uppercase tracking-wider">
               Response Curve
             </div>
-            <div className="absolute top-2 right-3 text-[10px] font-mono text-neutral-500">
-              {isEqEnabled ? `${eqPreset} (${eqBands.map((g) => (g > 0 ? `+${g}` : g)).join(', ')} dB)` : 'Flat (Bypassed)'}
+            <div className="absolute top-2.5 right-3.5 text-[10px] font-mono text-[#a1a1aa] tabular-nums">
+              {isEqEnabled ? `${eqPreset} (${eqBands.map((g) => (g > 0 ? `+${g}` : g)).join(', ')} dB)` : 'Bypassed'}
             </div>
 
             <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-24 overflow-visible mt-3">
-              {/* Reference Grid Lines */}
-              <line x1="20" y1="15" x2={svgWidth - 20} y2="15" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
-              <line x1="20" y1="60" x2={svgWidth - 20} y2="60" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-              <line x1="20" y1="105" x2={svgWidth - 20} y2="105" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+              <line x1="20" y1="15" x2={svgWidth - 20} y2="15" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <line x1="20" y1="60" x2={svgWidth - 20} y2="60" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+              <line x1="20" y1="105" x2={svgWidth - 20} y2="105" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
 
-              {/* Gradient Shading */}
               <defs>
-                <linearGradient id="eqGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
+                <linearGradient id="eqGradientMono" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
-              <path d={fillPathD} fill="url(#eqGradient)" />
+              <path d={fillPathD} fill="url(#eqGradientMono)" />
               <path
                 d={pathD}
                 fill="none"
-                stroke={isEqEnabled ? '#a855f7' : '#777777'}
-                strokeWidth="2.5"
+                stroke={isEqEnabled ? '#ffffff' : '#52525b'}
+                strokeWidth="2.2"
                 strokeLinecap="round"
               />
 
-              {/* Points */}
               {points.map((p, i) => (
                 <circle
                   key={i}
                   cx={p.x}
                   cy={p.y}
                   r="4"
-                  fill="#ffffff"
-                  stroke="#a855f7"
+                  fill="#09090b"
+                  stroke={isEqEnabled ? '#ffffff' : '#71717a'}
                   strokeWidth="2"
                 />
               ))}
@@ -179,29 +173,25 @@ export const EqualizerModal: React.FC = () => {
           </div>
 
           {/* 6 Vertical Band Sliders */}
-          <div className="grid grid-cols-6 gap-3 pt-2">
+          <div className="grid grid-cols-6 gap-3 pt-1">
             {EQ_BAND_LABELS.map((label, idx) => {
               const gain = eqBands[idx] || 0;
               const type = EQ_BAND_TYPES[idx];
 
               return (
                 <div key={label} className="flex flex-col items-center">
-                  {/* Current Gain Value */}
                   <span
-                    className={`text-xs font-mono font-bold mb-2 ${
-                      gain > 0 ? 'text-[#a855f7]' : gain < 0 ? 'text-red-400' : 'text-[#b3b3b3]'
+                    className={`text-xs font-mono font-semibold mb-2 tabular-nums ${
+                      gain !== 0 ? 'text-white' : 'text-[#71717a]'
                     }`}
                   >
                     {gain > 0 ? `+${gain}` : gain}
-                    <span className="text-[10px] text-neutral-500 font-normal">dB</span>
+                    <span className="text-[10px] text-[#71717a] font-normal">dB</span>
                   </span>
 
-                  {/* Vertical Slider Track Container */}
-                  <div className="relative h-44 w-8 flex items-center justify-center bg-[#121212] rounded-full border border-white/5 py-3">
-                    {/* Center 0dB indicator notch */}
+                  <div className="relative h-44 w-8 flex items-center justify-center bg-black/40 rounded-full border border-white/[0.08] py-3">
                     <div className="absolute top-1/2 left-1 right-1 h-[1px] bg-white/20 pointer-events-none" />
 
-                    {/* Native Vertical Range Input */}
                     <input
                       type="range"
                       min="-12"
@@ -218,9 +208,8 @@ export const EqualizerModal: React.FC = () => {
                     />
                   </div>
 
-                  {/* Frequency Label */}
-                  <span className="text-xs font-bold text-white mt-3">{label}</span>
-                  <span className="text-[10px] uppercase font-semibold text-[#b3b3b3]">{type}</span>
+                  <span className="text-xs font-semibold text-white mt-3">{label}</span>
+                  <span className="text-[10px] uppercase font-medium text-[#71717a]">{type}</span>
                 </div>
               );
             })}
@@ -228,15 +217,15 @@ export const EqualizerModal: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-[#121212] border-t border-white/5 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-[#b3b3b3]">
-            <Volume2 className="w-4 h-4 text-[#a855f7]" />
-            <span>High-fidelity 32-bit floating point DSP</span>
+        <div className="px-6 py-3.5 bg-black/35 border-t border-white/[0.07] flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-[#a1a1aa]">
+            <Volume2 className="w-4 h-4 text-white/70" />
+            <span>32-bit floating-point DSP</span>
           </div>
 
           <button
             onClick={() => setIsEqModalOpen(false)}
-            className="px-5 py-1.5 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-xs transition-colors"
+            className="px-5 py-1.5 rounded-full bg-white hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs transition-colors cursor-pointer"
           >
             Done
           </button>

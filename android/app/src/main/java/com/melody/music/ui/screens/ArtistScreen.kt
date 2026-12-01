@@ -296,14 +296,14 @@ fun ArtistScreen(
                         onClick = { isFollowing = !isFollowing },
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (isFollowing) MelodyPrimary else Color.Transparent,
-                            contentColor = Color.White
+                            containerColor = if (isFollowing) Color.White else Color.Transparent,
+                            contentColor = if (isFollowing) MelodyOnPrimary else Color.White
                         ),
                         border = ButtonDefaults.outlinedButtonBorder.copy(
                             brush = Brush.linearGradient(
                                 listOf(
-                                    if (isFollowing) MelodyPrimary else MelodyTextSecondary,
-                                    if (isFollowing) MelodyPrimaryVariant else MelodyTextSecondary
+                                    if (isFollowing) Color.White else MelodyGlassHighlight,
+                                    if (isFollowing) Color.White else MelodyGlassBorder
                                 )
                             )
                         ),
@@ -311,7 +311,7 @@ fun ArtistScreen(
                     ) {
                         Text(
                             text = if (isFollowing) "Following" else "Follow",
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp
                         )
                     }
@@ -370,8 +370,8 @@ fun ArtistScreen(
                             onSongClick(artistSongs.first(), artistSongs)
                         }
                     },
-                    containerColor = MelodyPrimary,
-                    contentColor = Color.White,
+                    containerColor = Color.White,
+                    contentColor = MelodyOnPrimary,
                     shape = CircleShape,
                     modifier = Modifier.size(56.dp)
                 ) {

@@ -340,13 +340,13 @@ fun MelodyApp() {
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xD907080D), Color(0xFF07080D))
+                            colors = listOf(Color.Transparent, Color(0xD909090B), Color(0xFF09090B))
                         )
                     )
                     .navigationBarsPadding()
                     .padding(bottom = 8.dp)
             ) {
-                // Floating iOS Liquid Glass Mini Player Pill
+                // Floating Monochrome Smoked-Glass Mini Player Pill
                 if (currentSong != null) {
                     MiniPlayerBar(
                         song = currentSong,
@@ -358,13 +358,13 @@ fun MelodyApp() {
                     )
                 }
 
-                // Floating iOS 26 Capsule Tab Dock
+                // Floating Monochrome Smoked-Glass iOS Capsule Tab Dock
                 val dockShape = RoundedCornerShape(28.dp)
                 val tabItems = listOf(
                     Triple(0, "Home", Icons.Default.Home),
                     Triple(1, "Search", Icons.Default.Search),
                     Triple(2, "Library", Icons.Default.LibraryMusic),
-                    Triple(3, if (isActivated) "Profile" else "VIP", if (isActivated) Icons.Default.Person else Icons.Default.Key)
+                    Triple(3, if (isActivated) "Profile" else "Account", Icons.Default.Person)
                 )
                 Row(
                     modifier = Modifier
@@ -373,7 +373,7 @@ fun MelodyApp() {
                         .clip(dockShape)
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(Color(0xE8202332), Color(0xF5131520))
+                                colors = listOf(Color(0xEB1B1B1F), Color(0xF5111114))
                             )
                         )
                         .border(
@@ -393,7 +393,7 @@ fun MelodyApp() {
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(22.dp))
-                                .background(if (isSelected) Color(0x22FFFFFF) else Color.Transparent)
+                                .background(if (isSelected) Color(0x1FFFFFFF) else Color.Transparent)
                                 .clickable {
                                     selectedTab = index
                                     selectedArtist = null

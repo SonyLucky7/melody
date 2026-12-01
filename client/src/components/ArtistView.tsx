@@ -149,8 +149,8 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
           />
 
           <div className="space-y-1.5 sm:space-y-2">
-            <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.1] backdrop-blur-md ring-1 ring-white/15 text-[11px] font-semibold text-white/90">
-              <CheckCircle2 className="w-3.5 h-3.5 fill-[#0a84ff] text-white" />
+            <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.08] backdrop-blur-md ring-1 ring-white/15 text-[11px] font-medium text-white/80">
+              <CheckCircle2 className="w-3.5 h-3.5 text-white/90" />
               Verified Artist
             </div>
 
@@ -158,8 +158,8 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
               {artistName}
             </h1>
 
-            <p className="text-xs sm:text-sm text-white/65 font-medium tabular-nums">
-              {meta.listeners} monthly listeners &bull; <span className="text-[#d896ff] font-semibold">{meta.rank}</span>
+            <p className="text-xs sm:text-sm text-white/55 font-medium tabular-nums">
+              {meta.listeners} monthly listeners &bull; <span className="text-white/90 font-semibold">{meta.rank}</span>
             </p>
           </div>
         </div>
@@ -196,7 +196,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
         >
           {isFollowing ? (
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#bf5af2]" /> Following
+              <Check className="w-3.5 h-3.5 text-white" /> Following
             </span>
           ) : (
             'Follow'
@@ -243,17 +243,17 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                 }`}
               >
                 {/* Index / Play Icon / Equalizer */}
-                <div className="flex items-center justify-center text-xs font-mono text-[#b3b3b3]">
+                <div className="flex items-center justify-center text-xs font-mono text-white/45">
                   {isSongCurrent && isLoadingTrack ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#a855f7]" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   ) : isSongCurrent && isPlaying ? (
                     <span className="flex items-end gap-0.5 h-3">
-                      <span className="w-0.5 h-full bg-[#a855f7] animate-pulse"></span>
-                      <span className="w-0.5 h-2/3 bg-[#a855f7] animate-pulse delay-75"></span>
-                      <span className="w-0.5 h-4/5 bg-[#a855f7] animate-pulse delay-150"></span>
+                      <span className="w-0.5 h-full bg-white rounded-full animate-pulse"></span>
+                      <span className="w-0.5 h-2/3 bg-white rounded-full animate-pulse delay-75"></span>
+                      <span className="w-0.5 h-4/5 bg-white rounded-full animate-pulse delay-150"></span>
                     </span>
                   ) : (
-                    <span className={`group-hover:hidden ${isSongCurrent ? 'text-[#a855f7] font-bold' : ''}`}>
+                    <span className={`group-hover:hidden ${isSongCurrent ? 'text-white font-bold' : ''}`}>
                       {idx + 1}
                     </span>
                   )}
@@ -281,7 +281,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                   <div className="flex flex-col truncate">
                     <span
                       className={`text-sm font-semibold truncate ${
-                        isSongCurrent ? 'text-[#a855f7]' : 'text-white'
+                        isSongCurrent ? 'text-white' : 'text-white/95'
                       }`}
                     >
                       {song.title}
@@ -313,7 +313,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                   >
                     <Heart
                       className={`w-4 h-4 ${
-                        isLiked ? 'fill-[#a855f7] text-[#a855f7]' : 'opacity-0 group-hover:opacity-100'
+                        isLiked ? 'fill-white text-white' : 'opacity-0 group-hover:opacity-100'
                       }`}
                     />
                   </button>
@@ -393,7 +393,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
             />
             <div>
               <div className="text-base font-bold text-white tracking-[-0.01em]">{artistName}</div>
-              <div className="text-xs text-[#d896ff] font-semibold tabular-nums">{meta.listeners} monthly listeners</div>
+              <div className="text-xs text-white/60 font-medium tabular-nums">{meta.listeners} monthly listeners</div>
             </div>
           </div>
           <p className="text-sm text-white/65 leading-relaxed">{meta.bio}</p>
