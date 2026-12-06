@@ -18,6 +18,7 @@ import com.melody.music.data.api.ApiClient
 import com.melody.music.data.model.AndroidUserProfile
 import com.melody.music.player.MelodyPlayerManager
 import com.melody.music.ui.theme.MelodyCardSolid
+import com.melody.music.ui.theme.MelodyOnPrimary
 import com.melody.music.ui.theme.MelodyPrimary
 import kotlinx.coroutines.launch
 
@@ -66,8 +67,8 @@ fun ActivationDialog(
 
                 TabRow(
                     selectedTabIndex = tab,
-                    containerColor = Color(0xFF111114),
-                    contentColor = Color.White
+                    containerColor = Color(0xFF111116),
+                    contentColor = MelodyPrimary
                 ) {
                     Tab(
                         selected = tab == 0,
@@ -99,11 +100,11 @@ fun ActivationDialog(
                         label = { Text("Key (e.g. RAHS-HA98-7654)") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.White,
+                            focusedBorderColor = MelodyPrimary,
                             unfocusedBorderColor = Color(0x28FFFFFF),
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedLabelColor = Color.White,
+                            focusedLabelColor = MelodyPrimary,
                             unfocusedLabelColor = Color(0xFFA1A1AA)
                         )
                     )
@@ -152,20 +153,20 @@ fun ActivationDialog(
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color(0xFF09090B)
+                            containerColor = MelodyPrimary,
+                            contentColor = MelodyOnPrimary
                         ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
-                        Text(if (isLoading) "Activating..." else "Activate Device", fontWeight = FontWeight.SemiBold)
+                        Text(if (isLoading) "Activating..." else "Activate Device", fontWeight = FontWeight.Bold)
                     }
                 } else {
                     val fieldColors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.White,
+                        focusedBorderColor = MelodyPrimary,
                         unfocusedBorderColor = Color(0x28FFFFFF),
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedLabelColor = Color.White,
+                        focusedLabelColor = MelodyPrimary,
                         unfocusedLabelColor = Color(0xFFA1A1AA)
                     )
                     OutlinedTextField(
@@ -229,12 +230,12 @@ fun ActivationDialog(
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color(0xFF09090B)
+                            containerColor = MelodyPrimary,
+                            contentColor = MelodyOnPrimary
                         ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
-                        Text(if (isLoading) "Generating..." else "Generate Free Key", fontWeight = FontWeight.SemiBold)
+                        Text(if (isLoading) "Generating..." else "Generate Free Key", fontWeight = FontWeight.Bold)
                     }
                 }
             }

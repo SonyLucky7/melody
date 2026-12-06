@@ -16,6 +16,37 @@ const tgUrlCache = new Map();
 const fileBotAffinity = new Map();
 let catalogLoadedAt = 0;
 let catalogLoadPromise = null;
+const lyricsCache = new Map();
+
+function cleanTrackTitle(raw) {
+  return String(raw || '')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\((?:official|lyric|audio|video|hd|4k|320\s*kbps|slowed|reverb|sped\s*up|from\s*["']?[^)]*["']?|feat\.?[^)]*|ft\.?[^)]*|remix)[^)]*\)/gi, ' ')
+    .replace(/\s*-\s*(?:from\s+.*|slowed.*|reverb.*|official.*|lyric.*)$/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function cleanArtistName(raw) {
+  return String(raw || '')
+    .split(/[,/&|;]|(?:\s+(?:ft\.?|feat\.?|x|with)\s+)/i)[0]
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function generateOption1Key(firstName, surname, mobile) {
+  const cleanFirst = String(firstName || '').trim().replace(/[^a-zA-Z]/g, '').toUpperCase().padEnd(3, 'X').slice(0, 3);
+  const cleanSurname = String(surname || '').trim().replace(/[^a-zA-Z]/g, '').toUpperCase().padEnd(3, 'X').slice(0, 3);
+  const cleanMobile = String(mobile || '').trim().replace(/\D/g, '');
+  const last6Mobile = cleanMobile.slice(-6).padStart(6, '0');
+  return `${cleanFirst}${cleanSurname}${last6Mobile}`;
+}
+
+function formatOption1Key(rawKey) {
+  const s = String(rawKey || '').replace(/[\s-]/g, '').toUpperCase();
+  if (s.length !== 12) return rawKey;
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
+}
 
 async function ensureCatalogCached(db) {
   if (catalogLoadedAt > Date.now() - 5 * 60 * 1000 && songMetaCache.size > 0) return;
@@ -540,7 +571,7 @@ export default async function handler(req, res) {
       const totalGb = Number((Number(check.rows[0]?.total_bytes || 0) / 1073741824).toFixed(2));
       return sendJson(res, 200, {
         status: 'healthy',
-        version: '1.2.9-full-stream-anti-skip',
+        version: '1.3.0-editorial-lime',
         runtime: 'vercel-serverless',
         database: 'connected',
         songsCount: total,
@@ -555,6 +586,78 @@ export default async function handler(req, res) {
         },
         timestamp: new Date().toISOString(),
       });
+    }
+
+    // 1b. Cached Synced Lyrics Proxy (LRCLIB — 24h cache, clean normalization, zero 500s)
+    if (pathname === '/api/lyrics' && method === 'GET') {
+      const rawTitle = (urlObj.searchParams.get('title') || '').trim();
+      const rawArtist = (urlObj.searchParams.get('artist') || '').trim();
+      const durationSec = parseInt(urlObj.searchParams.get('duration') || '0', 10) || 0;
+      if (!rawTitle) {
+        return sendJson(res, 200, { success: true, syncedLyrics: null, plainLyrics: null, instrumental: false });
+      }
+      const cleanTitle = cleanTrackTitle(rawTitle) || rawTitle;
+      const cleanArtist = cleanArtistName(rawArtist) || rawArtist;
+      const cacheKey = `${cleanTitle.toLowerCase()}|${cleanArtist.toLowerCase()}`;
+      const cached = lyricsCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        return sendJson(res, 200, cached.payload, 'public, max-age=86400, s-maxage=86400');
+      }
+
+      let payload = { success: true, syncedLyrics: null, plainLyrics: null, instrumental: false };
+      try {
+        const getParams = new URLSearchParams({ track_name: cleanTitle });
+        if (cleanArtist) getParams.set('artist_name', cleanArtist);
+        if (durationSec > 10) getParams.set('duration', String(durationSec));
+        const directRes = await fetch(`https://lrclib.net/api/get?${getParams.toString()}`, {
+          headers: { 'User-Agent': 'MelodyMusic/1.3.0 (https://melody-chi-nine.vercel.app)' },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (directRes.ok) {
+          const data = await directRes.json();
+          if (data && (data.syncedLyrics || data.plainLyrics || data.instrumental)) {
+            payload = {
+              success: true,
+              syncedLyrics: data.syncedLyrics || null,
+              plainLyrics: data.plainLyrics || null,
+              instrumental: Boolean(data.instrumental),
+            };
+          }
+        }
+        if (!payload.syncedLyrics && !payload.plainLyrics && !payload.instrumental) {
+          const q = `${cleanTitle} ${cleanArtist}`.trim();
+          const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, {
+            headers: { 'User-Agent': 'MelodyMusic/1.3.0 (https://melody-chi-nine.vercel.app)' },
+            signal: AbortSignal.timeout(5000),
+          });
+          if (searchRes.ok) {
+            const list = await searchRes.json();
+            if (Array.isArray(list) && list.length > 0) {
+              const best =
+                list.find((item) => item && item.syncedLyrics) ||
+                list.find((item) => item && item.plainLyrics) ||
+                list[0];
+              if (best) {
+                payload = {
+                  success: true,
+                  syncedLyrics: best.syncedLyrics || null,
+                  plainLyrics: best.plainLyrics || null,
+                  instrumental: Boolean(best.instrumental),
+                };
+              }
+            }
+          }
+        }
+      } catch {
+        // Graceful empty lyrics fallback
+      }
+
+      if (lyricsCache.size >= 300) {
+        const firstKey = lyricsCache.keys().next().value;
+        if (firstKey) lyricsCache.delete(firstKey);
+      }
+      lyricsCache.set(cacheKey, { payload, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+      return sendJson(res, 200, payload, 'public, max-age=86400, s-maxage=86400');
     }
 
     // 2. Audio Stream & Prewarm (Single + Batch Prewarm for instant Spotify-speed playback!)
@@ -799,7 +902,7 @@ export default async function handler(req, res) {
     if (m && method === 'POST') {
       const pid = parseInt(m[1], 10);
       const body = await readBody(req);
-      const songId = parseInt(body.songId, 10);
+      const songId = parseInt(body.songId ?? body.song_id, 10);
       if (isNaN(songId)) return sendJson(res, 400, { error: 'BAD_REQUEST', message: 'Valid songId required.' });
       await db.query(
         `INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES ($1, $2, COALESCE((SELECT MAX(position) + 1 FROM playlist_songs WHERE playlist_id = $1), 0)) ON CONFLICT DO NOTHING`,
@@ -863,19 +966,89 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { success: true });
     }
 
-    // 7. Licence Activation & Devices
+    // 7. Licence Activation, Free Key Registration & Device Management
+    if (pathname === '/api/checkout/free' && method === 'POST') {
+      const body = await readBody(req);
+      const firstName = String(body.first_name || body.firstName || '').trim();
+      const surname = String(body.surname || body.lastName || '').trim();
+      const mobile = String(body.mobile || '').trim();
+      const email = String(body.email || '').trim() || null;
+
+      if (!firstName || !surname || !mobile) {
+        return sendJson(res, 400, {
+          success: false,
+          error: 'BAD_REQUEST',
+          message: 'First name, surname, and mobile number are required.',
+        });
+      }
+
+      const userRes = await db.query(
+        `INSERT INTO users (first_name, surname, mobile, email)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (mobile) DO UPDATE
+         SET first_name = EXCLUDED.first_name,
+             surname = EXCLUDED.surname,
+             email = COALESCE(EXCLUDED.email, users.email)
+         RETURNING id`,
+        [firstName, surname, mobile, email]
+      );
+      const userId = userRes.rows[0].id;
+      const rawKey = generateOption1Key(firstName, surname, mobile);
+      const formattedKey = formatOption1Key(rawKey);
+
+      await db.query(
+        `INSERT INTO licences (user_id, licence_key, status, max_devices, paid_at, plan, expires_at)
+         VALUES ($1, $2, 'active', 5, NOW(), 'lifetime', NULL)
+         ON CONFLICT (licence_key) DO UPDATE
+         SET status = 'active', paid_at = NOW(), plan = 'lifetime', expires_at = NULL`,
+        [userId, rawKey]
+      );
+
+      return sendJson(res, 200, {
+        success: true,
+        data: {
+          licenceKey: rawKey,
+          formattedKey,
+          plan: 'lifetime',
+        },
+      });
+    }
+
     if ((pathname === '/activate' || pathname === '/api/activate') && method === 'POST') {
       const body = await readBody(req);
-      const cleanKey = String(body.licenceKey || '').trim().replace(/[\s-]/g, '').toUpperCase();
-      const deviceId = String(body.deviceId || session.deviceId || `dev-${crypto.randomBytes(6).toString('hex')}`);
-      const deviceName = String(body.deviceName || 'Melody Device').slice(0, 60);
-      const lic = await db.query('SELECT * FROM licences WHERE UPPER(REPLACE(licence_key, \'-\', \'\')) = $1 LIMIT 1', [
-        cleanKey,
-      ]);
+      const cleanKey = String(body.licenceKey || body.key || '').trim().replace(/[\s-]/g, '').toUpperCase();
+      const deviceId = String(body.deviceId || body.device_id || session.deviceId || `dev-${crypto.randomBytes(6).toString('hex')}`);
+      const deviceName = String(body.deviceName || body.device_name || 'Melody Device').slice(0, 60);
+      if (!cleanKey) {
+        return sendJson(res, 400, { success: false, error: 'INVALID_KEY', message: 'Please enter a valid licence key.' });
+      }
+      const lic = await db.query(
+        `SELECT l.*, u.first_name, u.surname, u.mobile, u.email
+         FROM licences l
+         JOIN users u ON u.id = l.user_id
+         WHERE UPPER(REPLACE(l.licence_key, '-', '')) = $1
+         LIMIT 1`,
+        [cleanKey]
+      );
       if (!lic.rows.length) {
-        return sendJson(res, 404, { error: 'INVALID_KEY', message: 'Licence key not found.' });
+        return sendJson(res, 404, { success: false, error: 'INVALID_KEY', message: 'Licence key not found.' });
       }
       const row = lic.rows[0];
+      const maxDevices = Number(row.max_devices || 5);
+      const activeDevs = await db.query(
+        'SELECT device_id, device_name, last_active_at FROM device_sessions WHERE licence_id = $1 ORDER BY last_active_at DESC',
+        [row.id]
+      );
+      const alreadyLinked = activeDevs.rows.some((d) => d.device_id === deviceId);
+      if (!alreadyLinked && activeDevs.rows.length >= maxDevices) {
+        return sendJson(res, 403, {
+          success: false,
+          error: 'DEVICE_LIMIT_REACHED',
+          message: `Maximum ${maxDevices} devices reached. Sign out an existing device to continue.`,
+          devices: activeDevs.rows,
+        });
+      }
+
       const secret = process.env.SESSION_SECRET || 'melody-secure-session-secret-change-in-env';
       const token = jwt.sign({ licenceId: row.id, deviceId }, secret, { expiresIn: '365d' });
       await db.query(
@@ -884,9 +1057,7 @@ export default async function handler(req, res) {
          ON CONFLICT (licence_id, device_id) DO UPDATE SET device_name = EXCLUDED.device_name, session_token = EXCLUDED.session_token, last_active_at = NOW()`,
         [row.id, deviceId, deviceName, token]
       );
-      const formattedKey = row.licence_key.includes('-')
-        ? row.licence_key
-        : row.licence_key.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3');
+      const formattedKey = formatOption1Key(row.licence_key);
       return sendJson(res, 200, {
         success: true,
         token,
@@ -904,13 +1075,20 @@ export default async function handler(req, res) {
     }
 
     if ((pathname === '/devices' || pathname === '/api/devices') && method === 'GET') {
-      if (session.licenceId <= 0) return sendJson(res, 200, { success: true, devices: [], user: null });
+      if (session.licenceId <= 0) return sendJson(res, 200, { success: true, devices: [], count: 0, user: null });
       const [devs, lic] = await Promise.all([
         db.query(
           'SELECT device_id, device_name, last_active_at FROM device_sessions WHERE licence_id = $1 ORDER BY last_active_at DESC',
           [session.licenceId]
         ),
-        db.query('SELECT * FROM licences WHERE id = $1 LIMIT 1', [session.licenceId]),
+        db.query(
+          `SELECT l.*, u.first_name, u.surname, u.mobile, u.email
+           FROM licences l
+           JOIN users u ON u.id = l.user_id
+           WHERE l.id = $1
+           LIMIT 1`,
+          [session.licenceId]
+        ),
       ]);
       const row = lic.rows[0];
       const user = row
@@ -922,12 +1100,23 @@ export default async function handler(req, res) {
             plan: row.plan || 'lifetime',
             expiresAt: row.expires_at || null,
             licenceKey: row.licence_key,
-            formattedKey: row.licence_key.includes('-')
-              ? row.licence_key
-              : row.licence_key.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'),
+            formattedKey: formatOption1Key(row.licence_key),
           }
         : null;
-      return sendJson(res, 200, { success: true, devices: devs.rows, user });
+      return sendJson(res, 200, { success: true, devices: devs.rows, count: devs.rows.length, user });
+    }
+
+    m = pathname.match(/^(?:\/api)?\/devices\/([^/]+)\/logout$/);
+    if (m && method === 'POST') {
+      if (session.licenceId <= 0) {
+        return sendJson(res, 401, { success: false, error: 'UNAUTHORIZED', message: 'Not authenticated.' });
+      }
+      const targetDeviceId = decodeURIComponent(m[1]);
+      await db.query('DELETE FROM device_sessions WHERE licence_id = $1 AND device_id = $2', [
+        session.licenceId,
+        targetDeviceId,
+      ]);
+      return sendJson(res, 200, { success: true });
     }
 
     return sendJson(res, 404, { error: 'NOT_FOUND', message: `Route ${method} ${pathname} not found.` });

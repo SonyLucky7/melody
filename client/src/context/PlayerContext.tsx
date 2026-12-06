@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useRef, useEffect, ReactNode, useCallback } from 'react';
 import { Song } from '../types';
-import { STREAM_BASE, recordPlayback, fetchFavourites, addFavourite, removeFavourite, prewarmSongs } from '../services/api';
+import { STREAM_BASE, getFullCoverUrl, recordPlayback, fetchFavourites, addFavourite, removeFavourite, prewarmSongs } from '../services/api';
 import {
   OfflineTrack,
   getOfflineSong,
@@ -46,6 +46,14 @@ interface PlayerContextType {
   isRepeatOne: boolean; // boolean alias: repeatMode === 'one'
   favourites: Set<number>;
   queue: Song[];
+  activeQueue: Song[];
+  clearQueue: () => void;
+  removeFromQueue: (songId: number) => void;
+  addToQueue: (song: Song) => void;
+  playFromQueue: (song: Song) => void;
+  // Now Playing Tab Control
+  nowPlayingTab: 'playing' | 'queue' | 'lyrics';
+  setNowPlayingTab: (tab: 'playing' | 'queue' | 'lyrics') => void;
   // Offline Device Storage API
   downloadedSongIds: Set<number>;
   downloadProgress: Record<number, number>;
@@ -119,7 +127,9 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>('off');
   const [queue, setQueue] = useState<Song[]>([]);
+  const [activeQueue, setActiveQueue] = useState<Song[]>([]);
   const [favourites, setFavourites] = useState<Set<number>>(new Set());
+  const [nowPlayingTab, setNowPlayingTab] = useState<'playing' | 'queue' | 'lyrics'>('playing');
 
   // Offline Device Storage State
   const [downloadedSongIds, setDownloadedSongIds] = useState<Set<number>>(new Set());
@@ -168,9 +178,9 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     try {
       const saved = localStorage.getItem('melody_now_playing_theme');
       if (saved === 'cover' || saved === 'vinyl' || saved === 'radial') return saved;
-      return 'vinyl';
+      return 'cover';
     } catch {
-      return 'vinyl';
+      return 'cover';
     }
   });
 
@@ -422,15 +432,25 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       setQueue(queueList);
       queueRef.current = queueList;
       if (isShuffleRef.current) {
-        shuffledQueueRef.current = createShuffledOrder(queueList, song);
+        const shuf = createShuffledOrder(queueList, song);
+        shuffledQueueRef.current = shuf;
+        setActiveQueue(shuf);
+      } else {
+        setActiveQueue(queueList);
       }
     } else if (!queueRef.current.some((s) => s.id === song.id)) {
       const newQueue = [...queueRef.current, song];
       setQueue(newQueue);
       queueRef.current = newQueue;
       if (isShuffleRef.current) {
-        shuffledQueueRef.current = createShuffledOrder(newQueue, song);
+        const shuf = createShuffledOrder(newQueue, song);
+        shuffledQueueRef.current = shuf;
+        setActiveQueue(shuf);
+      } else {
+        setActiveQueue(newQueue);
       }
+    } else {
+      setActiveQueue(isShuffleRef.current && shuffledQueueRef.current.length > 0 ? shuffledQueueRef.current : queueRef.current);
     }
 
     setCurrentSong(song);
@@ -695,10 +715,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           midSongRetryCountRef.current++;
           const savedPos = audio.currentTime > 1 ? audio.currentTime : lastRecoveredTimeRef.current;
           if (savedPos > 1) lastRecoveredTimeRef.current = savedPos;
-          const useEdge = midSongRetryCountRef.current === 2 && typeof window !== 'undefined' && window.location.hostname !== 'localhost';
-          const nextUrl = useEdge
-            ? `/api/stream/${curSong.id}?r=${Date.now()}`
-            : `${STREAM_BASE}/api/stream/${curSong.id}?r=${Date.now()}`;
+          const nextUrl = `${STREAM_BASE}/api/stream/${curSong.id}?r=${Date.now()}`;
           console.warn(`[Melody Stall Watchdog] Auto-recovering track #${curSong.id} at ${savedPos.toFixed(1)}s...`);
           audio.src = nextUrl;
           const onReady = () => {
@@ -784,18 +801,19 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const handleEnded = () => {
       clearStallWatchdog();
       const curSong = currentSongRef.current;
-      const expectedSec =
-        curSong && curSong.duration_seconds > 15
-          ? curSong.duration_seconds
-          : Number.isFinite(audio.duration) && audio.duration > 15
-            ? audio.duration
-            : 0;
+      const realAudioDur = Number.isFinite(audio.duration) && audio.duration > 15 ? audio.duration : 0;
+      const dbDur = curSong && curSong.duration_seconds > 15 ? curSong.duration_seconds : 0;
       const playedSec = audio.currentTime > 1 ? audio.currentTime : lastRecoveredTimeRef.current;
 
+      // If browser reports a real finite audio duration and we reached the end, advance immediately
+      // (avoids false retry loops when DB metadata duration_seconds is slightly higher than actual MP3 length!)
+      const reachedRealEnd = realAudioDur > 15 && playedSec >= realAudioDur - 2.5;
+      const expectedSec = realAudioDur > 15 ? realAudioDur : dbDur;
+
       // Guard against premature EOF/network-drop auto-skipping (especially noticeable in Shuffle mode!):
-      // If stream ended >6s before the real song duration, seamlessly resume THIS track instead of skipping!
       if (
         curSong &&
+        !reachedRealEnd &&
         expectedSec > 15 &&
         playedSec > 1 &&
         playedSec < expectedSec - 6 &&
@@ -889,7 +907,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       album: currentSong.album || 'Melody Stream',
       artwork: [
         {
-          src: currentSong.cover_url || '/Melody-Logo-1024.png',
+          src: getFullCoverUrl(currentSong.cover_url),
           sizes: '512x512',
           type: 'image/png',
         },
@@ -969,12 +987,14 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       if (next && queueRef.current.length > 0) {
         const shuffled = createShuffledOrder(queueRef.current, currentSongRef.current || undefined);
         shuffledQueueRef.current = shuffled;
+        setActiveQueue(shuffled);
         // Lightweight pre-warm upcoming shuffled track on server
         if (shuffled.length > 1) {
           fetch(`${STREAM_BASE}/api/stream/${shuffled[1].id}/prewarm`).catch(() => {});
         }
       } else {
         shuffledQueueRef.current = [];
+        setActiveQueue(queueRef.current);
         const q = queueRef.current;
         const cur = currentSongRef.current;
         if (q.length > 1 && cur) {
@@ -1018,6 +1038,52 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }
   };
 
+  const clearQueue = useCallback(() => {
+    const cur = currentSongRef.current;
+    const kept = cur ? [cur] : [];
+    setQueue(kept);
+    queueRef.current = kept;
+    shuffledQueueRef.current = kept;
+    setActiveQueue(kept);
+  }, []);
+
+  const removeFromQueue = useCallback((songId: number) => {
+    if (currentSongRef.current?.id === songId) return;
+    const nextQ = queueRef.current.filter((s) => s.id !== songId);
+    queueRef.current = nextQ;
+    setQueue(nextQ);
+    if (isShuffleRef.current && shuffledQueueRef.current.length > 0) {
+      const nextShuf = shuffledQueueRef.current.filter((s) => s.id !== songId);
+      shuffledQueueRef.current = nextShuf;
+      setActiveQueue(nextShuf);
+    } else {
+      setActiveQueue(nextQ);
+    }
+  }, []);
+
+  const addToQueue = useCallback((song: Song) => {
+    if (!song) return;
+    if (!queueRef.current.some((s) => s.id === song.id)) {
+      const nextQ = [...queueRef.current, song];
+      queueRef.current = nextQ;
+      setQueue(nextQ);
+      if (isShuffleRef.current && shuffledQueueRef.current.length > 0) {
+        const nextShuf = [...shuffledQueueRef.current, song];
+        shuffledQueueRef.current = nextShuf;
+        setActiveQueue(nextShuf);
+      } else {
+        setActiveQueue(nextQ);
+      }
+    }
+  }, []);
+
+  const playFromQueue = useCallback(
+    (song: Song) => {
+      playSong(song);
+    },
+    [playSong]
+  );
+
   const refreshFavourites = useCallback(async () => {
     try {
       const favs = await fetchFavourites();
@@ -1042,6 +1108,13 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         isRepeatOne: repeatMode === 'one',
         favourites,
         queue,
+        activeQueue,
+        clearQueue,
+        removeFromQueue,
+        addToQueue,
+        playFromQueue,
+        nowPlayingTab,
+        setNowPlayingTab,
         downloadedSongIds,
         downloadProgress,
         offlineTracks,

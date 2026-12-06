@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -121,25 +123,20 @@ fun ProfileScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // Brushed Silver Monogram Avatar
+                        // Acid-Lime Monogram Avatar
                         Box(
                             modifier = Modifier
                                 .size(76.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color(0x28FFFFFF), Color(0x0EFFFFFF))
-                                    )
-                                )
-                                .border(1.dp, Color(0x33FFFFFF), CircleShape),
+                                .background(MelodyPrimary),
                             contentAlignment = Alignment.Center
                         ) {
                             val initials = "${user.firstName.take(1)}${user.surname.take(1)}".uppercase()
                             Text(
                                 text = initials.ifBlank { "M" },
-                                color = Color.White,
+                                color = MelodyOnPrimary,
                                 fontSize = 26.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Bold
                             )
                         }
 
@@ -164,15 +161,15 @@ fun ProfileScreen(
 
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0x18FFFFFF),
-                            border = BorderStroke(0.75.dp, Color(0x2AFFFFFF))
+                            color = MelodyPrimary.copy(alpha = 0.16f),
+                            border = BorderStroke(0.75.dp, MelodyPrimary.copy(alpha = 0.35f))
                         ) {
                             Text(
                                 text = if (user.plan == "lifetime") "LIFETIME ACCESS" else "ACTIVE MEMBER",
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp,
-                                color = Color.White,
+                                color = MelodyPrimary,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                             )
                         }
@@ -285,7 +282,7 @@ fun ProfileScreen(
                                     Toast.makeText(context, "Key copied to clipboard", Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
+                                    containerColor = MelodyPrimary,
                                     contentColor = MelodyOnPrimary
                                 ),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -364,7 +361,7 @@ fun ProfileScreen(
                             )
                         }
 
-                        Divider(color = MelodyDivider)
+                        HorizontalDivider(color = MelodyDivider)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -397,7 +394,7 @@ fun ProfileScreen(
                     ),
                     shape = RoundedCornerShape(50)
                 ) {
-                    Icon(Icons.Default.ExitToApp, contentDescription = "Sign Out", modifier = Modifier.size(17.dp))
+                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sign Out", modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Sign Out on this Device", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
@@ -453,12 +450,12 @@ fun ProfileScreen(
                             onClick = onOpenActivation,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
+                                containerColor = MelodyPrimary,
                                 contentColor = MelodyOnPrimary
                             ),
                             shape = RoundedCornerShape(50)
                         ) {
-                            Text("Sign In / Enter Sync Key", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Sign In / Enter Sync Key", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                 }
@@ -516,7 +513,7 @@ fun ProfileScreen(
                         )
                     }
 
-                    // Pure White GitHub Sponsors CTA
+                    // Acid-Lime GitHub Sponsors CTA
                     Button(
                         onClick = {
                             try {
@@ -529,14 +526,14 @@ fun ProfileScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
+                            containerColor = MelodyPrimary,
                             contentColor = MelodyOnPrimary
                         ),
                         shape = RoundedCornerShape(50)
                     ) {
                         Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("GitHub Sponsors (@SonyLucky7)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("GitHub Sponsors (@SonyLucky7)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
 
                     // Monochrome Binance USDT (BEP20) Box
@@ -679,10 +676,10 @@ fun ProfileScreen(
                             Text("Privacy Policy", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Text("How Melody protects your data & offline library", color = MelodyTextSecondary, fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Privacy Policy", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open Privacy Policy", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = MelodyDivider)
+                    HorizontalDivider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier
@@ -704,10 +701,10 @@ fun ProfileScreen(
                             Text("Terms of Service", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Text("Usage terms, copyright & support information", color = MelodyTextSecondary, fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.OpenInNew, contentDescription = "Open Terms of Service", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open Terms of Service", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = MelodyDivider)
+                    HorizontalDivider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier
@@ -733,7 +730,7 @@ fun ProfileScreen(
                         Icon(Icons.Default.NotificationsActive, contentDescription = "Notification Settings", tint = MelodyTextSecondary, modifier = Modifier.size(17.dp))
                     }
 
-                    Divider(color = MelodyDivider)
+                    HorizontalDivider(color = MelodyDivider)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -741,12 +738,12 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("App Version", color = MelodyTextSecondary, fontSize = 12.sp)
-                        Text("Melody v1.2.9 (Build 21)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Melody v1.3.0 (Build 22)", color = MelodyPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(104.dp))
+            Spacer(modifier = Modifier.height(180.dp))
         }
     }
 }

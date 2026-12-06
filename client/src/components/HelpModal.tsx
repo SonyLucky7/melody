@@ -121,7 +121,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, onOpenAct
                 onClose();
                 onOpenActivation();
               }}
-              className="flex-1 py-2.5 bg-white hover:bg-[#e4e4e7] text-[#09090b] font-semibold text-xs rounded-full transition-all cursor-pointer"
+              className="flex-1 py-2.5 bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] font-bold text-xs rounded-full transition-all cursor-pointer"
             >
               Sign In / Enter Sync Key
             </button>

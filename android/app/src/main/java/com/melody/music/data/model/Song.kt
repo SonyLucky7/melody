@@ -318,3 +318,59 @@ data class AndroidUserProfile(
     @SerializedName("licenceKey") val licenceKey: String,
     @SerializedName("formattedKey") val formattedKey: String
 )
+
+data class LyricsResponse(
+    @SerializedName("success") val success: Boolean = false,
+    @SerializedName("found") val found: Boolean = false,
+    @SerializedName("syncedLyrics") val syncedLyrics: String? = null,
+    @SerializedName("plainLyrics") val plainLyrics: String? = null,
+    @SerializedName("instrumental") val instrumental: Boolean = false
+)
+
+data class LyricLine(
+    val timeMs: Long,
+    val text: String
+)
+
+fun parseLrc(lrc: String?): List<LyricLine> {
+    if (lrc.isNullOrBlank()) return emptyList()
+    val regex = Regex("""\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?]""")
+    val lines = mutableListOf<LyricLine>()
+    for (rawLine in lrc.split(Regex("\\r?\\n"))) {
+        val matches = regex.findAll(rawLine).toList()
+        if (matches.isEmpty()) continue
+        val text = rawLine.replace(regex, "").trim()
+        if (text.isEmpty()) continue
+        for (m in matches) {
+            val mins = m.groupValues[1].toLongOrNull() ?: 0L
+            val secs = m.groupValues[2].toLongOrNull() ?: 0L
+            val frac = m.groupValues[3]
+            val millis = when (frac.length) {
+                0 -> 0L
+                1 -> (frac.toLongOrNull() ?: 0L) * 100L
+                2 -> (frac.toLongOrNull() ?: 0L) * 10L
+                else -> (frac.take(3).toLongOrNull() ?: 0L)
+            }
+            lines.add(LyricLine(mins * 60_000L + secs * 1_000L + millis, text))
+        }
+    }
+    return lines.sortedBy { it.timeMs }
+}
+
+fun findActiveLyricIndex(lines: List<LyricLine>, positionMs: Long): Int {
+    if (lines.isEmpty()) return -1
+    var lo = 0
+    var hi = lines.size - 1
+    var ans = -1
+    val adjusted = positionMs + 250L
+    while (lo <= hi) {
+        val mid = (lo + hi) ushr 1
+        if (lines[mid].timeMs <= adjusted) {
+            ans = mid
+            lo = mid + 1
+        } else {
+            hi = mid - 1
+        }
+    }
+    return ans
+}

@@ -100,7 +100,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
             <button
               type="submit"
               disabled={isCreating || !newPlaylistName.trim()}
-              className="px-4 py-2 text-xs font-semibold rounded-full bg-white hover:bg-[#e4e4e7] disabled:opacity-40 text-[#09090b] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-bold rounded-full bg-[#d4f458] hover:bg-[#c6e845] disabled:opacity-40 text-[#0b0b0f] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {isCreating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               <span>Create</span>
@@ -139,7 +139,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
 
                 <div className="p-2 text-white/50 group-hover:text-white flex-shrink-0">
                   {addedSuccessId === pl.id ? (
-                    <span className="flex items-center gap-1 text-xs text-white font-semibold">
+                    <span className="flex items-center gap-1 text-xs text-[#d4f458] font-semibold">
                       <Check className="w-4 h-4" /> Added
                     </span>
                   ) : addingToId === pl.id ? (

@@ -149,8 +149,8 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
           />
 
           <div className="space-y-1.5 sm:space-y-2">
-            <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.08] backdrop-blur-md ring-1 ring-white/15 text-[11px] font-medium text-white/80">
-              <CheckCircle2 className="w-3.5 h-3.5 text-white/90" />
+            <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-0.5 rounded-full bg-[#d4f458]/15 backdrop-blur-md ring-1 ring-[#d4f458]/30 text-[11px] font-semibold text-[#d4f458]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#d4f458]" />
               Verified Artist
             </div>
 
@@ -170,17 +170,17 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
         <button
           onClick={handlePlayArtist}
           disabled={artistSongs.length === 0}
-          className="h-11 px-6 rounded-full bg-white hover:bg-white/90 hover:scale-[1.03] active:scale-95 text-[#09090d] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(255,255,255,0.2)] transition-all disabled:opacity-40 cursor-pointer"
+          className="h-11 px-6 rounded-full bg-[#d4f458] hover:bg-[#c6e845] hover:scale-[1.03] active:scale-95 text-[#0b0b0f] font-bold text-sm flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(212,244,88,0.25)] transition-all disabled:opacity-40 cursor-pointer"
           title={isCurrentArtistPlaying ? 'Pause' : 'Play'}
         >
           {isCurrentArtistPlaying ? (
             <>
-              <Pause className="w-4 h-4 fill-[#09090d]" />
+              <Pause className="w-4 h-4 fill-[#0b0b0f]" />
               <span>Pause</span>
             </>
           ) : (
             <>
-              <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
+              <Play className="w-4 h-4 fill-[#0b0b0f] ml-0.5" />
               <span>Play</span>
             </>
           )}
@@ -190,13 +190,13 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
           onClick={() => setIsFollowing(!isFollowing)}
           className={`h-11 px-5 rounded-full text-xs font-semibold tracking-wide ios-glass-pill active:scale-95 cursor-pointer ${
             isFollowing
-              ? 'bg-white/15 text-white border-white/25'
+              ? 'bg-[#d4f458]/15 text-[#d4f458] border-[#d4f458]/35'
               : 'text-white/85 hover:text-white'
           }`}
         >
           {isFollowing ? (
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-white" /> Following
+              <Check className="w-3.5 h-3.5 text-[#d4f458]" /> Following
             </span>
           ) : (
             'Follow'
@@ -238,28 +238,28 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                     playSong(song, artistSongs);
                   }
                 }}
-                className={`group grid grid-cols-[28px_1fr_auto] md:grid-cols-[40px_4fr_3fr_1fr_100px] items-center px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg cursor-pointer transition-colors ${
-                  isSongCurrent ? 'bg-white/15' : 'hover:bg-white/10'
+                className={`group grid grid-cols-[28px_1fr_auto] md:grid-cols-[40px_4fr_3fr_1fr_100px] items-center px-3 sm:px-4 py-2 sm:py-2.5 rounded-[16px] cursor-pointer transition-colors ${
+                  isSongCurrent ? 'bg-white/[0.1] ring-1 ring-[#d4f458]/30' : 'hover:bg-white/[0.06]'
                 }`}
               >
                 {/* Index / Play Icon / Equalizer */}
                 <div className="flex items-center justify-center text-xs font-mono text-white/45">
                   {isSongCurrent && isLoadingTrack ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#d4f458]" />
                   ) : isSongCurrent && isPlaying ? (
                     <span className="flex items-end gap-0.5 h-3">
-                      <span className="w-0.5 h-full bg-white rounded-full animate-pulse"></span>
-                      <span className="w-0.5 h-2/3 bg-white rounded-full animate-pulse delay-75"></span>
-                      <span className="w-0.5 h-4/5 bg-white rounded-full animate-pulse delay-150"></span>
+                      <span className="w-0.5 h-full bg-[#d4f458] rounded-full animate-pulse"></span>
+                      <span className="w-0.5 h-2/3 bg-[#d4f458] rounded-full animate-pulse delay-75"></span>
+                      <span className="w-0.5 h-4/5 bg-[#d4f458] rounded-full animate-pulse delay-150"></span>
                     </span>
                   ) : (
-                    <span className={`group-hover:hidden ${isSongCurrent ? 'text-white font-bold' : ''}`}>
+                    <span className={`group-hover:hidden ${isSongCurrent ? 'text-[#d4f458] font-bold' : ''}`}>
                       {idx + 1}
                     </span>
                   )}
-                  <span className="hidden group-hover:block text-white">
+                  <span className="hidden group-hover:block text-[#d4f458]">
                     {isSongCurrent && isLoadingTrack ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#d4f458]" />
                     ) : isSongCurrent && isPlaying ? (
                       <Pause className="w-3.5 h-3.5 fill-current" />
                     ) : (
@@ -276,17 +276,17 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = '/Melody-Logo-512.png';
                     }}
-                    className="w-10 h-10 rounded object-cover shadow-md flex-shrink-0"
+                    className="w-10 h-10 rounded-[11px] object-cover shadow-md flex-shrink-0"
                   />
                   <div className="flex flex-col truncate">
                     <span
                       className={`text-sm font-semibold truncate ${
-                        isSongCurrent ? 'text-white' : 'text-white/95'
+                        isSongCurrent ? 'text-[#d4f458]' : 'text-white/95'
                       }`}
                     >
                       {song.title}
                     </span>
-                    <span className="text-xs text-[#b3b3b3] truncate">{song.artist}</span>
+                    <span className="text-xs text-[#9a9aa6] truncate">{song.artist}</span>
                   </div>
                 </div>
 
@@ -313,7 +313,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                   >
                     <Heart
                       className={`w-4 h-4 ${
-                        isLiked ? 'fill-white text-white' : 'opacity-0 group-hover:opacity-100'
+                        isLiked ? 'fill-[#d4f458] text-[#d4f458]' : 'opacity-70 sm:opacity-0 group-hover:opacity-100'
                       }`}
                     />
                   </button>
@@ -325,7 +325,7 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                         e.stopPropagation();
                         onAddToPlaylist(song);
                       }}
-                      className="p-1 text-neutral-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                      className="p-1 text-neutral-400 hover:text-white transition-colors opacity-70 sm:opacity-0 group-hover:opacity-100"
                       title="Add to Playlist"
                     >
                       <ListPlus className="w-4 h-4" />
@@ -370,8 +370,8 @@ export const ArtistView: React.FC<ArtistViewProps> = ({ artistName, songs, onAdd
                   }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#09090d] flex items-center justify-center shadow-xl opacity-0 scale-90 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all">
-                  <Play className="w-4 h-4 fill-[#09090d] ml-0.5" />
+                <div className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] flex items-center justify-center shadow-xl opacity-0 scale-90 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all">
+                  <Play className="w-4 h-4 fill-[#0b0b0f] ml-0.5" />
                 </div>
               </div>
               <span className="text-[13px] font-semibold text-white truncate">{song.title}</span>

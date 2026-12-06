@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -212,7 +213,7 @@ fun ArtistScreen(
                             .background(Color(0x80000000), CircleShape)
                     ) {
                         Icon(
-                            Icons.Default.ArrowBack,
+                            Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = Color.White
                         )
@@ -296,14 +297,14 @@ fun ArtistScreen(
                         onClick = { isFollowing = !isFollowing },
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (isFollowing) Color.White else Color.Transparent,
+                            containerColor = if (isFollowing) MelodyPrimary else Color.Transparent,
                             contentColor = if (isFollowing) MelodyOnPrimary else Color.White
                         ),
                         border = ButtonDefaults.outlinedButtonBorder.copy(
                             brush = Brush.linearGradient(
                                 listOf(
-                                    if (isFollowing) Color.White else MelodyGlassHighlight,
-                                    if (isFollowing) Color.White else MelodyGlassBorder
+                                    if (isFollowing) MelodyPrimary else MelodyGlassHighlight,
+                                    if (isFollowing) MelodyPrimary else MelodyGlassBorder
                                 )
                             )
                         ),
@@ -370,7 +371,7 @@ fun ArtistScreen(
                             onSongClick(artistSongs.first(), artistSongs)
                         }
                     },
-                    containerColor = Color.White,
+                    containerColor = MelodyPrimary,
                     contentColor = MelodyOnPrimary,
                     shape = CircleShape,
                     modifier = Modifier.size(56.dp)
@@ -550,7 +551,7 @@ fun ArtistScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(100.dp)) // padding for bottom player
+            Spacer(modifier = Modifier.height(180.dp)) // padding for floating dock & mini-player
         }
     }
 }

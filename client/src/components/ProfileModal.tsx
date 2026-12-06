@@ -115,14 +115,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
 
           <div className="flex items-center gap-4">
-            {/* Monochrome Brushed-Silver Avatar */}
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-white/[0.18] to-white/[0.06] ring-1 ring-white/20 text-white font-semibold text-xl tracking-wider shadow-lg">
+            {/* Acid-Lime Avatar */}
+            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-[#d4f458] text-[#0b0b0f] font-bold text-xl tracking-wider shadow-lg">
               {initials}
             </div>
 
             <div className="flex-1 min-w-0 pr-8">
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-[0.08em] uppercase bg-white/[0.1] text-white/90 border border-white/15">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-[0.08em] uppercase bg-[#d4f458]/15 text-[#d4f458] border border-[#d4f458]/30">
                   {isLifetime ? 'Lifetime Access' : 'Active Member'}
                 </span>
                 <span className="text-white/65 text-xs font-medium flex items-center gap-1">
@@ -240,7 +240,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </button>
                 <button
                   onClick={handleCopyLoginLink}
-                  className="px-2.5 py-1 text-xs font-sans rounded-lg bg-white text-[#09090b] hover:bg-[#e4e4e7] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-sans rounded-lg bg-[#d4f458] text-[#0b0b0f] hover:bg-[#c6e845] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Copy Auto-Login Link"
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
@@ -323,7 +323,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-semibold text-[#09090b] bg-white hover:bg-[#e4e4e7] rounded-full transition-colors cursor-pointer"
+            className="px-5 py-2 text-xs font-bold text-[#0b0b0f] bg-[#d4f458] hover:bg-[#c6e845] rounded-full transition-colors cursor-pointer"
           >
             Done
           </button>

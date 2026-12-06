@@ -2,6 +2,7 @@ package com.melody.music.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,14 +31,13 @@ import coil.compose.AsyncImage
 import com.melody.music.data.api.ApiClient
 import com.melody.music.data.download.DownloadedSong
 import com.melody.music.data.download.MelodyDownloadManager
-import com.melody.music.data.model.Playlist
 import com.melody.music.data.model.PUBLIC_PLAYLISTS
+import com.melody.music.data.model.Playlist
+import com.melody.music.data.model.Song
 import com.melody.music.data.model.getPlaylistSongsFallback
 import com.melody.music.data.model.isSystemPlaylist
-import com.melody.music.data.model.Song
 import com.melody.music.player.MelodyPlayerManager
 import com.melody.music.ui.theme.*
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 @Composable
@@ -42,19 +45,23 @@ fun LibraryScreen(
     songs: List<Song>,
     onSongClick: (Song, List<Song>) -> Unit,
     onArtistClick: (String) -> Unit,
+    onBackHome: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedFilter by remember { mutableStateOf("All") }
-    val filters = listOf("All", "Playlists", "Artists", "Downloaded")
+    val filters = listOf("All", "Playlists", "Liked Songs", "Downloaded", "Artists")
 
     val likedSongIds by MelodyPlayerManager.likedSongIds.collectAsState()
     val downloadedSongs by MelodyDownloadManager.downloadedSongs.collectAsState()
+    val currentSong by MelodyPlayerManager.currentSong.collectAsState()
+    val isPlaying by MelodyPlayerManager.isPlaying.collectAsState()
+    val isShuffle by MelodyPlayerManager.isShuffle.collectAsState()
 
     val likedSongs = remember(likedSongIds, songs) {
         songs.filter { likedSongIds.contains(it.id) }
     }
 
-    var activeSubView by remember { mutableStateOf<String?>(null) } // "LIKED" or "DOWNLOADED"
+    var activeSubView by remember { mutableStateOf<String?>(null) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
     var playlists by remember { mutableStateOf<List<Playlist>>(PUBLIC_PLAYLISTS) }
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -137,13 +144,7 @@ fun LibraryScreen(
                 showCreateDialog = false
                 newPlaylistName = ""
             },
-            title = {
-                Text(
-                    text = "New Playlist",
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            },
+            title = { Text("New Playlist", fontWeight = FontWeight.Bold, color = Color.White) },
             text = {
                 Column {
                     Text(
@@ -155,7 +156,7 @@ fun LibraryScreen(
                     OutlinedTextField(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
-                        placeholder = { Text("My Playlist #1", color = MelodyTextMuted) },
+                        placeholder = { Text("Late Night Drives", color = MelodyTextMuted) },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MelodyPrimary,
@@ -188,12 +189,12 @@ fun LibraryScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
+                        containerColor = MelodyPrimary,
                         contentColor = MelodyOnPrimary
                     ),
                     enabled = newPlaylistName.trim().isNotEmpty()
                 ) {
-                    Text("Create", fontWeight = FontWeight.SemiBold)
+                    Text("Create", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -207,342 +208,376 @@ fun LibraryScreen(
         )
     }
 
-    LazyColumn(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(MelodyBg)
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp)
     ) {
-        // Top Header
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(Color(0x1CFFFFFF)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "M",
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp
-                        )
-                    }
-                    Text(
-                        text = "Your Library",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    IconButton(onClick = { showCreateDialog = true }) {
-                        Icon(Icons.Default.Add, "New playlist", tint = Color.White)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        // Filter Chips
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(filters) { filter ->
-                    val isSelected = selectedFilter == filter
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedFilter = filter },
-                        shape = RoundedCornerShape(50),
-                        label = { Text(filter, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color.White,
-                            selectedLabelColor = MelodyOnPrimary,
-                            containerColor = MelodyCard,
-                            labelColor = MelodyTextSecondary
-                        )
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        // Section: Liked Songs Card
-        if (selectedFilter == "All" || selectedFilter == "Playlists") {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(bottom = 220.dp)
+        ) {
+            // Centered "My Music" Editorial Header (Matches Reference Mockup Screen 3!)
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { activeSubView = "LIKED" }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color(0x26FFFFFF), Color(0x10FFFFFF))
-                                )
-                            ),
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1A1A22))
+                            .border(0.75.dp, MelodyGlassBorder, CircleShape)
+                            .clickable { onBackHome() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Default.Favorite,
-                            contentDescription = "Liked",
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
                             tint = Color.White,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "My Music",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Liked Songs",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1A1A22))
+                            .border(0.75.dp, MelodyGlassBorder, CircleShape)
+                            .clickable { showCreateDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "New Playlist",
+                            tint = MelodyPrimary,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    }
+                }
+            }
+
+            // Acid-Lime Pill Filter Bar
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    items(filters) { filter ->
+                        val isSelected = selectedFilter == filter
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (isSelected) MelodyPrimary else Color(0xFF1A1A22))
+                                .border(
+                                    width = if (isSelected) 0.dp else 0.75.dp,
+                                    color = if (isSelected) Color.Transparent else MelodyGlassBorder,
+                                    shape = RoundedCornerShape(50)
+                                )
+                                .clickable { selectedFilter = filter }
+                                .padding(horizontal = 18.dp, vertical = 9.dp)
                         ) {
-                            Icon(
-                                Icons.Default.PushPin,
-                                contentDescription = "Pinned",
-                                tint = Color.White.copy(alpha = 0.7f),
-                                modifier = Modifier.size(12.dp)
-                            )
                             Text(
-                                text = "Playlist · ${likedSongs.size} songs",
+                                text = filter,
                                 fontSize = 13.sp,
-                                color = MelodyTextSecondary
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isSelected) MelodyOnPrimary else Color(0xCCFFFFFF)
                             )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Liked Songs & Offline Shortcuts when All
+            if (selectedFilter == "All") {
+                item {
+                    EditorialShortcutRow(
+                        title = "Liked Songs",
+                        subtitle = "Auto-synced · ${likedSongs.size} Songs",
+                        icon = Icons.Default.Favorite,
+                        onRowClick = { activeSubView = "LIKED" },
+                        onPlayClick = {
+                            if (likedSongs.isNotEmpty()) onSongClick(likedSongs.first(), likedSongs)
+                            else activeSubView = "LIKED"
+                        }
+                    )
+                    val totalMb = String.format("%.1f", MelodyDownloadManager.getTotalDownloadedBytes() / (1024.0 * 1024.0))
+                    EditorialShortcutRow(
+                        title = "Downloaded Music",
+                        subtitle = "${downloadedSongs.size} Songs ($totalMb MB) · Offline",
+                        icon = Icons.Default.DownloadDone,
+                        onRowClick = { activeSubView = "DOWNLOADED" },
+                        onPlayClick = {
+                            if (downloadedSongs.isNotEmpty()) {
+                                val list = downloadedSongs.map { it.toSong() }
+                                onSongClick(list.first(), list)
+                            } else {
+                                activeSubView = "DOWNLOADED"
+                            }
+                        }
+                    )
+                }
+            }
+
+            // Playlists (Custom + Curated)
+            if (selectedFilter == "All" || selectedFilter == "Playlists") {
+                val customPlaylists = playlists.filter { !isSystemPlaylist(it.id) }
+                items(customPlaylists, key = { "custom_${it.id}" }) { pl ->
+                    EditorialShortcutRow(
+                        title = pl.name,
+                        subtitle = "Your Playlist · ${pl.totalSongs ?: 0} Songs",
+                        icon = Icons.AutoMirrored.Filled.QueueMusic,
+                        onRowClick = { selectedPlaylist = pl },
+                        onPlayClick = { selectedPlaylist = pl }
+                    )
+                }
+
+                items(PUBLIC_PLAYLISTS, key = { "pub_${it.id}" }) { pl ->
+                    val plSongs = remember(pl, songs) { getPlaylistSongsFallback(pl, songs) }
+                    val isActive = currentSong != null && plSongs.any { it.id == currentSong?.id }
+                    EditorialPlaylistRow(
+                        playlist = pl,
+                        songCount = pl.totalSongs ?: plSongs.size,
+                        isActive = isActive,
+                        isPlaying = isActive && isPlaying,
+                        onRowClick = { selectedPlaylist = pl },
+                        onPlayClick = {
+                            if (isActive) {
+                                MelodyPlayerManager.togglePlay()
+                            } else if (plSongs.isNotEmpty()) {
+                                onSongClick(plSongs.first(), plSongs)
+                            } else {
+                                selectedPlaylist = pl
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            // Direct Liked Songs Tab
+            if (selectedFilter == "Liked Songs") {
+                if (likedSongs.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 60.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No liked songs yet. Tap the heart on any track.", color = MelodyTextSecondary, fontSize = 13.sp)
+                        }
+                    }
+                } else {
+                    items(likedSongs, key = { "liked_${it.id}" }) { song ->
+                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
+                            SongListItem(song = song, onClick = { onSongClick(song, likedSongs) })
                         }
                     }
                 }
             }
 
-            // User's Custom Cloud Playlists ONLY (never duplicate PUBLIC_PLAYLISTS!)
-            val customPlaylists = playlists.filter { !isSystemPlaylist(it.id) }
-            items(customPlaylists) { pl ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { selectedPlaylist = pl }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color(0x22FFFFFF), Color(0x0EFFFFFF))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.QueueMusic,
-                            contentDescription = "Playlist",
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
+            // Direct Downloaded Tab
+            if (selectedFilter == "Downloaded") {
+                if (downloadedSongs.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 60.dp, start = 24.dp, end = 24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No offline downloads yet. Tap the download icon on any track to save locally.",
+                                color = MelodyTextSecondary,
+                                fontSize = 13.sp
+                            )
+                        }
                     }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = pl.name,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "Your Playlist • ${pl.totalSongs ?: 0} songs",
-                            fontSize = 13.sp,
-                            color = MelodyTextSecondary
-                        )
+                } else {
+                    val offlineList = downloadedSongs.map { it.toSong() }
+                    items(offlineList, key = { "dl_${it.id}" }) { song ->
+                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
+                            SongListItem(song = song, onClick = { onSongClick(song, offlineList) })
+                        }
                     }
                 }
             }
 
-            // Public Curated Playlists (Spotify-grade, deduplicated)
-            items(PUBLIC_PLAYLISTS) { pl ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { selectedPlaylist = pl }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AsyncImage(
-                        model = pl.coverUrl ?: "https://melody-chi-nine.vercel.app/Melody-Logo-512.png",
-                        contentDescription = pl.name,
+            // Artists Tab
+            if (selectedFilter == "Artists") {
+                val allFeaturedArtists = listOf(
+                    "Sidhu Moose Wala",
+                    "Yo Yo Honey Singh",
+                    "The Weeknd",
+                    "Lana Del Rey",
+                    "Ariana Grande",
+                    "2Pac",
+                    "50 Cent"
+                )
+                items(allFeaturedArtists) { artistName ->
+                    val profile = ARTIST_PROFILES[artistName]
+                    Row(
                         modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(6.dp)),
-                        contentScale = ContentScale.Crop
+                            .fillMaxWidth()
+                            .clickable { onArtistClick(artistName) }
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AsyncImage(
+                            model = profile?.imageUrl ?: "https://melody-chi-nine.vercel.app/covers/the-weeknd-avatar.jpg",
+                            contentDescription = artistName,
+                            modifier = Modifier
+                                .size(54.dp)
+                                .clip(CircleShape)
+                                .border(0.75.dp, MelodyGlassBorder, CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(artistName, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text("Verified Artist", fontSize = 12.sp, color = MelodyTextSecondary)
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MelodyTextMuted)
+                    }
+                }
+            }
+        }
+
+        // Floating Dark Frosted Quick-Play / Shuffle Capsule (Exact Bottom Overlay of Screen 3!)
+        val bottomInset = if (currentSong != null) 144.dp else 84.dp
+        val pillShape = RoundedCornerShape(50)
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = bottomInset)
+                .clip(pillShape)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color(0xEE22222C), Color(0xF615151D))
                     )
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = pl.name,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = pl.description ?: "Curated Playlist • ${pl.totalSongs ?: 0} tracks",
-                            fontSize = 12.sp,
-                            color = MelodyTextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                )
+                .border(1.dp, MelodyGlassHighlight, pillShape)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp, 36.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable {
+                        val pool = when (selectedFilter) {
+                            "Liked Songs" -> likedSongs.ifEmpty { songs }
+                            "Downloaded" -> downloadedSongs.map { it.toSong() }.ifEmpty { songs }
+                            else -> songs
+                        }
+                        if (pool.isNotEmpty()) onSongClick(pool.first(), pool)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.PlayArrow, contentDescription = "Play Library", tint = Color.White, modifier = Modifier.size(22.dp))
             }
-        }
 
-        // Section: Downloaded Songs Card
-        if (selectedFilter == "All" || selectedFilter == "Downloaded") {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { activeSubView = "DOWNLOADED" }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color(0x22FFFFFF), Color(0x0EFFFFFF))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.DownloadDone,
-                            contentDescription = "Downloaded",
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(18.dp)
+                    .background(Color(0x28FFFFFF))
+            )
 
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    val totalMb = String.format("%.1f", MelodyDownloadManager.getTotalDownloadedBytes() / (1024.0 * 1024.0))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Downloaded Music",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "${downloadedSongs.size} songs ($totalMb MB) • Play without internet",
-                            fontSize = 13.sp,
-                            color = MelodyOffline
-                        )
-                    }
-                }
-            }
-        }
-
-        // Section: Artists
-        if (selectedFilter == "All" || selectedFilter == "Artists") {
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Artists",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier = Modifier.padding(bottom = 8.dp)
+            Box(
+                modifier = Modifier
+                    .size(44.dp, 36.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable {
+                        val pool = when (selectedFilter) {
+                            "Liked Songs" -> likedSongs.ifEmpty { songs }
+                            "Downloaded" -> downloadedSongs.map { it.toSong() }.ifEmpty { songs }
+                            else -> songs
+                        }
+                        if (pool.isNotEmpty()) {
+                            if (!isShuffle) MelodyPlayerManager.toggleShuffle()
+                            onSongClick(pool.random(), pool)
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Shuffle,
+                    contentDescription = "Shuffle Library",
+                    tint = if (isShuffle) MelodyPrimary else Color.White,
+                    modifier = Modifier.size(19.dp)
                 )
             }
+        }
+    }
+}
 
-            val allFeaturedArtists = listOf(
-                "Sidhu Moose Wala",
-                "Yo Yo Honey Singh",
-                "The Weeknd",
-                "Lana Del Rey",
-                "Ariana Grande",
-                "2Pac",
-                "50 Cent"
-            )
-            items(allFeaturedArtists) { artistName ->
-                val profile = ARTIST_PROFILES[artistName]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onArtistClick(artistName) }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AsyncImage(
-                        model = profile?.imageUrl ?: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200",
-                        contentDescription = artistName,
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = artistName,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "Artist",
-                            fontSize = 13.sp,
-                            color = MelodyTextSecondary
-                        )
-                    }
-                }
-            }
+@Composable
+private fun EditorialShortcutRow(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onRowClick: () -> Unit,
+    onPlayClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable { onRowClick() }
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MelodyPrimary.copy(alpha = 0.14f))
+                .border(0.75.dp, MelodyPrimary.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = title, tint = MelodyPrimary, modifier = Modifier.size(24.dp))
         }
 
-        item {
-            Spacer(modifier = Modifier.height(100.dp))
+        Spacer(modifier = Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(subtitle, color = MelodyTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF1C1C24))
+                .border(0.75.dp, MelodyGlassBorder, CircleShape)
+                .clickable { onPlayClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -555,12 +590,8 @@ fun CustomPlaylistScreen(
     onSongClick: (Song, List<Song>) -> Unit,
     onPlaylistDeleted: () -> Unit
 ) {
-    BackHandler {
-        onBack()
-    }
-    val fallbackSongs = remember(playlist, allSongs) {
-        getPlaylistSongsFallback(playlist, allSongs)
-    }
+    BackHandler { onBack() }
+    val fallbackSongs = remember(playlist, allSongs) { getPlaylistSongsFallback(playlist, allSongs) }
     var songs by remember { mutableStateOf(fallbackSongs) }
     var isLoading by remember { mutableStateOf(fallbackSongs.isEmpty()) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -591,26 +622,18 @@ fun CustomPlaylistScreen(
                     res.songs.forEach { combined[it.id] = it }
                 }
                 fallbackSongs.forEach {
-                    if (!combined.containsKey(it.id)) {
-                        combined[it.id] = it
-                    }
+                    if (!combined.containsKey(it.id)) combined[it.id] = it
                 }
-                if (combined.isNotEmpty()) {
-                    songs = combined.values.toList()
-                }
-            } catch (e: Exception) {
-                if (songs.isEmpty() && fallbackSongs.isNotEmpty()) {
-                    songs = fallbackSongs
-                }
+                if (combined.isNotEmpty()) songs = combined.values.toList()
+            } catch (_: Exception) {
+                if (songs.isEmpty() && fallbackSongs.isNotEmpty()) songs = fallbackSongs
             } finally {
                 isLoading = false
             }
         }
     }
 
-    LaunchedEffect(playlist.id) {
-        loadSongs()
-    }
+    LaunchedEffect(playlist.id) { loadSongs() }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -646,17 +669,16 @@ fun CustomPlaylistScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MelodyBg)
+            .background(MelodyBg),
+        contentPadding = PaddingValues(bottom = 180.dp)
     ) {
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
+                    .height(255.dp)
                     .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xFF1E1E22), Color(0xFF121215), MelodyBg)
-                        )
+                        Brush.verticalGradient(listOf(Color(0xFF1F1F29), Color(0xFF13131A), MelodyBg))
                     )
                     .statusBarsPadding()
                     .padding(16.dp)
@@ -669,18 +691,17 @@ fun CustomPlaylistScreen(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(40.dp)
                             .background(Color(0x66000000), CircleShape)
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                     }
 
-                    val isCurated = isSystemPlaylist(playlist.id)
-                    if (!isCurated) {
+                    if (!isSystemPlaylist(playlist.id)) {
                         IconButton(
                             onClick = { showDeleteConfirm = true },
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(40.dp)
                                 .background(Color(0x66000000), CircleShape)
                         ) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete Playlist", tint = Color.White)
@@ -700,27 +721,28 @@ fun CustomPlaylistScreen(
                         contentDescription = playlist.name,
                         modifier = Modifier
                             .size(110.dp)
-                            .clip(RoundedCornerShape(8.dp)),
+                            .clip(RoundedCornerShape(18.dp)),
                         contentScale = ContentScale.Crop
                     )
 
                     Column {
                         Text(
-                            text = if (isSystemPlaylist(playlist.id)) "CURATED PLAYLIST" else "PLAYLIST",
-                            fontSize = 11.sp,
+                            text = if (isSystemPlaylist(playlist.id)) "CURATED MIX" else "YOUR PLAYLIST",
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp,
                             color = MelodyPrimary
                         )
                         Text(
                             text = playlist.name,
                             fontSize = 24.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${songs.size} songs • 320k Studio Free",
+                            text = "By Melody · ${songs.size} Songs",
                             fontSize = 12.sp,
                             color = MelodyTextSecondary
                         )
@@ -739,7 +761,7 @@ fun CustomPlaylistScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -750,18 +772,14 @@ fun CustomPlaylistScreen(
                                 MelodyDownloadManager.downloadPlaylist(context, songs)
                             }
                         },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color(0x16FFFFFF),
-                            contentColor = Color.White
+                            containerColor = Color(0xFF1A1A22),
+                            contentColor = if (allDownloaded) MelodyPrimary else Color.White
                         )
                     ) {
                         if (anyDownloading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = Color.White,
-                                strokeWidth = 2.dp
-                            )
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MelodyPrimary, strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         } else {
@@ -771,22 +789,18 @@ fun CustomPlaylistScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (allDownloaded) "Saved Offline" else "Download All",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Text(if (allDownloaded) "Saved Offline" else "Download All", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
                     FloatingActionButton(
                         onClick = { onSongClick(songs.first(), songs) },
-                        containerColor = Color.White,
+                        containerColor = MelodyPrimary,
                         contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(30.dp))
                     }
                 }
             }
@@ -794,30 +808,15 @@ fun CustomPlaylistScreen(
 
         if (isLoading) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = MelodyPrimary)
                 }
             }
         } else if (songs.isEmpty()) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Default.MusicNote,
-                            contentDescription = "Empty",
-                            tint = MelodyTextMuted,
-                            modifier = Modifier.size(48.dp)
-                        )
+                        Icon(Icons.Default.MusicNote, contentDescription = "Empty", tint = MelodyTextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("Playlist is empty", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("Add songs from anywhere in Melody", color = MelodyTextSecondary, fontSize = 13.sp)
@@ -826,33 +825,30 @@ fun CustomPlaylistScreen(
             }
         } else {
             val isCustomPlaylist = !isSystemPlaylist(playlist.id)
-            items(songs) { song ->
-                SongListItem(
-                    song = song,
-                    onClick = { onSongClick(song, songs) },
-                    trailingContent = if (isCustomPlaylist) {
-                        {
-                            IconButton(onClick = {
-                                coroutineScope.launch {
-                                    try {
-                                        ApiClient.apiService.removeSongFromPlaylist(playlist.id, song.id)
-                                        loadSongs()
-                                    } catch (e: Exception) {
-                                        e.printStackTrace()
+            items(songs, key = { it.id }) { song ->
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
+                    SongListItem(
+                        song = song,
+                        onClick = { onSongClick(song, songs) },
+                        trailingContent = if (isCustomPlaylist) {
+                            {
+                                IconButton(onClick = {
+                                    coroutineScope.launch {
+                                        try {
+                                            ApiClient.apiService.removeSongFromPlaylist(playlist.id, song.id)
+                                            loadSongs()
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                        }
                                     }
+                                }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Remove", tint = MelodyTextSecondary)
                                 }
-                            }) {
-                                Icon(Icons.Default.Close, contentDescription = "Remove", tint = MelodyTextSecondary)
                             }
-                        }
-                    } else null
-                )
-                Spacer(modifier = Modifier.height(6.dp))
+                        } else null
+                    )
+                }
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
@@ -863,48 +859,50 @@ fun LikedSongsScreen(
     onBack: () -> Unit,
     onSongClick: (Song) -> Unit
 ) {
-    BackHandler {
-        onBack()
-    }
+    BackHandler { onBack() }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MelodyBg)
+            .background(MelodyBg),
+        contentPadding = PaddingValues(bottom = 180.dp)
     ) {
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xFF202025), Color(0xFF121215), MelodyBg)
-                        )
-                    )
+                    .height(225.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1F1F29), Color(0xFF121218), MelodyBg)))
                     .statusBarsPadding()
-                    .padding(16.dp)
+                    .padding(18.dp)
             ) {
                 IconButton(
                     onClick = onBack,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .background(Color(0x66000000), CircleShape)
                         .align(Alignment.TopStart)
                 ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
 
                 Column(modifier = Modifier.align(Alignment.BottomStart)) {
                     Text(
+                        text = "COLLECTION",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp,
+                        color = MelodyPrimary
+                    )
+                    Text(
                         text = "Liked Songs",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Black,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     Text(
-                        text = "${likedSongs.size} songs • Saved to your library",
+                        text = "${likedSongs.size} songs · Synced with your library",
                         fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = MelodyTextSecondary
                     )
                 }
             }
@@ -920,7 +918,7 @@ fun LikedSongsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -931,18 +929,14 @@ fun LikedSongsScreen(
                                 MelodyDownloadManager.downloadPlaylist(context, likedSongs)
                             }
                         },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color(0x16FFFFFF),
-                            contentColor = Color.White
+                            containerColor = Color(0xFF1A1A22),
+                            contentColor = if (allDownloaded) MelodyPrimary else Color.White
                         )
                     ) {
                         if (anyDownloading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = Color.White,
-                                strokeWidth = 2.dp
-                            )
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MelodyPrimary, strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Downloading...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         } else {
@@ -952,22 +946,18 @@ fun LikedSongsScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (allDownloaded) "Saved Offline" else "Download All",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Text(if (allDownloaded) "Saved Offline" else "Download All", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
                     FloatingActionButton(
                         onClick = { onSongClick(likedSongs.first()) },
-                        containerColor = Color.White,
+                        containerColor = MelodyPrimary,
                         contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(30.dp))
                     }
                 }
             }
@@ -975,34 +965,21 @@ fun LikedSongsScreen(
 
         if (likedSongs.isEmpty()) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Default.FavoriteBorder,
-                            contentDescription = "Empty",
-                            tint = MelodyTextMuted,
-                            modifier = Modifier.size(48.dp)
-                        )
+                        Icon(Icons.Default.FavoriteBorder, contentDescription = "Empty", tint = MelodyTextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("No liked songs yet", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Songs you like will appear here", color = MelodyTextSecondary, fontSize = 13.sp)
+                        Text("Tap the heart icon on any track", color = MelodyTextSecondary, fontSize = 13.sp)
                     }
                 }
             }
         } else {
-            items(likedSongs) { song ->
-                SongListItem(song = song, onClick = { onSongClick(song) })
-                Spacer(modifier = Modifier.height(6.dp))
+            items(likedSongs, key = { it.id }) { song ->
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
+                    SongListItem(song = song, onClick = { onSongClick(song) })
+                }
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
@@ -1013,56 +990,43 @@ fun DownloadedSongsScreen(
     onBack: () -> Unit,
     onSongClick: (Song) -> Unit
 ) {
-    BackHandler {
-        onBack()
-    }
+    BackHandler { onBack() }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MelodyBg)
+            .background(MelodyBg),
+        contentPadding = PaddingValues(bottom = 180.dp)
     ) {
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xFF1D1D22), Color(0xFF121215), MelodyBg)
-                        )
-                    )
+                    .height(225.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1F1F29), Color(0xFF121218), MelodyBg)))
                     .statusBarsPadding()
-                    .padding(16.dp)
+                    .padding(18.dp)
             ) {
                 IconButton(
                     onClick = onBack,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .background(Color(0x66000000), CircleShape)
                         .align(Alignment.TopStart)
                 ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
 
                 Column(modifier = Modifier.align(Alignment.BottomStart)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(Icons.Default.DownloadDone, "Downloaded", tint = Color.White, modifier = Modifier.size(20.dp))
-                        Text("Offline Storage", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Default.DownloadDone, "Downloaded", tint = MelodyPrimary, modifier = Modifier.size(16.dp))
+                        Text("OFFLINE STORAGE", color = MelodyPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                     }
-                    Text(
-                        text = "Downloaded Music",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White
-                    )
+                    Text(text = "Downloaded Music", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     val totalMb = String.format("%.1f", MelodyDownloadManager.getTotalDownloadedBytes() / (1024.0 * 1024.0))
                     Text(
-                        text = "${downloaded.size} songs ($totalMb MB) on device • Works without internet",
+                        text = "${downloaded.size} songs ($totalMb MB) · Plays without internet",
                         fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.85f)
+                        color = MelodyTextSecondary
                     )
                 }
             }
@@ -1072,18 +1036,18 @@ fun DownloadedSongsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.End
             ) {
                 if (downloaded.isNotEmpty()) {
                     FloatingActionButton(
                         onClick = { onSongClick(downloaded.first().toSong()) },
-                        containerColor = Color.White,
+                        containerColor = MelodyPrimary,
                         contentColor = MelodyOnPrimary,
                         shape = CircleShape,
                         modifier = Modifier.size(56.dp)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Play All", modifier = Modifier.size(30.dp))
                     }
                 }
             }
@@ -1091,35 +1055,22 @@ fun DownloadedSongsScreen(
 
         if (downloaded.isEmpty()) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Default.CloudDownload,
-                            contentDescription = "Empty",
-                            tint = MelodyTextMuted,
-                            modifier = Modifier.size(48.dp)
-                        )
+                        Icon(Icons.Default.CloudDownload, contentDescription = "Empty", tint = MelodyTextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("No offline downloads yet", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Tap download icon on any song to store locally", color = MelodyTextSecondary, fontSize = 13.sp)
+                        Text("Tap download on any song to store locally", color = MelodyTextSecondary, fontSize = 13.sp)
                     }
                 }
             }
         } else {
-            items(downloaded) { item ->
+            items(downloaded, key = { it.songId }) { item ->
                 val song = item.toSong()
-                SongListItem(song = song, onClick = { onSongClick(song) })
-                Spacer(modifier = Modifier.height(6.dp))
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
+                    SongListItem(song = song, onClick = { onSongClick(song) })
+                }
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

@@ -99,8 +99,8 @@ private class CoilBitmapLoader(private val context: Context) : BitmapLoader {
                     if (bmp != null) return@Callable bmp
                 }
             } catch (_: Exception) {}
-            BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
-                ?: BitmapFactory.decodeResource(context.resources, R.drawable.ic_melody_logo)
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_melody_logo)
+                ?: BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
         })
     }
 }
@@ -140,7 +140,7 @@ class MelodyPlaybackService : MediaSessionService() {
             .build()
 
         val httpDataSourceFactory = OkHttpDataSource.Factory(streamingOkHttp)
-            .setUserAgent("MelodyAndroid/1.2.9")
+            .setUserAgent("MelodyAndroid/1.3.0")
 
         // Cached HTTP DataSource for remote streams + direct FileDataSource for offline file:// downloads
         val cachedHttpFactory = CacheDataSource.Factory()

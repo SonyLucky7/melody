@@ -96,6 +96,37 @@ object MelodyPlayerManager {
         _playbackError.value = null
     }
 
+    fun clearUpcomingQueue() {
+        val cur = _currentSong.value ?: return
+        _queue.value = listOf(cur)
+        originalQueue = listOf(cur)
+        val player = service?.player ?: return
+        try {
+            val curIdx = player.currentMediaItemIndex
+            if (curIdx + 1 < player.mediaItemCount) {
+                player.removeMediaItems(curIdx + 1, player.mediaItemCount)
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun removeFromQueue(songId: Long) {
+        val cur = _currentSong.value
+        if (cur?.id == songId) return
+        _queue.value = _queue.value.filter { it.id != songId }
+        originalQueue = originalQueue.filter { it.id != songId }
+        val player = service?.player ?: return
+        try {
+            val curIdx = player.currentMediaItemIndex
+            for (i in player.mediaItemCount - 1 downTo curIdx + 1) {
+                val id = player.getMediaItemAt(i).mediaId.toLongOrNull()
+                if (id == songId) {
+                    player.removeMediaItem(i)
+                    break
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun bindService(playbackService: MelodyPlaybackService) {
         service = playbackService
 

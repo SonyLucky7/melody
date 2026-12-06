@@ -44,7 +44,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, onR
         {/* Header */}
         <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/[0.08] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/[0.09] ring-1 ring-white/15 flex items-center justify-center text-white">
+            <div className="w-10 h-10 rounded-2xl bg-[#d4f458]/15 ring-1 ring-[#d4f458]/30 flex items-center justify-center text-[#d4f458]">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
@@ -109,7 +109,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, onR
             <button
               onClick={handleClearAndResync}
               disabled={resynced}
-              className="w-full mt-2 py-2.5 px-4 rounded-full bg-white hover:bg-[#e4e4e7] active:scale-[0.99] text-[#09090b] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full mt-2 py-2.5 px-4 rounded-full bg-[#d4f458] hover:bg-[#c6e845] active:scale-[0.99] text-[#0b0b0f] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${resynced ? 'animate-spin' : ''}`} />
               <span>{resynced ? 'Refreshing Melody Cloud...' : 'Clear Cache & Force Resync'}</span>

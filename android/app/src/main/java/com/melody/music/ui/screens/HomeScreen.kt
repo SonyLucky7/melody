@@ -1,5 +1,6 @@
 package com.melody.music.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,35 +8,57 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.melody.music.R
+import com.melody.music.data.api.ApiClient
 import com.melody.music.data.download.MelodyDownloadManager
-import com.melody.music.data.model.Playlist
 import com.melody.music.data.model.PUBLIC_PLAYLISTS
+import com.melody.music.data.model.Playlist
 import com.melody.music.data.model.Song
+import com.melody.music.data.model.getPlaylistSongsFallback
 import com.melody.music.player.MelodyPlayerManager
 import com.melody.music.ui.theme.*
+
+private data class HeroTheme(
+    val start: Color,
+    val end: Color,
+    val playBg: Color
+)
+
+private val HERO_THEMES = listOf(
+    HeroTheme(HeroLilacStart, HeroLilacEnd, Color(0xFF1C1230)),
+    HeroTheme(HeroLimeStart, HeroLimeEnd, Color(0xFF0B0B0F)),
+    HeroTheme(HeroStoneStart, HeroStoneEnd, Color(0xFF141210)),
+    HeroTheme(HeroSlateStart, HeroSlateEnd, Color(0xFF0F1622)),
+    HeroTheme(HeroRoseStart, HeroRoseEnd, Color(0xFF23101A))
+)
 
 @Composable
 fun HomeScreen(
@@ -43,19 +66,25 @@ fun HomeScreen(
     onSongClick: (Song, List<Song>) -> Unit,
     onArtistClick: (String) -> Unit,
     onPlaylistClick: (Playlist) -> Unit,
+    onOpenSearch: () -> Unit = {},
+    onOpenLiked: () -> Unit = {},
+    onOpenLibrary: () -> Unit = {},
     onRefresh: (() -> Unit)? = null,
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    onSwitchToTvMode: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedLanguage by remember { mutableStateOf("") }
-    val languages = listOf("All", "Telugu", "English", "Punjabi", "Hindi", "Phonk", "Slowed")
+    val languages = listOf("All", "Telugu", "Hindi", "English", "Punjabi", "Phonk", "Slowed")
     var homePlaylists by remember { mutableStateOf(PUBLIC_PLAYLISTS) }
+
+    val currentUser by ApiClient.currentUserFlow.collectAsState()
+    val currentSong by MelodyPlayerManager.currentSong.collectAsState()
+    val isPlaying by MelodyPlayerManager.isPlaying.collectAsState()
 
     LaunchedEffect(Unit) {
         try {
-            val res = com.melody.music.data.api.ApiClient.apiService.getPlaylists()
+            val res = ApiClient.apiService.getPlaylists()
             if (res.success && res.data.isNotEmpty()) {
                 val map = LinkedHashMap<Long, Playlist>()
                 PUBLIC_PLAYLISTS.forEach { map[it.id] = it }
@@ -76,62 +105,39 @@ fun HomeScreen(
         } catch (_: Exception) {}
     }
 
-    val greeting = remember {
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        when {
-            hour < 12 -> "Good morning"
-            hour < 18 -> "Good afternoon"
-            else -> "Good evening"
+    val greeting = remember(currentUser) {
+        val firstName = currentUser?.firstName?.trim()
+        if (!firstName.isNullOrEmpty()) {
+            "Hi, $firstName"
+        } else {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            when {
+                hour < 12 -> "Good morning"
+                hour < 18 -> "Good afternoon"
+                else -> "Good evening"
+            }
         }
     }
 
     val filteredSongs = remember(songs, selectedLanguage) {
-        if (selectedLanguage.isEmpty() || selectedLanguage == "All") {
-            songs
-        } else if (selectedLanguage.equals("Phonk", ignoreCase = true)) {
-            songs.filter {
+        when {
+            selectedLanguage.isEmpty() || selectedLanguage == "All" -> songs
+            selectedLanguage.equals("Phonk", ignoreCase = true) -> songs.filter {
                 it.album?.contains("phonk", true) == true ||
-                it.language?.equals("phonk", true) == true ||
-                it.title.contains("phonk", true) ||
-                it.title.contains("montagem", true)
+                    it.album?.contains("brazil", true) == true ||
+                    it.language?.equals("phonk", true) == true ||
+                    it.title.contains("phonk", true) ||
+                    it.title.contains("montagem", true)
             }
-        } else if (selectedLanguage.equals("Slowed", ignoreCase = true)) {
-            songs.filter {
+            selectedLanguage.equals("Slowed", ignoreCase = true) -> songs.filter {
                 it.title.contains("slowed", true) ||
-                it.title.contains("reverb", true) ||
-                it.album?.contains("slowed", true) == true
+                    it.title.contains("reverb", true) ||
+                    it.album?.contains("slowed", true) == true
             }
-        } else {
-            songs.filter { it.language?.equals(selectedLanguage, ignoreCase = true) == true }
-        }
-    }
-
-    // Pick 6 diverse high-profile songs for the 2x3 Quick Picks grid
-    val quickPicks = remember(songs) {
-        if (songs.size <= 6) songs else {
-            val picks = mutableListOf<Song>()
-            val sidhu = songs.find { it.artist.contains("moose wala", ignoreCase = true) }
-            val weeknd = songs.find { it.artist.contains("weeknd", ignoreCase = true) }
-            val honey = songs.find { it.artist.contains("honey singh", ignoreCase = true) }
-            val motivation = songs.find { it.album?.contains("motivation", ignoreCase = true) == true }
-            val phonk = songs.find {
-                it.album?.contains("phonk", ignoreCase = true) == true ||
-                it.language?.equals("phonk", ignoreCase = true) == true
+            else -> songs.filter {
+                it.language?.equals(selectedLanguage, ignoreCase = true) == true ||
+                    it.album?.contains(selectedLanguage, ignoreCase = true) == true
             }
-            val ariana = songs.find { it.artist.contains("ariana", ignoreCase = true) }
-
-            if (sidhu != null) picks.add(sidhu)
-            if (weeknd != null) picks.add(weeknd)
-            if (honey != null) picks.add(honey)
-            if (motivation != null) picks.add(motivation)
-            if (phonk != null) picks.add(phonk)
-            if (ariana != null) picks.add(ariana)
-
-            for (s in songs) {
-                if (picks.size >= 6) break
-                if (!picks.contains(s)) picks.add(s)
-            }
-            picks
         }
     }
 
@@ -147,396 +153,579 @@ fun HomeScreen(
         )
     }
 
-    val motivationSongs = remember(songs) {
-        songs.filter { it.album?.contains("motivation", ignoreCase = true) == true }.take(12)
-    }
+    val heroPlaylists = remember(homePlaylists) { homePlaylists.take(5) }
 
-    LazyColumn(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF121215), MelodyBg, MelodyBg)
-                )
-            )
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .background(MelodyBg)
     ) {
-        item {
-            Spacer(modifier = Modifier.height(22.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = "LISTEN NOW",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.4.sp,
-                        color = MelodyTextMuted
+        // Subtle Top-Left Warm Plum / Rose Ambient Aura (Matches Reference Mockup Screen 1)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x52E05AB2),
+                            Color(0x267C46C8),
+                            Color.Transparent
+                        ),
+                        center = Offset(120f, 80f),
+                        radius = 680f
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                )
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(bottom = 178.dp)
+        ) {
+            // 1. Top Editorial Bar: Visible Circular Melody Logo left + Circular Search & Liked right
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_melody_logo),
+                            contentDescription = "Melody Logo",
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, Color(0x28FFFFFF), CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(
+                            text = "Melody",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            letterSpacing = (-0.4).sp
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xCC1B1B24))
+                                .border(0.75.dp, MelodyGlassBorder, CircleShape)
+                                .clickable { onOpenSearch() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xCC1B1B24))
+                                .border(0.75.dp, MelodyGlassBorder, CircleShape)
+                                .clickable { onOpenLiked() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FavoriteBorder,
+                                contentDescription = "Liked Songs",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 2. Greeting + Acid-Lime Pill Filter Rail
+            item {
+                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     Text(
                         text = greeting,
-                        fontSize = 27.sp,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        letterSpacing = (-0.6).sp
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    items(languages) { lang ->
+                        val isSelected = (selectedLanguage.isEmpty() && lang == "All") || selectedLanguage == lang
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (isSelected) MelodyPrimary else Color(0xFF1A1A22))
+                                .border(
+                                    width = if (isSelected) 0.dp else 0.75.dp,
+                                    color = if (isSelected) Color.Transparent else MelodyGlassBorder,
+                                    shape = RoundedCornerShape(50)
+                                )
+                                .clickable { selectedLanguage = if (lang == "All") "" else lang }
+                                .padding(horizontal = 18.dp, vertical = 9.dp)
+                        ) {
+                            Text(
+                                text = lang,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isSelected) MelodyOnPrimary else Color(0xCCFFFFFF)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+            }
+
+            if (selectedLanguage.isEmpty()) {
+                // 3. Curated & trending — Wide Pastel/Acid-Lime Editorial Hero Banner Cards
+                item {
+                    Text(
+                        text = "Curated & trending",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        itemsIndexed(heroPlaylists) { idx, playlist ->
+                            val theme = HERO_THEMES[idx % HERO_THEMES.size]
+                            val plSongs = remember(playlist, songs) {
+                                getPlaylistSongsFallback(playlist, songs)
+                            }
+                            val isThisPlaying = isPlaying && currentSong != null && plSongs.any { it.id == currentSong?.id }
+
+                            EditorialHeroCard(
+                                playlist = playlist,
+                                trackCount = playlist.totalSongs ?: plSongs.size,
+                                theme = theme,
+                                isPlayingThis = isThisPlaying,
+                                onCardClick = { onPlaylistClick(playlist) },
+                                onPlayClick = {
+                                    if (isThisPlaying) {
+                                        MelodyPlayerManager.togglePlay()
+                                    } else if (plSongs.isNotEmpty()) {
+                                        onSongClick(plSongs.first(), plSongs)
+                                    } else {
+                                        onPlaylistClick(playlist)
+                                    }
+                                }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+
+                // 4. Top daily playlists — Clean Editorial Rows with Right Circular Play Buttons
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Top daily playlists",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "See all",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MelodyTextSecondary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onOpenLibrary() }
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+                items(homePlaylists.take(6), key = { "daily_${it.id}" }) { playlist ->
+                    val plSongs = remember(playlist, songs) {
+                        getPlaylistSongsFallback(playlist, songs)
+                    }
+                    val isActive = currentSong != null && plSongs.any { it.id == currentSong?.id }
+                    EditorialPlaylistRow(
+                        playlist = playlist,
+                        songCount = playlist.totalSongs ?: plSongs.size,
+                        isActive = isActive,
+                        isPlaying = isActive && isPlaying,
+                        onRowClick = { onPlaylistClick(playlist) },
+                        onPlayClick = {
+                            if (isActive) {
+                                MelodyPlayerManager.togglePlay()
+                            } else if (plSongs.isNotEmpty()) {
+                                onSongClick(plSongs.first(), plSongs)
+                            } else {
+                                onPlaylistClick(playlist)
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)
+                    )
+                }
+
+                // 5. Popular Artists
+                item {
+                    Spacer(modifier = Modifier.height(22.dp))
+                    Text(
+                        text = "Popular Artists",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 18.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(featuredArtists) { artistName ->
+                            val profile = ARTIST_PROFILES[artistName]
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .width(86.dp)
+                                    .clickable { onArtistClick(artistName) }
+                            ) {
+                                AsyncImage(
+                                    model = profile?.imageUrl ?: "https://melody-chi-nine.vercel.app/covers/the-weeknd-avatar.jpg",
+                                    contentDescription = artistName,
+                                    modifier = Modifier
+                                        .size(78.dp)
+                                        .clip(CircleShape)
+                                        .border(1.dp, MelodyGlassBorder, CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = artistName,
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
+
+            // 6. Featured / Filtered Tracks Section
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (selectedLanguage.isEmpty()) "Featured Tracks" else "$selectedLanguage Tracks",
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (onSwitchToTvMode != null) {
-                        IconButton(onClick = onSwitchToTvMode) {
-                            Icon(Icons.Default.Tv, contentDescription = "Melody TV Mode", tint = Color.White.copy(alpha = 0.8f))
-                        }
-                    }
                     if (onRefresh != null) {
-                        IconButton(onClick = onRefresh) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MelodyTextSecondary)
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Monochrome iOS Category Filter Capsules right under greeting
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(languages) { lang ->
-                    val isSelected = (selectedLanguage.isEmpty() && lang == "All") || selectedLanguage == lang
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedLanguage = if (lang == "All") "" else lang },
-                        shape = RoundedCornerShape(50),
-                        label = { Text(lang, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color.White,
-                            selectedLabelColor = MelodyOnPrimary,
-                            containerColor = MelodyCard,
-                            labelColor = MelodyTextSecondary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = isSelected,
-                            borderColor = MelodyGlassBorder,
-                            selectedBorderColor = Color.White
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-        }
-
-        // 1. Spotify 2x3 Quick Picks Grid with high-res album covers
-        if (quickPicks.isNotEmpty()) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (i in 0 until quickPicks.size step 2) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            QuickPickCard(
-                                song = quickPicks[i],
-                                onClick = { onSongClick(quickPicks[i], songs) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (i + 1 < quickPicks.size) {
-                                QuickPickCard(
-                                    song = quickPicks[i + 1],
-                                    onClick = { onSongClick(quickPicks[i + 1], songs) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            } else {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
-
-        // 2. Featured Playlists & Mixes Carousel (HORIZONTAL SCROLL - Exact Spotify Pattern)
-        item {
-            Text(
-                text = "Featured Playlists & Mixes",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(homePlaylists) { playlist ->
-                    PlaylistCard(
-                        playlist = playlist,
-                        onClick = { onPlaylistClick(playlist) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        // 3. Popular Artists (HORIZONTAL SCROLL - Sidhu Moose Wala, Honey Singh, Weeknd, Lana, Ariana, 2Pac, 50 Cent)
-        item {
-            Text(
-                text = "Popular Artists",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(featuredArtists) { artistName ->
-                    val profile = ARTIST_PROFILES[artistName]
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .width(100.dp)
-                            .clickable { onArtistClick(artistName) }
-                    ) {
-                        AsyncImage(
-                            model = profile?.imageUrl ?: "https://melody-chi-nine.vercel.app/covers/the-weeknd-avatar.jpg",
-                            contentDescription = artistName,
-                            modifier = Modifier
-                                .size(90.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = artistName,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "Artist",
-                            color = MelodyTextSecondary,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        // 4. Workout & Heavy Motivation Section (HORIZONTAL SCROLL)
-        if (motivationSongs.isNotEmpty()) {
-            item {
-                Text(
-                    text = "Heavy Motivation & Workout",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(motivationSongs) { mSong ->
-                        Column(
-                            modifier = Modifier
-                                .width(130.dp)
-                                .clickable { onSongClick(mSong, motivationSongs) }
-                        ) {
-                            AsyncImage(
-                                model = mSong.getFullCoverUrl(),
-                                contentDescription = mSong.title,
-                                modifier = Modifier
-                                    .size(130.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = mSong.title,
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = mSong.artist,
-                                color = MelodyTextSecondary,
-                                fontSize = 11.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                        IconButton(onClick = onRefresh, modifier = Modifier.size(34.dp)) {
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = "Refresh Catalog",
+                                tint = MelodyTextSecondary,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
-
-        // 5. Section Title: Featured Tracks (or Selected Category)
-        item {
-            Text(
-                text = if (selectedLanguage.isEmpty()) "Featured Tracks" else "$selectedLanguage Tracks",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-        }
-
-        if (filteredSongs.isEmpty()) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        if (songs.isNotEmpty()) {
-                            Text(
-                                "No tracks matched \"$selectedLanguage\".",
-                                color = MelodyTextSecondary,
-                                fontSize = 13.sp
-                            )
-                            TextButton(onClick = { selectedLanguage = "" }) {
-                                Text("Show All Songs", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            }
-                        } else if (!errorMessage.isNullOrBlank() && !isLoading) {
-                            Text(
-                                text = errorMessage,
-                                color = Color(0xFFFCA5A5),
-                                fontSize = 13.sp
-                            )
-                            if (onRefresh != null) {
-                                Button(
-                                    onClick = onRefresh,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White,
-                                        contentColor = MelodyOnPrimary
-                                    ),
-                                    shape = RoundedCornerShape(24.dp)
-                                ) {
-                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Retry Connection", fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                        } else {
-                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(36.dp))
-                            Text("Connecting to Melody Cloud...", color = MelodyTextSecondary, fontSize = 13.sp)
-                        }
-                    }
-                }
-            }
-        } else {
-            items(filteredSongs, key = { it.id }) { song ->
-                SongListItem(
-                    song = song,
-                    onClick = { onSongClick(song, filteredSongs) }
-                )
                 Spacer(modifier = Modifier.height(8.dp))
             }
-        }
 
-        item {
-            Spacer(modifier = Modifier.height(100.dp))
+            if (filteredSongs.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 44.dp, horizontal = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            when {
+                                songs.isNotEmpty() -> {
+                                    Text(
+                                        "No tracks matched \"$selectedLanguage\".",
+                                        color = MelodyTextSecondary,
+                                        fontSize = 13.sp
+                                    )
+                                    Button(
+                                        onClick = { selectedLanguage = "" },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MelodyPrimary,
+                                            contentColor = MelodyOnPrimary
+                                        ),
+                                        shape = RoundedCornerShape(50)
+                                    ) {
+                                        Text("Show All Tracks", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                !errorMessage.isNullOrBlank() && !isLoading -> {
+                                    Text(errorMessage, color = Color(0xFFFCA5A5), fontSize = 13.sp)
+                                    if (onRefresh != null) {
+                                        Button(
+                                            onClick = onRefresh,
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MelodyPrimary,
+                                                contentColor = MelodyOnPrimary
+                                            ),
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Retry", fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                else -> {
+                                    CircularProgressIndicator(color = MelodyPrimary, modifier = Modifier.size(34.dp))
+                                    Text("Loading Melody Studio...", color = MelodyTextSecondary, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(filteredSongs.take(if (selectedLanguage.isEmpty()) 40 else filteredSongs.size), key = { it.id }) { song ->
+                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        SongListItem(
+                            song = song,
+                            onClick = { onSongClick(song, filteredSongs) }
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun PlaylistCard(
+private fun EditorialHeroCard(
     playlist: Playlist,
-    onClick: () -> Unit,
+    trackCount: Int,
+    theme: HeroTheme,
+    isPlayingThis: Boolean,
+    onCardClick: () -> Unit,
+    onPlayClick: () -> Unit
+) {
+    val cardShape = RoundedCornerShape(28.dp)
+    Box(
+        modifier = Modifier
+            .width(302.dp)
+            .height(176.dp)
+            .clip(cardShape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(theme.start, theme.end),
+                    start = Offset(0f, 0f),
+                    end = Offset(720f, 440f)
+                )
+            )
+            .clickable { onCardClick() }
+    ) {
+        // Right-side blended artwork
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .fillMaxWidth(0.56f)
+        ) {
+            AsyncImage(
+                model = playlist.coverUrl ?: "https://melody-chi-nine.vercel.app/Melody-Logo-512.png",
+                contentDescription = playlist.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(theme.end, theme.end.copy(alpha = 0.25f), Color.Transparent)
+                        )
+                    )
+            )
+        }
+
+        // Left editorial title, subtitle & dark Play circle
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.64f)
+                .padding(18.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = playlist.name,
+                    color = Color(0xFF0B0B0F),
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    letterSpacing = (-0.4).sp
+                )
+                Text(
+                    text = playlist.description ?: "$trackCount curated tracks",
+                    color = Color(0xB80B0B0F),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(theme.playBg)
+                        .clickable { onPlayClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isPlayingThis) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = if (isPlayingThis) "Pause" else "Play",
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                Text(
+                    text = "$trackCount songs",
+                    color = Color(0xB30B0B0F),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EditorialPlaylistRow(
+    playlist: Playlist,
+    songCount: Int,
+    isActive: Boolean,
+    isPlaying: Boolean,
+    onRowClick: () -> Unit,
+    onPlayClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardShape = RoundedCornerShape(18.dp)
-    Column(
+    Row(
         modifier = modifier
-            .width(148.dp)
-            .clip(cardShape)
-            .background(Color(0x12FFFFFF))
-            .border(0.75.dp, MelodyGlassBorder, cardShape)
-            .clickable { onClick() }
-            .padding(9.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (isActive) Color(0x14FFFFFF) else Color.Transparent)
+            .clickable { onRowClick() }
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
             model = playlist.coverUrl ?: "https://melody-chi-nine.vercel.app/Melody-Logo-512.png",
             contentDescription = playlist.name,
             modifier = Modifier
-                .size(130.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(0.5.dp, Color(0x26FFFFFF), RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Crop
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = playlist.name,
-            color = Color.White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = playlist.description ?: "${playlist.totalSongs ?: 0} tracks",
-            color = MelodyTextSecondary,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-fun QuickPickCard(song: Song, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .background(Color(0x14FFFFFF))
-            .border(0.75.dp, MelodyGlassBorder, shape)
-            .clickable { onClick() },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AsyncImage(
-            model = song.getFullCoverUrl(),
-            contentDescription = song.title,
-            modifier = Modifier
                 .size(54.dp)
-                .clip(RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)),
+                .clip(RoundedCornerShape(14.dp))
+                .border(0.75.dp, MelodyGlassBorder, RoundedCornerShape(14.dp)),
             contentScale = ContentScale.Crop
         )
-        Text(
-            text = song.title,
-            color = Color.White,
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp)
-        )
+
+        Spacer(modifier = Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = playlist.name,
+                color = if (isActive) MelodyPrimary else Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "By Melody · $songCount Songs",
+                color = MelodyTextSecondary,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        // Right circular play button matching reference mockup
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(if (isActive) MelodyPrimary else Color(0xFF1C1C24))
+                .border(
+                    width = if (isActive) 0.dp else 0.75.dp,
+                    color = if (isActive) Color.Transparent else MelodyGlassBorder,
+                    shape = CircleShape
+                )
+                .clickable { onPlayClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = if (isPlaying) "Pause" else "Play",
+                tint = if (isActive) MelodyOnPrimary else Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
 
@@ -558,25 +747,25 @@ fun SongListItem(
     val isDownloading = downloadingIds.contains(song.id)
     val downloadPct = progressMap[song.id]
 
-    val rowShape = RoundedCornerShape(16.dp)
+    val rowShape = RoundedCornerShape(18.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(rowShape)
-            .background(if (isCurrent) Color(0x1FFFFFFF) else Color(0x0AFFFFFF))
+            .background(if (isCurrent) Color(0x16FFFFFF) else Color.Transparent)
             .border(
-                width = if (isCurrent) 1.dp else 0.5.dp,
-                color = if (isCurrent) MelodyGlassHighlight else Color(0x10FFFFFF),
+                width = if (isCurrent) 0.75.dp else 0.dp,
+                color = if (isCurrent) MelodyPrimary.copy(alpha = 0.35f) else Color.Transparent,
                 shape = rowShape
             )
             .clickable { onClick() }
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(11.dp)),
+                .size(52.dp)
+                .clip(RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(
@@ -589,7 +778,7 @@ fun SongListItem(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0x88000000)),
+                        .background(Color(0x880B0B0F)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -608,11 +797,12 @@ fun SongListItem(
             Text(
                 text = song.title,
                 fontSize = 15.sp,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = if (isCurrent) MelodyPrimary else Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            Spacer(modifier = Modifier.height(2.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -626,7 +816,7 @@ fun SongListItem(
                     )
                 }
                 Text(
-                    text = "${song.artist} • ${song.album ?: "Single"}",
+                    text = "${song.artist} · ${song.getFormattedDuration()}",
                     fontSize = 12.sp,
                     color = MelodyTextSecondary,
                     maxLines = 1,
@@ -635,7 +825,7 @@ fun SongListItem(
             }
         }
 
-        // Android Exclusive Offline Download Button on EVERY song row!
+        // Offline Download Button (Android Exclusive)
         IconButton(
             onClick = {
                 if (isDownloaded) {
@@ -644,13 +834,13 @@ fun SongListItem(
                     MelodyDownloadManager.downloadSong(context, song)
                 }
             },
-            modifier = Modifier.size(38.dp)
+            modifier = Modifier.size(36.dp)
         ) {
             when {
                 isDownloading -> {
                     Box(contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(20.dp),
                             color = MelodyPrimary,
                             strokeWidth = 2.dp
                         )
@@ -669,7 +859,7 @@ fun SongListItem(
                         imageVector = Icons.Default.DownloadDone,
                         contentDescription = "Downloaded Offline",
                         tint = MelodyOffline,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
                 else -> {
@@ -677,7 +867,7 @@ fun SongListItem(
                         imageVector = Icons.Default.FileDownload,
                         contentDescription = "Download for Offline Play",
                         tint = MelodyTextSecondary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
@@ -685,6 +875,31 @@ fun SongListItem(
 
         if (trailingContent != null) {
             trailingContent()
+        } else {
+            Spacer(modifier = Modifier.width(4.dp))
+            // Right circular Play/Pause circle matching reference mockup
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(if (isCurrent) MelodyPrimary else Color(0xFF1C1C24))
+                    .border(
+                        width = if (isCurrent) 0.dp else 0.75.dp,
+                        color = if (isCurrent) Color.Transparent else MelodyGlassBorder,
+                        shape = CircleShape
+                    )
+                    .clickable {
+                        if (isCurrent) MelodyPlayerManager.togglePlay() else onClick()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isCurrent && isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isCurrent && isPlaying) "Pause" else "Play",
+                    tint = if (isCurrent) MelodyOnPrimary else Color.White,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
     }
 }

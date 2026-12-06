@@ -81,6 +81,14 @@ interface MelodyApiService {
 
     @POST("api/checkout/free")
     suspend fun getFreeKey(@Body body: Map<String, String>): Response<Map<String, Any>>
+
+    // --- Live Synced Lyrics ---
+    @GET("api/lyrics")
+    suspend fun getLyrics(
+        @Query("title") title: String,
+        @Query("artist") artist: String,
+        @Query("duration") duration: Int? = null
+    ): LyricsResponse
 }
 
 object ApiClient {
@@ -223,5 +231,17 @@ object ApiClient {
             return second
         }
         return null
+    }
+
+    suspend fun getLyricsResilient(title: String, artist: String, duration: Int? = null): LyricsResponse? {
+        return try {
+            primaryService.getLyrics(title = title, artist = artist, duration = duration)
+        } catch (_: Exception) {
+            try {
+                fallbackService.getLyrics(title = title, artist = artist, duration = duration)
+            } catch (_: Exception) {
+                null
+            }
+        }
     }
 }

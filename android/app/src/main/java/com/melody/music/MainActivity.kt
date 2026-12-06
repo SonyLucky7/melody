@@ -2,7 +2,6 @@ package com.melody.music
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -11,10 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -25,9 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -35,26 +34,21 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.melody.music.ads.MelodyLaunchAdManager
 import com.melody.music.data.api.ApiClient
-import com.melody.music.data.model.Song
 import com.melody.music.data.model.Playlist
+import com.melody.music.data.model.Song
 import com.melody.music.player.MelodyPlaybackService
 import com.melody.music.player.MelodyPlayerManager
 import com.melody.music.ui.components.ActivationDialog
 import com.melody.music.ui.components.FullPlayerSheet
 import com.melody.music.ui.components.MiniPlayerBar
 import com.melody.music.ui.screens.ArtistScreen
+import com.melody.music.ui.screens.CustomPlaylistScreen
 import com.melody.music.ui.screens.HomeScreen
 import com.melody.music.ui.screens.LibraryScreen
-import com.melody.music.ui.screens.CustomPlaylistScreen
+import com.melody.music.ui.screens.LikedSongsScreen
 import com.melody.music.ui.screens.ProfileScreen
 import com.melody.music.ui.screens.SearchScreen
-import com.melody.music.ui.tv.TvMainScreen
-import com.melody.music.ui.theme.MelodyBg
-import com.melody.music.ui.theme.MelodyColorScheme
-import com.melody.music.ui.theme.MelodyGlassBorder
-import com.melody.music.ui.theme.MelodyGlassHighlight
-import com.melody.music.ui.theme.MelodyPrimary
-import com.melody.music.ui.theme.MelodyTextSecondary
+import com.melody.music.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -73,11 +67,9 @@ class MainActivity : ComponentActivity() {
         com.melody.music.data.download.MelodyDownloadManager.init(applicationContext)
         MelodyPlayerManager.refreshFavourites()
 
-        // 1 Launch Ad on App Open (capped to 1 per 2-4 hours, mobile only — never on Android TV)
-        if (!isTvDevice(this)) {
-            MelodyLaunchAdManager.init(applicationContext)
-            MelodyLaunchAdManager.showLaunchAdIfFirstOpen(this)
-        }
+        // 1 Launch Ad on App Open (capped to 1 per 2-4 hours, pure mobile app)
+        MelodyLaunchAdManager.init(applicationContext)
+        MelodyLaunchAdManager.showLaunchAdIfFirstOpen(this)
 
         setContent {
             MaterialTheme(colorScheme = MelodyColorScheme) {
@@ -88,8 +80,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Official Media3 MediaController connection — triggers MediaSessionService.onGetSession()
-        // and keeps Lock Screen & Control Center media controls alive seamlessly!
         try {
             val sessionToken = SessionToken(this, ComponentName(this, MelodyPlaybackService::class.java))
             val future = MediaController.Builder(this, sessionToken).buildAsync()
@@ -155,19 +145,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun isTvDevice(context: Context): Boolean {
-    val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager
-    if (uiModeManager?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) {
-        return true
-    }
-    val pm = context.packageManager
-    return pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
-           pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEVISION)
-}
-
 @Composable
 fun MelodyApp() {
-    var selectedTab by remember { mutableStateOf(0) }
+    // 0 = Home, 1 = Search, 2 = My Music (Library), 3 = Liked Songs, 4 = Profile
+    var selectedTab by remember { mutableIntStateOf(0) }
     var selectedArtist by remember { mutableStateOf<String?>(null) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
@@ -180,23 +161,20 @@ fun MelodyApp() {
     val isPlaying by MelodyPlayerManager.isPlaying.collectAsState()
     val progressMs by MelodyPlayerManager.progressMs.collectAsState()
     val durationMs by MelodyPlayerManager.durationMs.collectAsState()
-    val isActivated by ApiClient.isActivatedFlow.collectAsState()
+    val likedSongIds by MelodyPlayerManager.likedSongIds.collectAsState()
+
+    val likedSongs = remember(likedSongIds, songs) {
+        songs.filter { likedSongIds.contains(it.id) }
+    }
 
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
-
-    val isHardwareTv = remember { isTvDevice(context) }
-    val tvPrefs = remember { context.getSharedPreferences("melody_tv_prefs", Context.MODE_PRIVATE) }
-    var isTvMode by remember {
-        mutableStateOf(tvPrefs.getBoolean("tv_mode_active", isHardwareTv))
-    }
 
     fun loadCatalog() {
         scope.launch {
             isLoadingCatalog = true
             catalogError = null
 
-            // 1. Immediate restore from persistent cache (or local offline downloads if zero internet!)
             val prefs = context.getSharedPreferences("melody_catalog_cache", Context.MODE_PRIVATE)
             val cachedJson = prefs.getString("songs_json", null)
             if (!cachedJson.isNullOrBlank() && songs.isEmpty()) {
@@ -217,7 +195,6 @@ fun MelodyApp() {
                 }
             }
 
-            // 2. Fast Stage 1: Load first 100 tracks immediately (with Render -> Vercel Edge failover + 1 retry)
             try {
                 var firstPage = kotlinx.coroutines.withContext(Dispatchers.IO) {
                     ApiClient.getSongsResilient(limit = 100, offset = 0)
@@ -235,13 +212,11 @@ fun MelodyApp() {
                     for (song in firstPage.data) {
                         if (seenIds.add(song.id)) initial.add(song)
                     }
-                    // Immediately show first 100 songs so UI never waits on all pages!
                     if (songs.size < initial.size) {
                         songs = initial
                     }
                     isLoadingCatalog = false
 
-                    // 3. Stage 2: Parallel pagination for remaining pages (100..total)
                     val targetTotal = firstPage.total.coerceAtLeast(initial.size).coerceAtMost(2000)
                     val remainingOffsets = (100 until targetTotal step 100).toList()
                     val allFetched = initial.toMutableList()
@@ -291,7 +266,6 @@ fun MelodyApp() {
         loadCatalog()
     }
 
-    // Request notification permission on Android 13+ so Lock Screen & System Controls appear
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
         val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
@@ -301,215 +275,214 @@ fun MelodyApp() {
         }
     }
 
-    // Update Home Screen Widget when song or playback changes
     LaunchedEffect(currentSong, isPlaying) {
         com.melody.music.widget.MelodyAppWidgetProvider.updateAllWidgets(context, currentSong, isPlaying)
     }
 
-    if (isTvMode) {
-        TvMainScreen(
-            songs = songs,
-            onSongClick = { song, queue ->
-                MelodyPlayerManager.playSong(song, queue)
-            },
-            onSwitchToMobileMode = {
-                isTvMode = false
-                tvPrefs.edit().putBoolean("tv_mode_active", false).apply()
-            },
-            onOpenActivation = { isActivationDialogOpen = true }
-        )
-    } else {
-        // Handle Android hardware back button
-        BackHandler(enabled = isFullPlayerVisible || selectedArtist != null || selectedPlaylist != null || selectedTab != 0) {
-            if (isFullPlayerVisible) {
-                isFullPlayerVisible = false
-            } else if (selectedArtist != null) {
-                selectedArtist = null
-            } else if (selectedPlaylist != null) {
-                selectedPlaylist = null
-            } else if (selectedTab != 0) {
-                selectedTab = 0
-            }
+    // Hardware back navigation
+    BackHandler(enabled = isFullPlayerVisible || selectedArtist != null || selectedPlaylist != null || selectedTab != 0) {
+        when {
+            isFullPlayerVisible -> isFullPlayerVisible = false
+            selectedArtist != null -> selectedArtist = null
+            selectedPlaylist != null -> selectedPlaylist = null
+            selectedTab != 0 -> selectedTab = 0
         }
+    }
 
-    Scaffold(
-        containerColor = MelodyBg,
-        bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xD909090B), Color(0xFF09090B))
-                        )
-                    )
-                    .navigationBarsPadding()
-                    .padding(bottom = 8.dp)
-            ) {
-                // Floating Monochrome Smoked-Glass Mini Player Pill
-                if (currentSong != null) {
-                    MiniPlayerBar(
-                        song = currentSong,
-                        isPlaying = isPlaying,
-                        progressMs = progressMs,
-                        durationMs = durationMs,
-                        onTogglePlay = { MelodyPlayerManager.togglePlay() },
-                        onClick = { isFullPlayerVisible = true }
+    // Root 3-Layer Editorial Box:
+    // Layer 1: Full-bleed scrollable screen content (scrolls smoothly behind the floating bottom dock)
+    // Layer 2: Floating Mini-Player + Floating Pill Bottom Dock with Acid-Lime active circle
+    // Layer 3: True 100% edge-to-edge FullPlayerSheet overlay (no bottom bar bleed-through!)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MelodyBg)
+    ) {
+        // LAYER 1: Active Screen
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                selectedArtist != null -> {
+                    ArtistScreen(
+                        artistName = selectedArtist!!,
+                        songs = songs,
+                        onBack = { selectedArtist = null },
+                        onSongClick = { song, queue ->
+                            MelodyPlayerManager.playSong(song, queue)
+                        }
                     )
                 }
-
-                // Floating Monochrome Smoked-Glass iOS Capsule Tab Dock
-                val dockShape = RoundedCornerShape(28.dp)
-                val tabItems = listOf(
-                    Triple(0, "Home", Icons.Default.Home),
-                    Triple(1, "Search", Icons.Default.Search),
-                    Triple(2, "Library", Icons.Default.LibraryMusic),
-                    Triple(3, if (isActivated) "Profile" else "Account", Icons.Default.Person)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 4.dp)
-                        .clip(dockShape)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color(0xEB1B1B1F), Color(0xF5111114))
-                            )
+                selectedPlaylist != null -> {
+                    CustomPlaylistScreen(
+                        playlist = selectedPlaylist!!,
+                        allSongs = songs,
+                        onBack = { selectedPlaylist = null },
+                        onSongClick = { song, queue ->
+                            MelodyPlayerManager.playSong(song, queue)
+                        },
+                        onPlaylistDeleted = { selectedPlaylist = null }
+                    )
+                }
+                else -> {
+                    when (selectedTab) {
+                        0 -> HomeScreen(
+                            songs = songs,
+                            onSongClick = { song, queue ->
+                                MelodyPlayerManager.playSong(song, queue)
+                            },
+                            onArtistClick = { artistName ->
+                                selectedArtist = artistName
+                            },
+                            onPlaylistClick = { playlist ->
+                                selectedPlaylist = playlist
+                            },
+                            onOpenSearch = {
+                                selectedTab = 1
+                            },
+                            onOpenLiked = {
+                                selectedTab = 3
+                            },
+                            onOpenLibrary = {
+                                selectedTab = 2
+                            },
+                            onRefresh = { loadCatalog() },
+                            isLoading = isLoadingCatalog,
+                            errorMessage = catalogError
                         )
-                        .border(
-                            width = 1.dp,
-                            brush = Brush.verticalGradient(
-                                colors = listOf(MelodyGlassHighlight, MelodyGlassBorder)
-                            ),
-                            shape = dockShape
+                        1 -> SearchScreen(
+                            songs = songs,
+                            onSongClick = { song, queue ->
+                                MelodyPlayerManager.playSong(song, queue)
+                            },
+                            onArtistClick = { artistName ->
+                                selectedArtist = artistName
+                            }
                         )
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    tabItems.forEach { (index, label, icon) ->
-                        val isSelected = selectedTab == index && selectedArtist == null && selectedPlaylist == null
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(if (isSelected) Color(0x1FFFFFFF) else Color.Transparent)
-                                .clickable {
-                                    selectedTab = index
-                                    selectedArtist = null
-                                    selectedPlaylist = null
-                                }
-                                .padding(vertical = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                                tint = if (isSelected) MelodyPrimary else MelodyTextSecondary,
-                                modifier = Modifier.size(21.dp)
-                            )
-                            Text(
-                                text = label,
-                                fontSize = 10.sp,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                color = if (isSelected) Color.White else MelodyTextSecondary,
-                                maxLines = 1
-                            )
-                        }
+                        2 -> LibraryScreen(
+                            songs = songs,
+                            onSongClick = { song, queue ->
+                                MelodyPlayerManager.playSong(song, queue)
+                            },
+                            onArtistClick = { artistName ->
+                                selectedArtist = artistName
+                            },
+                            onBackHome = {
+                                selectedTab = 0
+                            }
+                        )
+                        3 -> LikedSongsScreen(
+                            likedSongs = likedSongs,
+                            onBack = { selectedTab = 0 },
+                            onSongClick = { song ->
+                                MelodyPlayerManager.playSong(song, likedSongs)
+                            }
+                        )
+                        4 -> ProfileScreen(
+                            onOpenActivation = { isActivationDialogOpen = true }
+                        )
                     }
                 }
             }
         }
-    ) { innerPadding ->
-        Box(
+
+        // LAYER 2: Floating Mini-Player + Floating Pill Bottom Dock (Exact Reference Mockup)
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color(0xCC0B0B0F), Color(0xF20B0B0F))
+                    )
+                )
+                .navigationBarsPadding()
+                .padding(bottom = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (selectedArtist != null) {
-                ArtistScreen(
-                    artistName = selectedArtist!!,
-                    songs = songs,
-                    onBack = { selectedArtist = null },
-                    onSongClick = { song, queue ->
-                        MelodyPlayerManager.playSong(song, queue)
-                    }
-                )
-            } else if (selectedPlaylist != null) {
-                CustomPlaylistScreen(
-                    playlist = selectedPlaylist!!,
-                    allSongs = songs,
-                    onBack = { selectedPlaylist = null },
-                    onSongClick = { song, queue ->
-                        MelodyPlayerManager.playSong(song, queue)
-                    },
-                    onPlaylistDeleted = { selectedPlaylist = null }
-                )
-            } else {
-                when (selectedTab) {
-                    0 -> HomeScreen(
-                        songs = songs,
-                        onSongClick = { song, queue ->
-                            MelodyPlayerManager.playSong(song, queue)
-                        },
-                        onArtistClick = { artistName ->
-                            selectedArtist = artistName
-                        },
-                        onPlaylistClick = { playlist ->
-                            selectedPlaylist = playlist
-                        },
-                        onRefresh = { loadCatalog() },
-                        isLoading = isLoadingCatalog,
-                        errorMessage = catalogError,
-                        onSwitchToTvMode = {
-                            isTvMode = true
-                            tvPrefs.edit().putBoolean("tv_mode_active", true).apply()
-                        }
-                    )
-                    1 -> SearchScreen(
-                        songs = songs,
-                        onSongClick = { song, queue ->
-                            MelodyPlayerManager.playSong(song, queue)
-                        },
-                        onArtistClick = { artistName ->
-                            selectedArtist = artistName
-                        }
-                    )
-                    2 -> LibraryScreen(
-                        songs = songs,
-                        onSongClick = { song, queue ->
-                            MelodyPlayerManager.playSong(song, queue)
-                        },
-                        onArtistClick = { artistName ->
-                            selectedArtist = artistName
-                        }
-                    )
-                    3 -> ProfileScreen(
-                        onOpenActivation = { isActivationDialogOpen = true }
-                    )
-                }
-            }
-
-            // Full Player Screen Sheet Overlay
-            if (isFullPlayerVisible && currentSong != null) {
-                FullPlayerSheet(
+            if (currentSong != null) {
+                MiniPlayerBar(
                     song = currentSong,
                     isPlaying = isPlaying,
                     progressMs = progressMs,
                     durationMs = durationMs,
                     onTogglePlay = { MelodyPlayerManager.togglePlay() },
-                    onNext = { MelodyPlayerManager.next() },
-                    onPrev = { MelodyPlayerManager.prev() },
-                    onSeekTo = { pos -> MelodyPlayerManager.seekTo(pos) },
-                    onDismiss = { isFullPlayerVisible = false }
+                    onClick = { isFullPlayerVisible = true }
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+
+            // Floating Frosted Dark Pill Dock with Solid #D4F458 Active Circle
+            val dockShape = RoundedCornerShape(50)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .clip(dockShape)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xEE1E1E27), Color(0xF613131A))
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(MelodyGlassHighlight, MelodyGlassBorder)
+                        ),
+                        shape = dockShape
+                    )
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val navItems = listOf(
+                    Triple(0, "Home", Icons.Default.Home),
+                    Triple(1, "Search", Icons.Default.Search),
+                    Triple(2, "My Music", Icons.Default.LibraryMusic),
+                    Triple(3, "Liked", if (selectedTab == 3) Icons.Default.Favorite else Icons.Default.FavoriteBorder),
+                    Triple(4, "Account", Icons.Default.Person)
+                )
+
+                navItems.forEach { (index, label, icon) ->
+                    val isSelected = selectedTab == index && selectedArtist == null && selectedPlaylist == null
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) MelodyPrimary else Color.Transparent)
+                            .clickable {
+                                selectedTab = index
+                                selectedArtist = null
+                                selectedPlaylist = null
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = if (isSelected) MelodyOnPrimary else Color(0xAAFFFFFF),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
             }
         }
-    }
+
+        // LAYER 3: True Full-Screen Edge-to-Edge Now Playing Sheet Overlay
+        if (isFullPlayerVisible && currentSong != null) {
+            FullPlayerSheet(
+                song = currentSong,
+                isPlaying = isPlaying,
+                progressMs = progressMs,
+                durationMs = durationMs,
+                onTogglePlay = { MelodyPlayerManager.togglePlay() },
+                onNext = { MelodyPlayerManager.next() },
+                onPrev = { MelodyPlayerManager.prev() },
+                onSeekTo = { pos -> MelodyPlayerManager.seekTo(pos) },
+                onDismiss = { isFullPlayerVisible = false }
+            )
+        }
     }
 
-    // Key Activation Dialog (Available globally in both TV and Mobile mode)
+    // Cloud Sync Activation Dialog
     ActivationDialog(
         isOpen = isActivationDialogOpen,
         onDismiss = { isActivationDialogOpen = false },

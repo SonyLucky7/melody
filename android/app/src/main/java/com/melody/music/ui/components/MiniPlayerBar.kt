@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -48,16 +49,16 @@ fun MiniPlayerBar(
     val isLiked = likedSongIds.contains(song.id)
 
     val progress = if (durationMs > 0) (progressMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
-    val pillShape = RoundedCornerShape(22.dp)
+    val pillShape = RoundedCornerShape(50)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .padding(horizontal = 16.dp)
             .clip(pillShape)
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xEB1D1D21), Color(0xF5121215))
+                    colors = listOf(Color(0xEE1F1F29), Color(0xF714141B))
                 )
             )
             .border(
@@ -72,26 +73,26 @@ fun MiniPlayerBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(start = 8.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
                 model = song.getFullCoverUrl(),
                 contentDescription = song.title,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(0.75.dp, Color(0x28FFFFFF), RoundedCornerShape(12.dp)),
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .border(1.dp, Color(0x28FFFFFF), CircleShape),
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = song.title,
                     color = Color.White,
-                    fontSize = 14.sp,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -99,7 +100,7 @@ fun MiniPlayerBar(
                 Text(
                     text = playbackError ?: song.artist,
                     color = if (playbackError != null) Color(0xFFF87171) else MelodyTextSecondary,
-                    fontSize = 12.sp,
+                    fontSize = 11.5.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -107,60 +108,70 @@ fun MiniPlayerBar(
 
             IconButton(
                 onClick = { MelodyPlayerManager.toggleLike(song) },
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(34.dp)
             ) {
                 Icon(
                     imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     contentDescription = "Like",
-                    tint = if (isLiked) MelodyHeart else Color(0xB3FFFFFF),
-                    modifier = Modifier.size(19.dp)
+                    tint = if (isLiked) MelodyHeart else Color(0xA6FFFFFF),
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
-
-            // Tactile Frosted White iOS Play/Pause Circle
+            // Electric Acid-Lime Play / Pause Circle with dark obsidian icon
             Box(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(MelodyPrimary)
                     .clickable { onTogglePlay() },
                 contentAlignment = Alignment.Center
             ) {
                 if (isBuffering) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        color = Color(0xFF09090D),
+                        modifier = Modifier.size(17.dp),
+                        color = MelodyOnPrimary,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Icon(
                         imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                         contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = Color(0xFF09090D),
+                        tint = MelodyOnPrimary,
                         modifier = Modifier.size(21.dp)
                     )
                 }
             }
+
+            IconButton(
+                onClick = { MelodyPlayerManager.next() },
+                modifier = Modifier.size(34.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.SkipNext,
+                    contentDescription = "Next",
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
 
-        // Ultra-thin iOS hairline progress indicator inset inside the glass pill
+        // Inset Acid-Lime hairline progress bar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 3.dp)
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 2.dp)
                 .height(2.dp)
                 .clip(RoundedCornerShape(99.dp))
-                .background(Color(0x22FFFFFF))
+                .background(Color(0x20FFFFFF))
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(progress)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(99.dp))
-                    .background(Color.White)
+                    .background(MelodyPrimary)
             )
         }
     }

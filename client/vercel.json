@@ -17,17 +17,17 @@
   "redirects": [
     {
       "source": "/Melody-latest.apk",
-      "destination": "/Melody-v1.2.9.apk",
+      "destination": "/Melody-v1.3.0.apk",
       "permanent": false
     },
     {
       "source": "/Melody-v1.:minor(0|1).:patch.apk",
-      "destination": "/Melody-v1.2.9.apk",
+      "destination": "/Melody-v1.3.0.apk",
       "permanent": false
     },
     {
-      "source": "/Melody-v1.2.:patch(0|1|2|3|4|5|6|7|8).apk",
-      "destination": "/Melody-v1.2.9.apk",
+      "source": "/Melody-v1.2.:patch(0|1|2|3|4|5|6|7|8|9).apk",
+      "destination": "/Melody-v1.3.0.apk",
       "permanent": false
     }
   ],
@@ -61,7 +61,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api|covers|stream|health|activate|devices|assets|favicon|privacy|terms|app-ads\\.txt|ads\\.txt|Melody-).*)",
+      "source": "/((?!api|covers|stream|health|activate|devices|assets|favicon|manifest\\.webmanifest|sw\\.js|privacy|terms|app-ads\\.txt|ads\\.txt|Melody-).*)",
       "destination": "/index.html"
     }
   ],

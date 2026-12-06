@@ -1,9 +1,8 @@
 # 🎵 Melody — Production-Grade Music Streaming Ecosystem
 
 [![Web Player](https://img.shields.io/badge/Web_Player-Live_on_Vercel-success?style=for-the-badge&logo=vercel)](https://melody-chi-nine.vercel.app)
-[![Android APK](https://img.shields.io/badge/Android_App-v1.2.9_APK-blueviolet?style=for-the-badge&logo=android)](https://melody-chi-nine.vercel.app/Melody-v1.2.9.apk)
-[![Android TV](https://img.shields.io/badge/Android_TV-Google_TV_Leanback-orange?style=for-the-badge&logo=androidtv)](https://melody-chi-nine.vercel.app/Melody-v1.2.9.apk)
-[![GitHub Release](https://img.shields.io/badge/Release-v1.2.9-blue?style=for-the-badge&logo=github)](https://github.com/SonyLucky7/melody/releases)
+[![Android APK](https://img.shields.io/badge/Android_Mobile-v1.3.0_APK-D4F458?style=for-the-badge&logo=android&logoColor=black)](https://melody-chi-nine.vercel.app/Melody-v1.3.0.apk)
+[![GitHub Release](https://img.shields.io/badge/Release-v1.3.0-blue?style=for-the-badge&logo=github)](https://github.com/SonyLucky7/melody/releases)
 [![Sponsor SonyLucky7](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/SonyLucky7)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Compose-Material_3-4285F4?style=for-the-badge&logo=android)](https://developer.android.com/jetpack/compose)
@@ -17,9 +16,9 @@
 
 | Platform | Link | Description |
 | :--- | :--- | :--- |
-| 🌍 **Web Player** | [melody-chi-nine.vercel.app](https://melody-chi-nine.vercel.app) | Responsive Spotify-grade Web Application (Mobile + Desktop). |
-| 📱 **Android App (APK)** | [Download Melody v1.2.9 APK](https://melody-chi-nine.vercel.app/Melody-v1.2.9.apk) | Direct production APK with Android-exclusive offline storage, background audio, and lock-screen widget. |
-| 📺 **Android TV / Google TV** | [Download Melody TV APK](https://melody-chi-nine.vercel.app/Melody-v1.2.9.apk) | 10-foot Leanback living room interface with D-Pad TV remote navigation. |
+| 🌍 **Web Player** | [melody-chi-nine.vercel.app](https://melody-chi-nine.vercel.app) | Responsive Editorial Dark Glass + Acid-Lime Web Application (Mobile + Desktop) with Live Lyrics. |
+| 📱 **Android Mobile App (APK)** | [Download Melody v1.3.0 APK](https://melody-chi-nine.vercel.app/Melody-v1.3.0.apk) | Pure Mobile production APK with offline storage, live synced lyrics, floating dock, and lock-screen controls. |
+| 📺 **Android TV / Google TV** | Separate Standalone Build | Built separately as a dedicated TV application (not bundled into the mobile APK). |
 | 🏷️ **GitHub Releases** | [Releases & Changelog](https://github.com/SonyLucky7/melody/releases) | Versioned release tags, compilation artifacts, and changelog history. |
 
 ---
@@ -79,7 +78,7 @@ flowchart TD
 - **The Challenge**: Storing 552+ lossless tracks (over 5 GB of 320kbps audio) on AWS S3 or Google Cloud Storage would incur high recurring monthly storage and bandwidth egress bills.
 - **The Strategy**:
   - Utilized Telegram's private cloud infrastructure as an infinite, high-speed distributed object store for **\$0/month**.
-  - Built a load-balanced **5-Bot Multi-Agent Pool** (`@MelodySongPlayerBot`, `@MelodyStreamPlayerBot`, etc.) acting as a proxy layer.
+  - Built a load-balanced **5-Bot Multi-Agent Pool** acting as a proxy layer.
   - **Bot Affinity Caching (`fileBotMap`)**: Because Telegram file IDs are bound to the uploading bot, our router caches the winning `botIndex` per file ID in memory. Subsequent plays query only that bot, eliminating **80% of Telegram API traffic** and avoiding `429 Too Many Requests` rate limits.
 
 ### 2. ⚡ Sub-Millisecond (0.2ms) HTTP `HEAD` Fast-Path & Anti-Freezing Strategy
