@@ -594,7 +594,7 @@ export default async function handler(req, res) {
       const rawArtist = (urlObj.searchParams.get('artist') || '').trim();
       const durationSec = parseInt(urlObj.searchParams.get('duration') || '0', 10) || 0;
       if (!rawTitle) {
-        return sendJson(res, 200, { success: true, syncedLyrics: null, plainLyrics: null, instrumental: false });
+        return sendJson(res, 200, { success: true, found: false, syncedLyrics: null, plainLyrics: null, instrumental: false });
       }
       const cleanTitle = cleanTrackTitle(rawTitle) || rawTitle;
       const cleanArtist = cleanArtistName(rawArtist) || rawArtist;
@@ -604,7 +604,7 @@ export default async function handler(req, res) {
         return sendJson(res, 200, cached.payload, 'public, max-age=86400, s-maxage=86400');
       }
 
-      let payload = { success: true, syncedLyrics: null, plainLyrics: null, instrumental: false };
+      let payload = { success: true, found: false, syncedLyrics: null, plainLyrics: null, instrumental: false };
       try {
         const getParams = new URLSearchParams({ track_name: cleanTitle });
         if (cleanArtist) getParams.set('artist_name', cleanArtist);
@@ -618,6 +618,7 @@ export default async function handler(req, res) {
           if (data && (data.syncedLyrics || data.plainLyrics || data.instrumental)) {
             payload = {
               success: true,
+              found: true,
               syncedLyrics: data.syncedLyrics || null,
               plainLyrics: data.plainLyrics || null,
               instrumental: Boolean(data.instrumental),
@@ -637,9 +638,10 @@ export default async function handler(req, res) {
                 list.find((item) => item && item.syncedLyrics) ||
                 list.find((item) => item && item.plainLyrics) ||
                 list[0];
-              if (best) {
+              if (best && (best.syncedLyrics || best.plainLyrics || best.instrumental)) {
                 payload = {
                   success: true,
+                  found: true,
                   syncedLyrics: best.syncedLyrics || null,
                   plainLyrics: best.plainLyrics || null,
                   instrumental: Boolean(best.instrumental),
