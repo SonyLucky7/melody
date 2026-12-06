@@ -341,11 +341,21 @@ fun FullPlayerSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isDownloading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        color = MelodyPrimary,
-                                        strokeWidth = 2.dp
-                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            color = MelodyPrimaryLight,
+                                            strokeWidth = 2.dp
+                                        )
+                                        if (downloadPct != null) {
+                                            Text(
+                                                text = "$downloadPct",
+                                                fontSize = 7.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
                                 } else {
                                     Icon(
                                         imageVector = if (isDownloaded) Icons.Default.DownloadDone else Icons.Default.FileDownload,
@@ -371,12 +381,22 @@ fun FullPlayerSheet(
                                     model = song.getFullCoverUrl(),
                                     contentDescription = song.title,
                                     modifier = Modifier
-                                        .fillMaxWidth(0.74f)
+                                        .sizeIn(maxWidth = 268.dp, maxHeight = 268.dp)
+                                        .fillMaxWidth(0.72f)
                                         .aspectRatio(1f)
                                         .scale(coverScale)
-                                        .shadow(elevation = 32.dp, shape = CircleShape)
+                                        .shadow(
+                                            elevation = 32.dp,
+                                            shape = CircleShape,
+                                            ambientColor = MelodyPrimary,
+                                            spotColor = MelodyPrimary
+                                        )
                                         .clip(CircleShape)
-                                        .border(1.5.dp, Color(0x2EFFFFFF), CircleShape),
+                                        .border(
+                                            width = if (isPlaying) 2.dp else 1.5.dp,
+                                            color = if (isPlaying) MelodyPrimary.copy(alpha = 0.55f) else Color(0x2EFFFFFF),
+                                            shape = CircleShape
+                                        ),
                                     contentScale = ContentScale.Crop
                                 )
                             }
@@ -525,7 +545,7 @@ fun FullPlayerSheet(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(song.title, color = MelodyPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(song.title, color = MelodyPrimaryLight, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(song.artist, color = MelodyTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Icon(Icons.Default.GraphicEq, contentDescription = null, tint = MelodyPrimary, modifier = Modifier.size(20.dp))
@@ -619,7 +639,7 @@ fun FullPlayerSheet(
                                 ) {
                                     Text(
                                         text = "SYNCED",
-                                        color = MelodyPrimary,
+                                        color = MelodyPrimaryLight,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1148,7 +1168,7 @@ fun WaveformAuraView(
                 val x = i * spacing + (spacing - barW) / 2f
                 drawRoundRect(
                     brush = Brush.verticalGradient(
-                        colors = listOf(MelodyPrimary, Color(0x44D4F458)),
+                        colors = listOf(MelodyPrimaryLight, Color(0x55A855F7)),
                         startY = size.height - h,
                         endY = size.height
                     ),

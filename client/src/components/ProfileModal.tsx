@@ -116,13 +116,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <div className="flex items-center gap-4">
             {/* Acid-Lime Avatar */}
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-[#d4f458] text-[#0b0b0f] font-bold text-xl tracking-wider shadow-lg">
+            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-[#a855f7] text-white font-bold text-xl tracking-wider shadow-lg">
               {initials}
             </div>
 
             <div className="flex-1 min-w-0 pr-8">
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-[0.08em] uppercase bg-[#d4f458]/15 text-[#d4f458] border border-[#d4f458]/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-[0.08em] uppercase bg-[#a855f7]/15 text-[#c084fc] border border-[#a855f7]/30">
                   {isLifetime ? 'Lifetime Access' : 'Active Member'}
                 </span>
                 <span className="text-white/65 text-xs font-medium flex items-center gap-1">
@@ -240,7 +240,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </button>
                 <button
                   onClick={handleCopyLoginLink}
-                  className="px-2.5 py-1 text-xs font-sans rounded-lg bg-[#d4f458] text-[#0b0b0f] hover:bg-[#c6e845] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-sans rounded-lg bg-[#a855f7] text-white hover:bg-[#9333ea] font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Copy Auto-Login Link"
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
@@ -323,7 +323,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold text-[#0b0b0f] bg-[#d4f458] hover:bg-[#c6e845] rounded-full transition-colors cursor-pointer"
+            className="px-5 py-2 text-xs font-bold text-white bg-[#a855f7] hover:bg-[#9333ea] rounded-full transition-colors cursor-pointer"
           >
             Done
           </button>

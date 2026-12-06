@@ -48,13 +48,13 @@ export const EqualizerModal: React.FC = () => {
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-[#d4f458]/15 ring-1 ring-[#d4f458]/30 flex items-center justify-center text-[#d4f458]">
+            <div className="w-9 h-9 rounded-2xl bg-[#a855f7]/15 ring-1 ring-[#a855f7]/30 flex items-center justify-center text-[#c084fc]">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-white tracking-[-0.02em] flex items-center gap-2">
                 Equalizer
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#d4f458]/15 text-[#d4f458]">
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#a855f7]/15 text-[#c084fc]">
                   Studio DSP
                 </span>
               </h2>
@@ -71,13 +71,13 @@ export const EqualizerModal: React.FC = () => {
               <button
                 onClick={toggleEq}
                 className={`w-11 h-6 rounded-full p-1 transition-colors relative cursor-pointer ${
-                  isEqEnabled ? 'bg-[#d4f458]' : 'bg-white/[0.16]'
+                  isEqEnabled ? 'bg-[#a855f7]' : 'bg-white/[0.16]'
                 }`}
                 title="Toggle Equalizer"
               >
                 <div
                   className={`w-4 h-4 rounded-full transition-transform ${
-                    isEqEnabled ? 'translate-x-5 bg-[#0b0b0f]' : 'translate-x-0 bg-white'
+                    isEqEnabled ? 'translate-x-5 bg-white' : 'translate-x-0 bg-white'
                   }`}
                 />
               </button>
@@ -117,7 +117,7 @@ export const EqualizerModal: React.FC = () => {
                     onClick={() => setEqPreset(name)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#d4f458] text-[#0b0b0f] shadow-[0_4px_14px_rgba(212,244,88,0.22)]'
+                        ? 'bg-[#a855f7] text-white shadow-[0_4px_14px_rgba(168,85,247,0.22)]'
                         : 'bg-white/[0.06] text-white/70 hover:text-white hover:bg-white/[0.12]'
                     }`}
                   >
@@ -144,8 +144,8 @@ export const EqualizerModal: React.FC = () => {
 
               <defs>
                 <linearGradient id="eqGradientMono" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#d4f458" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#d4f458" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
@@ -153,7 +153,7 @@ export const EqualizerModal: React.FC = () => {
               <path
                 d={pathD}
                 fill="none"
-                stroke={isEqEnabled ? '#d4f458' : '#52525b'}
+                stroke={isEqEnabled ? '#a855f7' : '#52525b'}
                 strokeWidth="2.4"
                 strokeLinecap="round"
               />
@@ -165,7 +165,7 @@ export const EqualizerModal: React.FC = () => {
                   cy={p.y}
                   r="4"
                   fill="#0b0b0f"
-                  stroke={isEqEnabled ? '#d4f458' : '#71717a'}
+                  stroke={isEqEnabled ? '#a855f7' : '#71717a'}
                   strokeWidth="2"
                 />
               ))}
@@ -225,7 +225,7 @@ export const EqualizerModal: React.FC = () => {
 
           <button
             onClick={() => setIsEqModalOpen(false)}
-            className="px-5 py-1.5 rounded-full bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] font-bold text-xs transition-colors cursor-pointer"
+            className="px-5 py-1.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-xs transition-colors cursor-pointer"
           >
             Done
           </button>

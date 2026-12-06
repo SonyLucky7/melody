@@ -1,8 +1,9 @@
 # 🎵 Melody — Production-Grade Music Streaming Ecosystem
 
 [![Web Player](https://img.shields.io/badge/Web_Player-Live_on_Vercel-success?style=for-the-badge&logo=vercel)](https://melody-chi-nine.vercel.app)
-[![Android APK](https://img.shields.io/badge/Android_Mobile-v1.3.0_APK-D4F458?style=for-the-badge&logo=android&logoColor=black)](https://melody-chi-nine.vercel.app/Melody-v1.3.0.apk)
-[![GitHub Release](https://img.shields.io/badge/Release-v1.3.0-blue?style=for-the-badge&logo=github)](https://github.com/SonyLucky7/melody/releases)
+[![Android Mobile APK](https://img.shields.io/badge/Android_Mobile-v1.3.1_APK-A855F7?style=for-the-badge&logo=android&logoColor=white)](https://melody-chi-nine.vercel.app/Melody-v1.3.1.apk)
+[![Android TV APK](https://img.shields.io/badge/Melody_TV-v1.0.0_Standalone-9333EA?style=for-the-badge&logo=androidtv&logoColor=white)](https://melody-chi-nine.vercel.app/Melody-TV-v1.0.0.apk)
+[![GitHub Release](https://img.shields.io/badge/Release-v1.3.1-blue?style=for-the-badge&logo=github)](https://github.com/SonyLucky7/melody/releases)
 [![Sponsor SonyLucky7](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/SonyLucky7)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Compose-Material_3-4285F4?style=for-the-badge&logo=android)](https://developer.android.com/jetpack/compose)
@@ -16,9 +17,9 @@
 
 | Platform | Link | Description |
 | :--- | :--- | :--- |
-| 🌍 **Web Player** | [melody-chi-nine.vercel.app](https://melody-chi-nine.vercel.app) | Responsive Editorial Dark Glass + Acid-Lime Web Application (Mobile + Desktop) with Live Lyrics. |
-| 📱 **Android Mobile App (APK)** | [Download Melody v1.3.0 APK](https://melody-chi-nine.vercel.app/Melody-v1.3.0.apk) | Pure Mobile production APK with offline storage, live synced lyrics, floating dock, and lock-screen controls. |
-| 📺 **Android TV / Google TV** | Separate Standalone Build | Built separately as a dedicated TV application (not bundled into the mobile APK). |
+| 🌍 **Web Player** | [melody-chi-nine.vercel.app](https://melody-chi-nine.vercel.app) | Responsive Editorial Dark Glass + Melody Purple Web App (Mobile + Desktop) with Live Synced Lyrics. |
+| 📱 **Android Mobile App (APK)** | [Download Melody v1.3.1 APK](https://melody-chi-nine.vercel.app/Melody-v1.3.1.apk) | Pure Mobile APK (`com.melody.music`) with offline downloads, live synced lyrics, floating dock, and lock-screen controls. |
+| 📺 **Melody TV App (Separate APK)** | [Download Melody TV v1.0.0 APK](https://melody-chi-nine.vercel.app/Melody-TV-v1.0.0.apk) | Standalone Android TV / Google TV APK (`com.melody.tv`) with 10-foot D-Pad navigation and Cinema Live Lyrics. |
 | 🏷️ **GitHub Releases** | [Releases & Changelog](https://github.com/SonyLucky7/melody/releases) | Versioned release tags, compilation artifacts, and changelog history. |
 
 ---

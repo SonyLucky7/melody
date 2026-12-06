@@ -5,9 +5,9 @@
 :root {
   --melody-canvas: #0b0b0f;
   --melody-surface: #16161d;
-  --melody-accent: #d4f458;
-  --melody-accent-hover: #c6e845;
-  --melody-on-accent: #0b0b0f;
+  --melody-accent: #a855f7;
+  --melody-accent-hover: #9333ea;
+  --melody-on-accent: #ffffff;
   --melody-ink: #ffffff;
   --melody-secondary: #9a9aa6;
   --melody-muted: #646470;
@@ -112,11 +112,11 @@ button, a {
     border-color: rgba(255, 255, 255, 0.16);
   }
 
-  /* Active Acid-Lime Focal Pill / Button */
-  .lime-pill-active {
-    background: #d4f458;
-    color: #0b0b0f;
-    box-shadow: 0 6px 22px rgba(212, 244, 88, 0.28);
+  /* Active Melody Purple Focal Pill / Button */
+  .purple-pill-active {
+    background: #a855f7;
+    color: #ffffff;
+    box-shadow: 0 6px 22px rgba(168, 85, 247, 0.34);
   }
 
   /* Elevated Frosted Sheet / Modal */
@@ -173,10 +173,10 @@ button, a {
 }
 
 input[type="range"] {
-  accent-color: #d4f458;
+  accent-color: #a855f7;
 }
 
 input[type="range"].slider-vertical {
-  accent-color: #d4f458;
+  accent-color: #a855f7;
   -webkit-appearance: slider-vertical;
 }

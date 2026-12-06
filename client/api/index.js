@@ -571,7 +571,7 @@ export default async function handler(req, res) {
       const totalGb = Number((Number(check.rows[0]?.total_bytes || 0) / 1073741824).toFixed(2));
       return sendJson(res, 200, {
         status: 'healthy',
-        version: '1.3.0-editorial-lime',
+        version: '1.3.1-editorial-purple',
         runtime: 'vercel-serverless',
         database: 'connected',
         songsCount: total,
@@ -610,7 +610,7 @@ export default async function handler(req, res) {
         if (cleanArtist) getParams.set('artist_name', cleanArtist);
         if (durationSec > 10) getParams.set('duration', String(durationSec));
         const directRes = await fetch(`https://lrclib.net/api/get?${getParams.toString()}`, {
-          headers: { 'User-Agent': 'MelodyMusic/1.3.0 (https://melody-chi-nine.vercel.app)' },
+          headers: { 'User-Agent': 'MelodyMusic/1.3.1 (https://melody-chi-nine.vercel.app)' },
           signal: AbortSignal.timeout(5000),
         });
         if (directRes.ok) {
@@ -628,7 +628,7 @@ export default async function handler(req, res) {
         if (!payload.syncedLyrics && !payload.plainLyrics && !payload.instrumental) {
           const q = `${cleanTitle} ${cleanArtist}`.trim();
           const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, {
-            headers: { 'User-Agent': 'MelodyMusic/1.3.0 (https://melody-chi-nine.vercel.app)' },
+            headers: { 'User-Agent': 'MelodyMusic/1.3.1 (https://melody-chi-nine.vercel.app)' },
             signal: AbortSignal.timeout(5000),
           });
           if (searchRes.ok) {

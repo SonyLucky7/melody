@@ -32,8 +32,8 @@ export const SponsorModal: React.FC<SponsorModalProps> = ({ isOpen, onClose }) =
         {/* Header */}
         <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/[0.08] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#d4f458]/15 ring-1 ring-[#d4f458]/30 flex items-center justify-center">
-              <Heart className="w-5 h-5 text-[#d4f458] fill-[#d4f458]" />
+            <div className="w-10 h-10 rounded-2xl bg-[#a855f7]/15 ring-1 ring-[#a855f7]/30 flex items-center justify-center">
+              <Heart className="w-5 h-5 text-[#c084fc] fill-[#a855f7]" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-white tracking-[-0.02em]">
@@ -74,9 +74,9 @@ export const SponsorModal: React.FC<SponsorModalProps> = ({ isOpen, onClose }) =
               href={GITHUB_SPONSORS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-full bg-[#d4f458] hover:bg-[#c6e845] active:scale-[0.99] text-[#0b0b0f] font-bold text-sm flex items-center justify-center gap-2 transition-all"
+              className="w-full py-2.5 px-4 rounded-full bg-[#a855f7] hover:bg-[#9333ea] active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all"
             >
-              <Heart className="w-4 h-4 fill-[#0b0b0f]" />
+              <Heart className="w-4 h-4 fill-white" />
               <span>Sponsor on GitHub</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-70" />
             </a>
@@ -128,7 +128,7 @@ export const SponsorModal: React.FC<SponsorModalProps> = ({ isOpen, onClose }) =
                     onClick={handleCopyAddress}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       copied
-                        ? 'bg-[#d4f458] text-[#0b0b0f]'
+                        ? 'bg-[#a855f7] text-white'
                         : 'bg-white/[0.1] hover:bg-white/[0.18] text-white border border-white/15'
                     }`}
                   >

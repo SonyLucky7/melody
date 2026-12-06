@@ -56,7 +56,7 @@ export const SongRow: React.FC<SongRowProps> = ({
       onTouchStart={() => prewarmSongs([song.id])}
       className={`group flex items-center justify-between px-2.5 sm:px-3.5 py-2.5 rounded-[18px] cursor-pointer transition-all ${
         isCurrent
-          ? 'bg-white/[0.09] ring-1 ring-[#d4f458]/30'
+          ? 'bg-white/[0.09] ring-1 ring-[#a855f7]/30'
           : 'hover:bg-white/[0.05]'
       }`}
     >
@@ -64,15 +64,15 @@ export const SongRow: React.FC<SongRowProps> = ({
         {/* Desktop Index / Playing Equalizer */}
         <div className="hidden sm:flex w-6 items-center justify-center text-xs tabular-nums text-[#646470]">
           {isCurrent && isLoadingTrack ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#d4f458]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c084fc]" />
           ) : isCurrent && isPlaying ? (
             <span className="flex items-end gap-0.5 h-3">
-              <span className="w-0.5 h-full bg-[#d4f458] rounded-full animate-pulse" />
-              <span className="w-0.5 h-2/3 bg-[#d4f458] rounded-full animate-pulse delay-75" />
-              <span className="w-0.5 h-4/5 bg-[#d4f458] rounded-full animate-pulse delay-150" />
+              <span className="w-0.5 h-full bg-[#a855f7] rounded-full animate-pulse" />
+              <span className="w-0.5 h-2/3 bg-[#a855f7] rounded-full animate-pulse delay-75" />
+              <span className="w-0.5 h-4/5 bg-[#a855f7] rounded-full animate-pulse delay-150" />
             </span>
           ) : (
-            <span className={isCurrent ? 'text-[#d4f458] font-semibold' : ''}>{index + 1}</span>
+            <span className={isCurrent ? 'text-[#c084fc] font-semibold' : ''}>{index + 1}</span>
           )}
         </div>
 
@@ -90,7 +90,7 @@ export const SongRow: React.FC<SongRowProps> = ({
         <div className="flex flex-col min-w-0 pr-2">
           <span
             className={`text-[14px] font-semibold tracking-[-0.015em] truncate ${
-              isCurrent ? 'text-[#d4f458]' : 'text-white'
+              isCurrent ? 'text-[#c084fc]' : 'text-white'
             }`}
           >
             {song.title}
@@ -124,7 +124,7 @@ export const SongRow: React.FC<SongRowProps> = ({
           className="w-8 h-8 rounded-full flex items-center justify-center text-white/45 hover:text-white hover:bg-white/[0.07] transition-all cursor-pointer"
           title={isLiked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
         >
-          <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#d4f458] text-[#d4f458]' : ''}`} />
+          <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#a855f7] text-[#c084fc]' : ''}`} />
         </button>
 
         {onAddToPlaylist && (
@@ -161,7 +161,7 @@ export const SongRow: React.FC<SongRowProps> = ({
           }}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
             isCurrent
-              ? 'bg-[#d4f458] text-[#0b0b0f]'
+              ? 'bg-[#a855f7] text-white'
               : 'bg-[#1c1c24] hover:bg-[#272733] border border-white/[0.07] text-white'
           }`}
           title={isCurrent && isPlaying ? 'Pause' : 'Play'}

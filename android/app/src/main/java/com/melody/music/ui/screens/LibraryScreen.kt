@@ -60,6 +60,9 @@ fun LibraryScreen(
     val likedSongs = remember(likedSongIds, songs) {
         songs.filter { likedSongIds.contains(it.id) }
     }
+    val playlistTracksMap = remember(songs) {
+        PUBLIC_PLAYLISTS.associate { pl -> pl.id to getPlaylistSongsFallback(pl, songs) }
+    }
 
     var activeSubView by remember { mutableStateOf<String?>(null) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
@@ -348,7 +351,7 @@ fun LibraryScreen(
                 }
 
                 items(PUBLIC_PLAYLISTS, key = { "pub_${it.id}" }) { pl ->
-                    val plSongs = remember(pl, songs) { getPlaylistSongsFallback(pl, songs) }
+                    val plSongs = playlistTracksMap[pl.id].orEmpty()
                     val isActive = currentSong != null && plSongs.any { it.id == currentSong?.id }
                     EditorialPlaylistRow(
                         playlist = pl,
@@ -460,7 +463,7 @@ fun LibraryScreen(
         }
 
         // Floating Dark Frosted Quick-Play / Shuffle Capsule (Exact Bottom Overlay of Screen 3!)
-        val bottomInset = if (currentSong != null) 144.dp else 84.dp
+        val bottomInset = if (currentSong != null) 142.dp else 82.dp
         val pillShape = RoundedCornerShape(50)
         Row(
             modifier = Modifier

@@ -17,17 +17,27 @@
   "redirects": [
     {
       "source": "/Melody-latest.apk",
-      "destination": "/Melody-v1.3.0.apk",
+      "destination": "/Melody-v1.3.1.apk",
+      "permanent": false
+    },
+    {
+      "source": "/Melody-TV-latest.apk",
+      "destination": "/Melody-TV-v1.0.0.apk",
       "permanent": false
     },
     {
       "source": "/Melody-v1.:minor(0|1).:patch.apk",
-      "destination": "/Melody-v1.3.0.apk",
+      "destination": "/Melody-v1.3.1.apk",
       "permanent": false
     },
     {
       "source": "/Melody-v1.2.:patch(0|1|2|3|4|5|6|7|8|9).apk",
-      "destination": "/Melody-v1.3.0.apk",
+      "destination": "/Melody-v1.3.1.apk",
+      "permanent": false
+    },
+    {
+      "source": "/Melody-v1.3.0.apk",
+      "destination": "/Melody-v1.3.1.apk",
       "permanent": false
     }
   ],

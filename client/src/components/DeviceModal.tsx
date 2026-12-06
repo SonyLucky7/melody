@@ -126,7 +126,7 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
 
         <button
           onClick={onClose}
-          className="w-full mt-4 py-2.5 bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] font-bold text-xs rounded-full transition-colors cursor-pointer"
+          className="w-full mt-4 py-2.5 bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-xs rounded-full transition-colors cursor-pointer"
         >
           Done
         </button>

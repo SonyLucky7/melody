@@ -54,7 +54,7 @@ private data class HeroTheme(
 
 private val HERO_THEMES = listOf(
     HeroTheme(HeroLilacStart, HeroLilacEnd, Color(0xFF1C1230)),
-    HeroTheme(HeroLimeStart, HeroLimeEnd, Color(0xFF0B0B0F)),
+    HeroTheme(HeroVioletStart, HeroVioletEnd, Color(0xFF180E2B)),
     HeroTheme(HeroStoneStart, HeroStoneEnd, Color(0xFF141210)),
     HeroTheme(HeroSlateStart, HeroSlateEnd, Color(0xFF0F1622)),
     HeroTheme(HeroRoseStart, HeroRoseEnd, Color(0xFF23101A))
@@ -154,13 +154,16 @@ fun HomeScreen(
     }
 
     val heroPlaylists = remember(homePlaylists) { homePlaylists.take(5) }
+    val playlistTracksMap = remember(homePlaylists, songs) {
+        homePlaylists.associate { pl -> pl.id to getPlaylistSongsFallback(pl, songs) }
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MelodyBg)
     ) {
-        // Subtle Top-Left Warm Plum / Rose Ambient Aura (Matches Reference Mockup Screen 1)
+        // Subtle Top-Left Melody Purple Ambient Aura
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,11 +171,11 @@ fun HomeScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0x52E05AB2),
-                            Color(0x267C46C8),
+                            Color(0x52A855F7),
+                            Color(0x287E22CE),
                             Color.Transparent
                         ),
-                        center = Offset(120f, 80f),
+                        center = Offset(110f, 80f),
                         radius = 680f
                     )
                 )
@@ -314,13 +317,11 @@ fun HomeScreen(
 
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        itemsIndexed(heroPlaylists) { idx, playlist ->
+                        itemsIndexed(heroPlaylists, key = { _, pl -> "hero_${pl.id}" }) { idx, playlist ->
                             val theme = HERO_THEMES[idx % HERO_THEMES.size]
-                            val plSongs = remember(playlist, songs) {
-                                getPlaylistSongsFallback(playlist, songs)
-                            }
+                            val plSongs = playlistTracksMap[playlist.id].orEmpty()
                             val isThisPlaying = isPlaying && currentSong != null && plSongs.any { it.id == currentSong?.id }
 
                             EditorialHeroCard(
@@ -375,9 +376,7 @@ fun HomeScreen(
                 }
 
                 items(homePlaylists.take(6), key = { "daily_${it.id}" }) { playlist ->
-                    val plSongs = remember(playlist, songs) {
-                        getPlaylistSongsFallback(playlist, songs)
-                    }
+                    val plSongs = playlistTracksMap[playlist.id].orEmpty()
                     val isActive = currentSong != null && plSongs.any { it.id == currentSong?.id }
                     EditorialPlaylistRow(
                         playlist = playlist,
@@ -555,11 +554,11 @@ private fun EditorialHeroCard(
     onCardClick: () -> Unit,
     onPlayClick: () -> Unit
 ) {
-    val cardShape = RoundedCornerShape(28.dp)
+    val cardShape = RoundedCornerShape(26.dp)
     Box(
         modifier = Modifier
-            .width(302.dp)
-            .height(176.dp)
+            .width(288.dp)
+            .height(168.dp)
             .clip(cardShape)
             .background(
                 Brush.linearGradient(
@@ -687,7 +686,7 @@ fun EditorialPlaylistRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.name,
-                color = if (isActive) MelodyPrimary else Color.White,
+                color = if (isActive) MelodyPrimaryLight else Color.White,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -798,7 +797,7 @@ fun SongListItem(
                 text = song.title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (isCurrent) MelodyPrimary else Color.White,
+                color = if (isCurrent) MelodyPrimaryLight else Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

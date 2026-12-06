@@ -67,11 +67,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onSelectView(id)}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#d4f458] text-[#0b0b0f] font-bold shadow-[0_6px_20px_rgba(212,244,88,0.22)]'
+                  ? 'bg-[#a855f7] text-white font-bold shadow-[0_6px_20px_rgba(168,85,247,0.22)]'
                   : 'text-[#9a9aa6] font-medium hover:text-white hover:bg-white/[0.06]'
               }`}
             >
-              <Icon className={`w-[17px] h-[17px] ${active ? 'text-[#0b0b0f]' : 'text-[#8e8e98]'}`} />
+              <Icon className={`w-[17px] h-[17px] ${active ? 'text-white' : 'text-[#8e8e98]'}`} />
               <span>{label}</span>
             </button>
           );
@@ -88,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               : 'text-[#9a9aa6] font-medium hover:text-white hover:bg-white/[0.05]'
           }`}
         >
-          <Heart className={`w-[16px] h-[16px] ${currentView === 'favourites' ? 'fill-[#d4f458] text-[#d4f458]' : 'text-[#8e8e98]'}`} />
+          <Heart className={`w-[16px] h-[16px] ${currentView === 'favourites' ? 'fill-[#a855f7] text-[#c084fc]' : 'text-[#8e8e98]'}`} />
           <span>Liked Songs</span>
         </button>
 
@@ -100,7 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               : 'text-[#9a9aa6] font-medium hover:text-white hover:bg-white/[0.05]'
           }`}
         >
-          <Clock className={`w-[16px] h-[16px] ${currentView === 'history' ? 'text-[#d4f458]' : 'text-[#8e8e98]'}`} />
+          <Clock className={`w-[16px] h-[16px] ${currentView === 'history' ? 'text-[#c084fc]' : 'text-[#8e8e98]'}`} />
           <span>Recently Played</span>
         </button>
       </div>
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
             <button
               onClick={onCreatePlaylist}
-              className="p-1 rounded-full text-[#8e8e98] hover:text-[#d4f458] hover:bg-white/[0.08] transition-colors cursor-pointer"
+              className="p-1 rounded-full text-[#8e8e98] hover:text-[#c084fc] hover:bg-white/[0.08] transition-colors cursor-pointer"
               title="New Playlist"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <span
                     className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
-                      active ? 'bg-[#d4f458] text-[#0b0b0f]' : 'bg-white/[0.08] text-white/75'
+                      active ? 'bg-[#a855f7] text-white' : 'bg-white/[0.08] text-white/75'
                     }`}
                   >
                     {artist[0]}
@@ -178,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="font-semibold text-white truncate">
                 {userProfile.firstName} {userProfile.surname}
               </span>
-              <span className="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#d4f458] text-[#0b0b0f]">
+              <span className="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#a855f7] text-white">
                 {userProfile.plan === 'lifetime' ? 'Lifetime' : 'Annual'}
               </span>
             </div>
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {onOpenDownload ? (
           <button
             onClick={onOpenDownload}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-bold bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] transition-all active:scale-[0.98] cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-bold bg-[#a855f7] hover:bg-[#9333ea] text-white transition-all active:scale-[0.98] cursor-pointer"
             title="Download Melody App"
           >
             <ArrowDownCircle className="w-3.5 h-3.5" />
@@ -199,9 +199,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         ) : (
           <a
-            href="/Melody-v1.3.0.apk"
+            href="/Melody-v1.3.1.apk"
             download
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-bold bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] transition-all"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-bold bg-[#a855f7] hover:bg-[#9333ea] text-white transition-all"
           >
             <ArrowDownCircle className="w-3.5 h-3.5" />
             <span>Download Android App</span>

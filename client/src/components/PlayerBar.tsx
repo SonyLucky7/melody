@@ -84,7 +84,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
                   clearPlaybackError();
                   playSong(currentSong);
                 }}
-                className="px-2.5 py-0.5 rounded-full bg-[#d4f458] text-[#0b0b0f] font-semibold text-[10px] flex-shrink-0"
+                className="px-2.5 py-0.5 rounded-full bg-[#a855f7] text-white font-semibold text-[10px] flex-shrink-0"
               >
                 Retry
               </button>
@@ -120,19 +120,19 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
                 className="w-8 h-8 rounded-full flex items-center justify-center text-white/65 active:scale-90 transition-transform"
                 title="Like"
               >
-                <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#d4f458] text-[#d4f458]' : ''}`} />
+                <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#a855f7] text-[#c084fc]' : ''}`} />
               </button>
               <button
                 onClick={togglePlay}
-                className="w-9 h-9 rounded-full bg-[#d4f458] text-[#0b0b0f] flex items-center justify-center active:scale-95 transition-transform shadow-[0_4px_16px_rgba(212,244,88,0.3)]"
+                className="w-9 h-9 rounded-full bg-[#a855f7] text-white flex items-center justify-center active:scale-95 transition-transform shadow-[0_4px_16px_rgba(168,85,247,0.3)]"
                 title={isPlaying ? 'Pause' : 'Play'}
               >
                 {isLoadingTrack ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0b0b0f]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                 ) : isPlaying ? (
-                  <Pause className="w-4 h-4 fill-[#0b0b0f] text-[#0b0b0f]" />
+                  <Pause className="w-4 h-4 fill-white text-white" />
                 ) : (
-                  <Play className="w-4 h-4 fill-[#0b0b0f] text-[#0b0b0f] ml-0.5" />
+                  <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                 )}
               </button>
               <button
@@ -147,7 +147,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
             {/* Subtle Lime Progress Hairline at bottom of pill */}
             <div className="absolute bottom-0 left-6 right-6 h-[2px] bg-white/10 rounded-full overflow-hidden pointer-events-none">
               <div
-                className="h-full bg-[#d4f458] rounded-full transition-all"
+                className="h-full bg-[#a855f7] rounded-full transition-all"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -166,7 +166,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
                   clearPlaybackError();
                   playSong(currentSong);
                 }}
-                className="px-2.5 py-0.5 rounded-full bg-[#d4f458] text-[#0b0b0f] font-semibold text-[11px] cursor-pointer"
+                className="px-2.5 py-0.5 rounded-full bg-[#a855f7] text-white font-semibold text-[11px] cursor-pointer"
               >
                 Retry
               </button>
@@ -219,7 +219,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
                 >
                   <Heart
                     className={`w-4 h-4 transition-all ${
-                      isLiked ? 'fill-[#d4f458] text-[#d4f458]' : 'text-white/45 hover:text-white'
+                      isLiked ? 'fill-[#a855f7] text-[#c084fc]' : 'text-white/45 hover:text-white'
                     }`}
                   />
                 </button>
@@ -241,7 +241,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
               <button
                 onClick={toggleShuffle}
                 className={`p-1.5 rounded-full transition-all cursor-pointer ${
-                  isShuffle ? 'text-[#d4f458] bg-[#d4f458]/15' : 'text-white/45 hover:text-white hover:bg-white/[0.07]'
+                  isShuffle ? 'text-[#c084fc] bg-[#a855f7]/15' : 'text-white/45 hover:text-white hover:bg-white/[0.07]'
                 }`}
                 title={isShuffle ? 'Disable shuffle' : 'Enable shuffle'}
               >
@@ -260,15 +260,15 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
               <button
                 onClick={togglePlay}
                 disabled={!currentSong}
-                className="w-10 h-10 rounded-full bg-[#d4f458] hover:bg-[#c6e845] hover:scale-[1.04] active:scale-95 text-[#0b0b0f] flex items-center justify-center shadow-[0_6px_22px_rgba(212,244,88,0.28)] transition-all disabled:opacity-30 cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#a855f7] hover:bg-[#9333ea] hover:scale-[1.04] active:scale-95 text-white flex items-center justify-center shadow-[0_6px_22px_rgba(168,85,247,0.28)] transition-all disabled:opacity-30 cursor-pointer"
                 title={isLoadingTrack ? 'Loading...' : isPlaying ? 'Pause' : 'Play'}
               >
                 {isLoadingTrack ? (
-                  <Loader2 className="w-4 h-4 text-[#0b0b0f] animate-spin" />
+                  <Loader2 className="w-4 h-4 text-white animate-spin" />
                 ) : isPlaying ? (
-                  <Pause className="w-4 h-4 fill-[#0b0b0f] text-[#0b0b0f]" />
+                  <Pause className="w-4 h-4 fill-white text-white" />
                 ) : (
-                  <Play className="w-4 h-4 fill-[#0b0b0f] text-[#0b0b0f] ml-0.5" />
+                  <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                 )}
               </button>
 
@@ -284,13 +284,13 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
               <button
                 onClick={toggleRepeat}
                 className={`p-1.5 rounded-full transition-all relative cursor-pointer ${
-                  repeatMode !== 'off' ? 'text-[#d4f458] bg-[#d4f458]/15' : 'text-white/45 hover:text-white hover:bg-white/[0.07]'
+                  repeatMode !== 'off' ? 'text-[#c084fc] bg-[#a855f7]/15' : 'text-white/45 hover:text-white hover:bg-white/[0.07]'
                 }`}
                 title="Repeat"
               >
                 <Repeat className="w-[15px] h-[15px]" />
                 {isRepeatOne && (
-                  <span className="absolute -top-0.5 -right-0.5 text-[8px] font-bold leading-none bg-[#d4f458] text-[#0b0b0f] rounded-full px-1 py-[1px]">
+                  <span className="absolute -top-0.5 -right-0.5 text-[8px] font-bold leading-none bg-[#a855f7] text-white rounded-full px-1 py-[1px]">
                     1
                   </span>
                 )}
@@ -307,7 +307,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
               >
                 <div className={`w-full rounded-full overflow-hidden bg-white/15 transition-all duration-150 ${isHoveringSeek ? 'h-[5px]' : 'h-[3px]'}`}>
                   <div
-                    className="h-full rounded-full bg-[#d4f458] transition-[width] duration-75"
+                    className="h-full rounded-full bg-[#a855f7] transition-[width] duration-75"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -325,7 +325,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
 
                 {isHoveringSeek && (
                   <div
-                    className="absolute w-3 h-3 bg-[#d4f458] rounded-full shadow-[0_0_10px_rgba(212,244,88,0.7)] pointer-events-none -translate-x-1/2"
+                    className="absolute w-3 h-3 bg-[#a855f7] rounded-full shadow-[0_0_10px_rgba(168,85,247,0.7)] pointer-events-none -translate-x-1/2"
                     style={{ left: `${progressPercent}%` }}
                   />
                 )}
@@ -358,7 +358,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
             <button
               onClick={() => setIsEqModalOpen(true)}
               className={`p-2 rounded-full transition-all flex-shrink-0 cursor-pointer ${
-                isEqEnabled ? 'text-[#d4f458] bg-[#d4f458]/15' : 'text-white/50 hover:text-white hover:bg-white/[0.07]'
+                isEqEnabled ? 'text-[#c084fc] bg-[#a855f7]/15' : 'text-white/50 hover:text-white hover:bg-white/[0.07]'
               }`}
               title={`Equalizer (${isEqEnabled ? eqPreset : 'Off'})`}
             >
@@ -382,7 +382,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onSelectArtist }) => {
               <div className="relative w-16 lg:w-20 h-3 flex items-center cursor-pointer">
                 <div className="w-full h-[3px] bg-white/15 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#d4f458] rounded-full transition-colors"
+                    className="h-full bg-[#a855f7] rounded-full transition-colors"
                     style={{ width: `${volume * 100}%` }}
                   />
                 </div>

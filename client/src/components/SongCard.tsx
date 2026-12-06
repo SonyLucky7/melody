@@ -55,8 +55,8 @@ export const SongCard: React.FC<SongCardProps> = ({ song, queueContext, onSelect
         <div
           className={`absolute bottom-2 right-2 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all duration-200 ${
             isCurrent
-              ? 'bg-[#d4f458] text-[#0b0b0f] opacity-100 scale-100'
-              : 'bg-[#181820]/90 text-white border border-white/15 opacity-95 sm:opacity-0 sm:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-[#d4f458] group-hover:text-[#0b0b0f]'
+              ? 'bg-[#a855f7] text-white opacity-100 scale-100'
+              : 'bg-[#181820]/90 text-white border border-white/15 opacity-95 sm:opacity-0 sm:translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-[#a855f7] group-hover:text-white'
           }`}
         >
           {isCurrent && isLoadingTrack ? (
@@ -86,7 +86,7 @@ export const SongCard: React.FC<SongCardProps> = ({ song, queueContext, onSelect
       <div className="flex flex-col px-0.5">
         <span
           className={`text-[13px] font-semibold tracking-[-0.01em] truncate transition-colors ${
-            isCurrent ? 'text-[#d4f458]' : 'text-white'
+            isCurrent ? 'text-[#c084fc]' : 'text-white'
           }`}
         >
           {song.title}

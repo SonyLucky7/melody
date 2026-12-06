@@ -738,7 +738,7 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("App Version", color = MelodyTextSecondary, fontSize = 12.sp)
-                        Text("Melody v1.3.0 (Build 22)", color = MelodyPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Melody v1.3.1 (Build 23)", color = MelodyPrimaryLight, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

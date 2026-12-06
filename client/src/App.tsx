@@ -167,7 +167,7 @@ export const PUBLIC_PLAYLISTS: Playlist[] = [
 // Editorial pastel & acid-lime hero banner themes matching the reference showcase
 const EDITORIAL_HERO_THEMES = [
   { from: '#d8b4fe', to: '#b382f5', playBg: '#1c1230', playText: '#ffffff' }, // Lilac Velvet (mockup primary)
-  { from: '#d4f458', to: '#b4d936', playBg: '#0b0b0f', playText: '#ffffff' }, // Signature Acid-Lime
+  { from: '#c4b5fd', to: '#a78bfa', playBg: '#180e2b', playText: '#ffffff' }, // Melody Signature Lavender-Purple
   { from: '#e6ded4', to: '#cbbba9', playBg: '#141210', playText: '#ffffff' }, // Warm Stone
   { from: '#cbd5e1', to: '#9eb0c8', playBg: '#0f1622', playText: '#ffffff' }, // Cool Mist Slate
   { from: '#f2c1d6', to: '#d796b4', playBg: '#23101a', playText: '#ffffff' }, // Dusty Rose
@@ -795,8 +795,8 @@ export const App: React.FC = () => {
         {/* Center: Desktop Smoked-Glass Search Capsule */}
         <div className="hidden sm:flex items-center max-w-md w-full justify-center">
           <div className="relative w-full group">
-            <div className="flex items-center h-10 ios-glass-pill focus-within:bg-white/[0.1] focus-within:border-[#d4f458]/40 rounded-full px-4 transition-all">
-              <Search className="w-4 h-4 text-[#8e8e98] group-focus-within:text-[#d4f458] flex-shrink-0 mr-2.5 transition-colors" />
+            <div className="flex items-center h-10 ios-glass-pill focus-within:bg-white/[0.1] focus-within:border-[#a855f7]/40 rounded-full px-4 transition-all">
+              <Search className="w-4 h-4 text-[#8e8e98] group-focus-within:text-[#c084fc] flex-shrink-0 mr-2.5 transition-colors" />
               <input
                 type="text"
                 placeholder="Search songs, artists, mixes..."
@@ -829,7 +829,7 @@ export const App: React.FC = () => {
             onClick={() => handleSelectView('search')}
             className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-95 ${
               currentView === 'search'
-                ? 'bg-[#d4f458] text-[#0b0b0f]'
+                ? 'bg-[#a855f7] text-white'
                 : 'bg-[#1a1a22]/90 border border-white/[0.08] text-white'
             }`}
             title="Search"
@@ -842,7 +842,7 @@ export const App: React.FC = () => {
             onClick={() => handleSelectView('favourites')}
             className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-95 ${
               currentView === 'favourites'
-                ? 'bg-[#d4f458] text-[#0b0b0f]'
+                ? 'bg-[#a855f7] text-white'
                 : 'bg-[#1a1a22]/90 border border-white/[0.08] text-white'
             }`}
             title="Liked Songs"
@@ -853,7 +853,7 @@ export const App: React.FC = () => {
           {/* Desktop Get App Acid-Lime CTA */}
           <button
             onClick={() => setIsDownloadModalOpen(true)}
-            className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#d4f458] hover:bg-[#c6e845] active:scale-95 text-[#0b0b0f] text-xs font-bold transition-all whitespace-nowrap cursor-pointer shadow-[0_6px_20px_rgba(212,244,88,0.22)]"
+            className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#a855f7] hover:bg-[#9333ea] active:scale-95 text-white text-xs font-bold transition-all whitespace-nowrap cursor-pointer shadow-[0_6px_20px_rgba(168,85,247,0.22)]"
             title="Download Melody for Android, Windows, Mac & iOS"
           >
             <ArrowDownCircle className="w-3.5 h-3.5" />
@@ -876,7 +876,7 @@ export const App: React.FC = () => {
                 {userProfile ? (
                   <>
                     <div className="flex items-center gap-3 pb-3 border-b border-white/[0.08]">
-                      <div className="w-10 h-10 rounded-full bg-[#d4f458] text-[#0b0b0f] flex items-center justify-center font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-[#a855f7] text-white flex items-center justify-center font-bold text-sm">
                         {getInitials()}
                       </div>
                       <div className="overflow-hidden">
@@ -897,10 +897,10 @@ export const App: React.FC = () => {
                         <span>{userProfile.formattedKey}</span>
                         <button
                           onClick={handleCopyMenuKey}
-                          className="p-1 hover:bg-white/10 rounded text-white/60 hover:text-[#d4f458] transition-colors cursor-pointer"
+                          className="p-1 hover:bg-white/10 rounded text-white/60 hover:text-[#c084fc] transition-colors cursor-pointer"
                           title="Copy Key"
                         >
-                          {copiedMenuKey ? <Check className="w-3.5 h-3.5 text-[#d4f458]" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedMenuKey ? <Check className="w-3.5 h-3.5 text-[#c084fc]" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </div>
@@ -923,7 +923,7 @@ export const App: React.FC = () => {
                         }}
                         className="w-full py-2 px-2.5 text-left rounded-xl hover:bg-white/[0.07] text-white/85 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <Heart className="w-3.5 h-3.5 text-[#d4f458]" />
+                        <Heart className="w-3.5 h-3.5 text-[#c084fc]" />
                         <span>Liked Songs ({syncedLikedSongs.length})</span>
                       </button>
                       <button
@@ -948,7 +948,7 @@ export const App: React.FC = () => {
                         setIsProfileMenuOpen(false);
                         openLoginModal();
                       }}
-                      className="w-full py-2 rounded-full bg-[#d4f458] text-[#0b0b0f] font-bold text-xs hover:bg-[#c6e845] transition-all cursor-pointer"
+                      className="w-full py-2 rounded-full bg-[#a855f7] text-white font-bold text-xs hover:bg-[#9333ea] transition-all cursor-pointer"
                     >
                       Sign In with Key
                     </button>
@@ -963,7 +963,7 @@ export const App: React.FC = () => {
                     }}
                     className="w-full py-2 px-2.5 text-left rounded-xl hover:bg-white/[0.07] text-white/80 hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
-                    <ArrowDownCircle className="w-3.5 h-3.5 text-[#d4f458]" />
+                    <ArrowDownCircle className="w-3.5 h-3.5 text-[#c084fc]" />
                     <span>Download Android App</span>
                   </button>
                   <button
@@ -1059,7 +1059,7 @@ export const App: React.FC = () => {
                           onClick={() => setSelectedLanguage(cat.value)}
                           className={`px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer active:scale-95 ${
                             active
-                              ? 'bg-[#d4f458] text-[#0b0b0f] shadow-[0_6px_20px_rgba(212,244,88,0.25)]'
+                              ? 'bg-[#a855f7] text-white shadow-[0_6px_20px_rgba(168,85,247,0.25)]'
                               : 'bg-[#1a1a22] hover:bg-[#24242f] border border-white/[0.06] text-white/75 hover:text-white'
                           }`}
                         >
@@ -1086,7 +1086,7 @@ export const App: React.FC = () => {
                         {filteredSongs.length > 0 && (
                           <button
                             onClick={() => playSong(filteredSongs[0], filteredSongs)}
-                            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white text-xs font-bold transition-all active:scale-95 cursor-pointer"
                           >
                             <Play className="w-3.5 h-3.5 fill-current" />
                             <span>Play All</span>
@@ -1132,7 +1132,7 @@ export const App: React.FC = () => {
                           onClick={openCreatePlaylistModal}
                           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1a1a22] hover:bg-[#242430] border border-white/[0.08] text-white/85 text-xs font-medium active:scale-95 transition-all cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5 text-[#d4f458]" />
+                          <Plus className="w-3.5 h-3.5 text-[#c084fc]" />
                           <span>New Playlist</span>
                         </button>
                       </div>
@@ -1227,7 +1227,7 @@ export const App: React.FC = () => {
                         </h2>
                         <button
                           onClick={() => handleSelectView('library')}
-                          className="text-xs font-semibold text-[#9a9aa6] hover:text-[#d4f458] transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-[#9a9aa6] hover:text-[#c084fc] transition-colors cursor-pointer"
                         >
                           See all
                         </button>
@@ -1269,7 +1269,7 @@ export const App: React.FC = () => {
                                 <div className="flex flex-col min-w-0">
                                   <span
                                     className={`text-[15px] font-semibold truncate tracking-[-0.015em] ${
-                                      isThisActive ? 'text-[#d4f458]' : 'text-white'
+                                      isThisActive ? 'text-[#c084fc]' : 'text-white'
                                     }`}
                                   >
                                     {pl.name}
@@ -1284,7 +1284,7 @@ export const App: React.FC = () => {
                                 onClick={(e) => handlePlayPlaylistNow(pl, e)}
                                 className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-90 cursor-pointer ${
                                   isThisActive
-                                    ? 'bg-[#d4f458] text-[#0b0b0f] shadow-[0_6px_18px_rgba(212,244,88,0.28)]'
+                                    ? 'bg-[#a855f7] text-white shadow-[0_6px_18px_rgba(168,85,247,0.28)]'
                                     : 'bg-[#1c1c24] group-hover:bg-[#272733] border border-white/[0.07] text-white'
                                 }`}
                                 title={isThisActive && isPlaying ? 'Pause' : `Play ${pl.name}`}
@@ -1312,7 +1312,7 @@ export const App: React.FC = () => {
                             setLibraryFilter('Artists');
                             handleSelectView('library');
                           }}
-                          className="text-xs font-semibold text-[#9a9aa6] hover:text-[#d4f458] transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-[#9a9aa6] hover:text-[#c084fc] transition-colors cursor-pointer"
                         >
                           See all
                         </button>
@@ -1397,14 +1397,14 @@ export const App: React.FC = () => {
 
                   <button
                     onClick={openCreatePlaylistModal}
-                    className="w-10 h-10 rounded-full bg-[#1a1a22] hover:bg-[#252532] border border-white/[0.08] flex items-center justify-center text-white hover:text-[#d4f458] active:scale-95 transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#1a1a22] hover:bg-[#252532] border border-white/[0.08] flex items-center justify-center text-white hover:text-[#c084fc] active:scale-95 transition-all cursor-pointer"
                     title="Create New Playlist"
                   >
                     <Plus className="w-5 h-5" />
                   </button>
                 </div>
 
-                {/* Pill Filter Chips (All active in #d4f458 acid-lime) */}
+                {/* Pill Filter Chips (All active in #a855f7 acid-lime) */}
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                   {(['All', 'Playlists', 'Liked Songs', 'Artists'] as const).map((tab) => {
                     const active = libraryFilter === tab;
@@ -1414,7 +1414,7 @@ export const App: React.FC = () => {
                         onClick={() => setLibraryFilter(tab)}
                         className={`px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer active:scale-95 ${
                           active
-                            ? 'bg-[#d4f458] text-[#0b0b0f] shadow-[0_6px_18px_rgba(212,244,88,0.22)]'
+                            ? 'bg-[#a855f7] text-white shadow-[0_6px_18px_rgba(168,85,247,0.22)]'
                             : 'bg-[#1a1a22] hover:bg-[#242430] border border-white/[0.06] text-white/75 hover:text-white'
                         }`}
                       >
@@ -1433,8 +1433,8 @@ export const App: React.FC = () => {
                         className="group flex items-center justify-between gap-3.5 px-2.5 py-2 rounded-[18px] hover:bg-white/[0.05] cursor-pointer transition-all"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-[54px] h-[54px] rounded-[14px] bg-[#d4f458]/15 border border-[#d4f458]/30 flex items-center justify-center flex-shrink-0">
-                            <Heart className="w-6 h-6 fill-[#d4f458] text-[#d4f458]" />
+                          <div className="w-[54px] h-[54px] rounded-[14px] bg-[#a855f7]/15 border border-[#a855f7]/30 flex items-center justify-center flex-shrink-0">
+                            <Heart className="w-6 h-6 fill-[#a855f7] text-[#c084fc]" />
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className="text-[15px] font-semibold text-white truncate">Liked Songs</span>
@@ -1452,7 +1452,7 @@ export const App: React.FC = () => {
                               handleSelectView('favourites');
                             }
                           }}
-                          className="w-10 h-10 rounded-full bg-[#1c1c24] group-hover:bg-[#d4f458] group-hover:text-[#0b0b0f] border border-white/[0.07] text-white flex items-center justify-center flex-shrink-0 transition-all cursor-pointer"
+                          className="w-10 h-10 rounded-full bg-[#1c1c24] group-hover:bg-[#a855f7] group-hover:text-white border border-white/[0.07] text-white flex items-center justify-center flex-shrink-0 transition-all cursor-pointer"
                         >
                           <Play className="w-4 h-4 fill-current ml-0.5" />
                         </button>
@@ -1484,13 +1484,13 @@ export const App: React.FC = () => {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <ListMusic className="w-6 h-6 text-[#d4f458]" />
+                                <ListMusic className="w-6 h-6 text-[#c084fc]" />
                               )}
                             </div>
                             <div className="flex flex-col min-w-0">
                               <span
                                 className={`text-[15px] font-semibold truncate ${
-                                  isThisActive ? 'text-[#d4f458]' : 'text-white'
+                                  isThisActive ? 'text-[#c084fc]' : 'text-white'
                                 }`}
                               >
                                 {pl.name}
@@ -1505,7 +1505,7 @@ export const App: React.FC = () => {
                             onClick={(e) => handlePlayPlaylistNow(pl, e)}
                             className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-90 cursor-pointer ${
                               isThisActive
-                                ? 'bg-[#d4f458] text-[#0b0b0f]'
+                                ? 'bg-[#a855f7] text-white'
                                 : 'bg-[#1c1c24] group-hover:bg-[#272733] border border-white/[0.07] text-white'
                             }`}
                           >
@@ -1566,7 +1566,7 @@ export const App: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-white/35 group-hover:text-[#d4f458] transition-colors" />
+                        <ChevronRight className="w-5 h-5 text-white/35 group-hover:text-[#c084fc] transition-colors" />
                       </div>
                     ))}
                   </div>
@@ -1575,16 +1575,16 @@ export const App: React.FC = () => {
                 {/* Android Offline Info Promo Card (No web offline download button) */}
                 <div
                   onClick={() => setIsDownloadModalOpen(true)}
-                  className="flex items-center justify-between gap-3.5 p-4 rounded-[22px] bg-[#16161e] border border-white/[0.07] hover:border-[#d4f458]/30 cursor-pointer transition-all"
+                  className="flex items-center justify-between gap-3.5 p-4 rounded-[22px] bg-[#16161e] border border-white/[0.07] hover:border-[#a855f7]/30 cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-[#d4f458]/15 border border-[#d4f458]/30 flex items-center justify-center flex-shrink-0 text-[#d4f458]">
+                    <div className="w-11 h-11 rounded-2xl bg-[#a855f7]/15 border border-[#a855f7]/30 flex items-center justify-center flex-shrink-0 text-[#c084fc]">
                       <ArrowDownCircle className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-white truncate">Offline Mode on Android</div>
                       <div className="text-xs text-[#8e8e98] truncate">
-                        Get Melody Mobile App v1.3.0 for offline downloads
+                        Get Melody Mobile App v1.3.1 for offline downloads
                       </div>
                     </div>
                   </div>
@@ -1605,7 +1605,7 @@ export const App: React.FC = () => {
                     <button
                       onClick={handleQuickShuffleLibrary}
                       className={`w-11 h-9 rounded-full hover:bg-white/[0.1] flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
-                        isShuffle ? 'text-[#d4f458]' : 'text-white'
+                        isShuffle ? 'text-[#c084fc]' : 'text-white'
                       }`}
                       title="Shuffle Library"
                     >
@@ -1635,7 +1635,7 @@ export const App: React.FC = () => {
               <div className="space-y-5">
                 {/* Mobile Search Input */}
                 <div className="sm:hidden">
-                  <div className="flex items-center h-12 bg-[#1a1a22] border border-white/[0.09] focus-within:border-[#d4f458]/50 rounded-full px-4 transition-all">
+                  <div className="flex items-center h-12 bg-[#1a1a22] border border-white/[0.09] focus-within:border-[#a855f7]/50 rounded-full px-4 transition-all">
                     <Search className="w-4 h-4 text-[#8e8e98] mr-2.5 flex-shrink-0" />
                     <input
                       type="text"
@@ -1665,7 +1665,7 @@ export const App: React.FC = () => {
                           <button
                             key={tag}
                             onClick={() => setSearchQuery(tag)}
-                            className="px-4 py-2 rounded-full bg-[#1a1a22] hover:bg-[#d4f458] hover:text-[#0b0b0f] border border-white/[0.07] text-xs font-semibold text-white/85 transition-all cursor-pointer"
+                            className="px-4 py-2 rounded-full bg-[#1a1a22] hover:bg-[#a855f7] hover:text-white border border-white/[0.07] text-xs font-semibold text-white/85 transition-all cursor-pointer"
                           >
                             {tag}
                           </button>
@@ -1693,7 +1693,7 @@ export const App: React.FC = () => {
                           onClick={() => handleSelectView('artist', artistName)}
                           className="flex items-center gap-2.5 p-2.5 pr-4 ios-glass-card rounded-full cursor-pointer"
                         >
-                          <div className="w-8 h-8 rounded-full bg-[#d4f458] text-[#0b0b0f] flex items-center justify-center font-bold text-xs">
+                          <div className="w-8 h-8 rounded-full bg-[#a855f7] text-white flex items-center justify-center font-bold text-xs">
                             {artistName[0]}
                           </div>
                           <div>
@@ -1733,11 +1733,11 @@ export const App: React.FC = () => {
             {currentView === 'favourites' && (
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-5 sm:gap-6 ios-glass-card p-5 sm:p-8 rounded-[28px]">
-                  <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-[24px] bg-[#d4f458]/15 border border-[#d4f458]/30 flex items-center justify-center shadow-2xl flex-shrink-0">
-                    <Heart className="w-12 h-12 sm:w-16 sm:h-16 fill-[#d4f458] text-[#d4f458]" />
+                  <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-[24px] bg-[#a855f7]/15 border border-[#a855f7]/30 flex items-center justify-center shadow-2xl flex-shrink-0">
+                    <Heart className="w-12 h-12 sm:w-16 sm:h-16 fill-[#a855f7] text-[#c084fc]" />
                   </div>
                   <div className="space-y-2">
-                    <span className="inline-block px-3 py-0.5 rounded-full bg-[#d4f458]/15 border border-[#d4f458]/30 text-[10px] uppercase font-bold tracking-[0.08em] text-[#d4f458]">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-[#a855f7]/15 border border-[#a855f7]/30 text-[10px] uppercase font-bold tracking-[0.08em] text-[#c084fc]">
                       Collection
                     </span>
                     <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-[-0.03em]">
@@ -1748,7 +1748,7 @@ export const App: React.FC = () => {
                       <div className="pt-2 flex items-center justify-center sm:justify-start gap-2.5">
                         <button
                           onClick={() => playSong(syncedLikedSongs[0], syncedLikedSongs)}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#d4f458] hover:bg-[#c6e845] text-[#0b0b0f] font-bold text-sm transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-sm transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
                         >
                           <Play className="w-4 h-4 fill-current" />
                           <span>Play All</span>
@@ -1784,7 +1784,7 @@ export const App: React.FC = () => {
             {currentView === 'history' && (
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#1a1a22] border border-white/[0.08] flex items-center justify-center text-[#d4f458]">
+                  <div className="w-10 h-10 rounded-full bg-[#1a1a22] border border-white/[0.08] flex items-center justify-center text-[#c084fc]">
                     <Clock className="w-5 h-5" />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-[-0.03em]">Recently Played</h2>
@@ -1847,7 +1847,7 @@ export const App: React.FC = () => {
 
                       <div className="relative z-10 space-y-2.5 flex-1 min-w-0 text-center sm:text-left w-full">
                         <div className="flex items-center justify-center sm:justify-start gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#d4f458]/15 border border-[#d4f458]/30 text-[#d4f458] text-[10px] font-bold uppercase tracking-[0.08em]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#a855f7]/15 border border-[#a855f7]/30 text-[#c084fc] text-[10px] font-bold uppercase tracking-[0.08em]">
                             {isSystemPlaylist ? 'Curated Mix' : 'Your Playlist'}
                           </span>
                           <span className="text-[11px] text-[#9a9aa6]">320k Studio</span>
@@ -1880,7 +1880,7 @@ export const App: React.FC = () => {
                               }
                             }}
                             disabled={playlistSongs.length === 0}
-                            className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#d4f458] hover:bg-[#c6e845] disabled:opacity-40 text-[#0b0b0f] font-bold text-sm transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
+                            className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-40 text-white font-bold text-sm transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
                           >
                             <Play className="w-4 h-4 fill-current" />
                             <span>Play All</span>
@@ -1915,7 +1915,7 @@ export const App: React.FC = () => {
                       ))}
                       {loading && playlistSongs.length === 0 ? (
                         <div className="py-20 flex flex-col items-center justify-center space-y-3">
-                          <div className="w-8 h-8 border-2 border-[#d4f458] border-t-transparent rounded-full animate-spin" />
+                          <div className="w-8 h-8 border-2 border-[#a855f7] border-t-transparent rounded-full animate-spin" />
                           <p className="text-sm text-[#9a9aa6] font-medium">Loading tracks...</p>
                         </div>
                       ) : playlistSongs.length === 0 ? (
@@ -1938,7 +1938,7 @@ export const App: React.FC = () => {
       {/* Persistent Player Dock (Desktop bottom bar + Mobile floating mini-player above bottom dock) */}
       <PlayerBar onSelectArtist={(artist) => handleSelectView('artist', artist)} />
 
-      {/* FLOATING PILL MOBILE BOTTOM NAVIGATION DOCK (Exact Reference Mockup — Active tab in #d4f458 circle!) */}
+      {/* FLOATING PILL MOBILE BOTTOM NAVIGATION DOCK (Exact Reference Mockup — Active tab in #a855f7 circle!) */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pointer-events-none select-none">
         <nav className="max-w-[356px] mx-auto ios-glass-dock rounded-full p-1.5 flex items-center justify-between pointer-events-auto">
           {[
@@ -1960,7 +1960,7 @@ export const App: React.FC = () => {
                 onClick={onClick}
                 className={`w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
                   active
-                    ? 'bg-[#d4f458] text-[#0b0b0f] shadow-[0_6px_18px_rgba(212,244,88,0.35)]'
+                    ? 'bg-[#a855f7] text-white shadow-[0_6px_18px_rgba(168,85,247,0.35)]'
                     : 'text-white/60 hover:text-white'
                 }`}
                 aria-label={label}
@@ -2000,7 +2000,7 @@ export const App: React.FC = () => {
                 placeholder="e.g. Late Night Drives"
                 autoFocus
                 maxLength={60}
-                className="w-full px-4 py-3 rounded-2xl bg-black/45 border border-white/[0.12] focus:border-[#d4f458]/60 text-sm text-white placeholder:text-[#646470] outline-none"
+                className="w-full px-4 py-3 rounded-2xl bg-black/45 border border-white/[0.12] focus:border-[#a855f7]/60 text-sm text-white placeholder:text-[#646470] outline-none"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
@@ -2013,7 +2013,7 @@ export const App: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isCreatingPlaylist || !newPlaylistInput.trim()}
-                  className="px-5 py-2 rounded-full bg-[#d4f458] hover:bg-[#c6e845] disabled:opacity-40 text-[#0b0b0f] text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
                 >
                   {isCreatingPlaylist ? 'Creating...' : 'Create'}
                 </button>
@@ -2058,7 +2058,7 @@ export const App: React.FC = () => {
       {/* Non-blocking Floating Glass Toast */}
       {toastMsg && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full ios-glass-sheet text-xs font-semibold text-white flex items-center gap-2 shadow-2xl animate-fade-in pointer-events-none">
-          <span className="w-2 h-2 rounded-full bg-[#d4f458]" />
+          <span className="w-2 h-2 rounded-full bg-[#a855f7]" />
           <span>{toastMsg}</span>
         </div>
       )}

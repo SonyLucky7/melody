@@ -6,6 +6,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -410,16 +416,16 @@ fun MelodyApp() {
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            // Floating Frosted Dark Pill Dock with Solid #D4F458 Active Circle
+            // Floating Frosted Dark Pill Dock with Solid Melody Purple Active Circle
             val dockShape = RoundedCornerShape(50)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 24.dp)
                     .clip(dockShape)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xEE1E1E27), Color(0xF613131A))
+                            colors = listOf(Color(0xF01F1F29), Color(0xF813131B))
                         )
                     )
                     .border(
@@ -429,7 +435,7 @@ fun MelodyApp() {
                         ),
                         shape = dockShape
                     )
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -466,19 +472,25 @@ fun MelodyApp() {
             }
         }
 
-        // LAYER 3: True Full-Screen Edge-to-Edge Now Playing Sheet Overlay
-        if (isFullPlayerVisible && currentSong != null) {
-            FullPlayerSheet(
-                song = currentSong,
-                isPlaying = isPlaying,
-                progressMs = progressMs,
-                durationMs = durationMs,
-                onTogglePlay = { MelodyPlayerManager.togglePlay() },
-                onNext = { MelodyPlayerManager.next() },
-                onPrev = { MelodyPlayerManager.prev() },
-                onSeekTo = { pos -> MelodyPlayerManager.seekTo(pos) },
-                onDismiss = { isFullPlayerVisible = false }
-            )
+        // LAYER 3: Smooth Animated Full-Screen Edge-to-Edge Now Playing Sheet Overlay
+        AnimatedVisibility(
+            visible = isFullPlayerVisible && currentSong != null,
+            enter = slideInVertically(initialOffsetY = { it / 4 }, animationSpec = tween(260)) + fadeIn(tween(220)),
+            exit = slideOutVertically(targetOffsetY = { it / 4 }, animationSpec = tween(220)) + fadeOut(tween(180))
+        ) {
+            if (currentSong != null) {
+                FullPlayerSheet(
+                    song = currentSong,
+                    isPlaying = isPlaying,
+                    progressMs = progressMs,
+                    durationMs = durationMs,
+                    onTogglePlay = { MelodyPlayerManager.togglePlay() },
+                    onNext = { MelodyPlayerManager.next() },
+                    onPrev = { MelodyPlayerManager.prev() },
+                    onSeekTo = { pos -> MelodyPlayerManager.seekTo(pos) },
+                    onDismiss = { isFullPlayerVisible = false }
+                )
+            }
         }
     }
 
