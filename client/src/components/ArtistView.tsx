@@ -13,6 +13,13 @@ interface ArtistViewProps {
 }
 
 const ARTIST_METADATA: Record<string, { banner: string; avatar: string; listeners: string; bio: string; rank: string }> = {
+  'Sai Abhyankkar': {
+    banner: 'linear-gradient(180deg, rgba(168, 85, 247, 0.72) 0%, rgba(18, 18, 18, 1) 100%)',
+    avatar: '/covers/sai-abhyankkar-avatar.jpg',
+    listeners: '14,820,000',
+    bio: 'Sai Abhyankkar is an Indian music composer, singer, and multi-instrumentalist behind viral Think Indie anthems Katchi Sera, Aasa Kooda, Sithira Puthiri, Vizhi Veekura, and blockbuster Tamil, Telugu & Malayalam soundtracks.',
+    rank: '#1 in South Indie & Film Music',
+  },
   'The Weeknd': {
     banner: 'linear-gradient(180deg, rgba(140, 40, 160, 0.7) 0%, rgba(18, 18, 18, 1) 100%)',
     avatar: '/covers/the-weeknd-avatar.jpg',

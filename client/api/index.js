@@ -112,6 +112,14 @@ function getBotTokens() {
 
 const CURATED_PLAYLISTS = [
   {
+    id: 17,
+    name: 'Sai Abhyankkar Essentials',
+    description: 'Katchi Sera, Aasa Kooda, Sithira Puthiri, Vizhi Veekura, Oorum Blood, Pavazha Malli, God Mode, Veezha Veera & full discography.',
+    total_songs: 76,
+    cover_url: 'https://melody-chi-nine.vercel.app/covers/sai-abhyankkar-avatar.jpg',
+    query: `SELECT s.id, s.title, s.artist, s.album, s.language, s.duration_seconds, s.cover_url FROM playlist_songs ps JOIN songs s ON s.id = ps.song_id WHERE ps.playlist_id = 17 ORDER BY ps.position ASC, ps.song_id ASC`,
+  },
+  {
     id: 15,
     name: 'A Hindi',
     description: 'Jhume Re Gori, Afghan Jalebi, Chikni Chameli, Dholida, Pinga, Ghoomar, Nagada Sang Dhol & Bollywood hits.',
@@ -123,8 +131,8 @@ const CURATED_PLAYLISTS = [
   {
     id: 14,
     name: 'A Telugu',
-    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Othaiyadi Pathayila, Vazhithunaiye, Katchi Sera, Aasa Kooda & South melodies.',
-    total_songs: 34,
+    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Aeroplane, Punchiri, Pesamale, IMAYE, Katchi Sera, Aasa Kooda & South melodies.',
+    total_songs: 38,
     cover_url:
       'https://mosaic.scdn.co/640/ab67616d00001e02455b426149833ff977f81656ab67616d00001e027e23cd1ca5abcf039d176f08ab67616d00001e027fe12eefb56610912fa8f9b4ab67616d00001e0284351604b643064b97982db5',
     query: `SELECT s.id, s.title, s.artist, s.album, s.language, s.duration_seconds, s.cover_url FROM playlist_songs ps JOIN songs s ON s.id = ps.song_id WHERE ps.playlist_id = 14 ORDER BY ps.position ASC, ps.song_id ASC`,

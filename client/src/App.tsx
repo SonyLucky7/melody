@@ -72,6 +72,13 @@ function getGreeting(): string {
 // Curated Public Playlists always available to EVERYONE across mobile & desktop
 export const PUBLIC_PLAYLISTS: Playlist[] = [
   {
+    id: 17,
+    name: 'Sai Abhyankkar Essentials',
+    description: 'Katchi Sera, Aasa Kooda, Sithira Puthiri, Vizhi Veekura, Oorum Blood, Pavazha Malli, God Mode, Veezha Veera & full discography.',
+    total_songs: 76,
+    cover_url: 'https://melody-chi-nine.vercel.app/covers/sai-abhyankkar-avatar.jpg',
+  },
+  {
     id: 15,
     name: 'A Hindi',
     description: 'Jhume Re Gori, Afghan Jalebi, Chikni Chameli, Dholida, Pinga, Ghoomar, Nagada Sang Dhol & Bollywood hits.',
@@ -81,8 +88,8 @@ export const PUBLIC_PLAYLISTS: Playlist[] = [
   {
     id: 14,
     name: 'A Telugu',
-    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Othaiyadi Pathayila, Vazhithunaiye, Katchi Sera, Aasa Kooda & South melodies.',
-    total_songs: 34,
+    description: 'Vennelave Vennelave, Maate Vinadhuga, Inthandham, Aeroplane, Punchiri, Pesamale, IMAYE, Katchi Sera, Aasa Kooda & South melodies.',
+    total_songs: 38,
     cover_url: 'https://mosaic.scdn.co/640/ab67616d00001e02455b426149833ff977f81656ab67616d00001e027e23cd1ca5abcf039d176f08ab67616d00001e027fe12eefb56610912fa8f9b4ab67616d00001e0284351604b643064b97982db5',
   },
   {
@@ -189,6 +196,7 @@ export function isArtistMatch(songArtist: string, targetArtist: string): boolean
     '50 cent': ['50 cent', '50cent', 'curtis jackson'],
     'eminem': ['eminem', 'slim shady', 'marshall mathers'],
     'kulwinder billa': ['kulwinder billa'],
+    'sai abhyankkar': ['sai abhyankkar', 'abhyankkar'],
   };
 
   for (const [canonical, aliasList] of Object.entries(aliases)) {
@@ -215,6 +223,10 @@ export function getPlaylistTracks(playlist: Playlist, songCatalog: Song[]): Song
   if (!playlist || !songCatalog || songCatalog.length === 0) return [];
   const nameLower = (playlist.name || '').toLowerCase();
   const id = Number(playlist.id);
+
+  if (id === 17 || nameLower.includes('sai abhyankkar')) {
+    return songCatalog.filter((x) => isArtistMatch(x.artist, 'Sai Abhyankkar'));
+  }
 
   if (id === 15 || nameLower === 'a hindi') {
     return songCatalog.filter((x) => {
@@ -677,6 +689,7 @@ export const App: React.FC = () => {
 
   const LANGUAGE_FILTERS = [
     { label: 'All', value: '' },
+    { label: 'Tamil', value: 'Tamil' },
     { label: 'Telugu', value: 'Telugu' },
     { label: 'Hindi', value: 'Hindi' },
     { label: 'English', value: 'English' },
@@ -685,6 +698,7 @@ export const App: React.FC = () => {
     { label: 'Slowed', value: 'Slowed' },
   ];
 
+  const saiAbhyankkarSongs = songs.filter((s) => isArtistMatch(s.artist, 'Sai Abhyankkar'));
   const theWeekndSongs = songs.filter((s) => isArtistMatch(s.artist, 'The Weeknd'));
   const lanaSongs = songs.filter((s) => isArtistMatch(s.artist, 'Lana Del Rey'));
   const arianaSongs = songs.filter((s) => isArtistMatch(s.artist, 'Ariana Grande'));
@@ -692,6 +706,7 @@ export const App: React.FC = () => {
   const honeySongs = songs.filter((s) => isArtistMatch(s.artist, 'Yo Yo Honey Singh'));
 
   const featuredArtists = [
+    { name: 'Sai Abhyankkar', img: '/covers/sai-abhyankkar-avatar.jpg', count: saiAbhyankkarSongs.length },
     { name: 'Sidhu Moose Wala', img: '/covers/desi-295-mvs26s80.jpg', count: sidhuSongs.length },
     { name: 'Yo Yo Honey Singh', img: '/covers/desi-desi-kalakaar-mvs2csms.jpg', count: honeySongs.length },
     { name: 'Ariana Grande', img: '/covers/ariana-positions-mvrzwtf6.jpg', count: arianaSongs.length },
@@ -1660,7 +1675,7 @@ export const App: React.FC = () => {
                       Quick Discover
                     </h3>
                     <div className="flex flex-wrap gap-2">
-                      {['Telugu', 'Hindi', 'The Weeknd', 'Phonk', 'Slowed', 'Sidhu Moose Wala', 'Motivation', 'Lana Del Rey'].map(
+                      {['Sai Abhyankkar', 'Tamil', 'Telugu', 'Hindi', 'The Weeknd', 'Phonk', 'Slowed', 'Sidhu Moose Wala', 'Motivation'].map(
                         (tag) => (
                           <button
                             key={tag}
