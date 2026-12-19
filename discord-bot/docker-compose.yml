@@ -1,0 +1,10 @@
+services:
+  melody-discord-bot:
+    build: .
+    container_name: melody-discord-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3001:3001"
+    mem_limit: 512m
