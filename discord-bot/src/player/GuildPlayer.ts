@@ -109,6 +109,14 @@ export class GuildPlayer {
     });
     this.connection = conn;
 
+    conn.on('error', (err) => {
+      console.error(`[GuildPlayer ${this.guildId}] VoiceConnection error:`, err.message);
+    });
+
+    conn.on('stateChange', (oldState, newState) => {
+      console.log(`[GuildPlayer ${this.guildId}] Voice: ${oldState.status} -> ${newState.status}`);
+    });
+
     conn.on(VoiceConnectionStatus.Disconnected, async () => {
       try {
         await Promise.race([

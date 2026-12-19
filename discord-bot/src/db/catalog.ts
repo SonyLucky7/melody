@@ -305,7 +305,6 @@ export class MelodyCatalog {
         `SELECT p.id, p.name, COUNT(ps.song_id)::int AS total_songs
          FROM playlists p
          LEFT JOIN playlist_songs ps ON ps.playlist_id = p.id
-         WHERE p.is_public = true
          GROUP BY p.id, p.name
          ORDER BY p.id DESC`
       );
