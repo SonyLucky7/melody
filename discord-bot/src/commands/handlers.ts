@@ -176,7 +176,7 @@ export async function handleSlashCommand(
 
         const player = deps.players.getOrCreate(guildId);
         player.setTextChannel(interaction.channelId);
-        await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator);
+        await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator, userVoice.bitrate);
         const { startedImmediately, queuedCount } = await player.enqueueAndPlay(tracks, {
           suppressFirstCard: true,
         });
@@ -251,7 +251,7 @@ export async function handleSlashCommand(
 
         const player = deps.players.getOrCreate(guildId);
         player.setTextChannel(interaction.channelId);
-        await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator);
+        await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator, userVoice.bitrate);
         const { startedImmediately } = await player.enqueueAndPlay(tracks, {
           suppressFirstCard: true,
         });

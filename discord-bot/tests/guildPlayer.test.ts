@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { clampOpusBitrate, resolveFfmpegBinary } from '../src/player/audioConfig.js';
 import { QueueEngine } from '../src/player/QueueEngine.js';
 import { buildNowPlayingPayload, buildQueueEmbed, formatDuration, MELODY_PURPLE } from '../src/ui/embeds.js';
 import type { Track } from '../src/types.js';
@@ -118,5 +119,24 @@ describe('Melody Purple Embeds', () => {
     expect(json.color).toBe(MELODY_PURPLE);
     expect(json.description).toContain('Aasa Kooda');
     expect(json.description).toContain('Sithira Puthiri');
+  });
+});
+
+describe('HD Opus Audio Config', () => {
+  it('clamps Discord voice channel bitrate cleanly between 64k and 384k with 96k default', () => {
+    expect(clampOpusBitrate(undefined)).toBe(96_000);
+    expect(clampOpusBitrate(32_000)).toBe(64_000);
+    expect(clampOpusBitrate(96_000)).toBe(96_000);
+    expect(clampOpusBitrate(256_000)).toBe(256_000);
+    expect(clampOpusBitrate(512_000)).toBe(384_000);
+  });
+
+  it('prefers explicit ffmpeg-static path when file exists and falls back to system ffmpeg', () => {
+    expect(resolveFfmpegBinary('/app/node_modules/ffmpeg-static/ffmpeg', () => true)).toBe(
+      '/app/node_modules/ffmpeg-static/ffmpeg'
+    );
+    expect(resolveFfmpegBinary('/missing/ffmpeg', () => false)).toBe('ffmpeg');
+    expect(resolveFfmpegBinary(null)).toBe('ffmpeg');
+    expect(resolveFfmpegBinary('')).toBe('ffmpeg');
   });
 });

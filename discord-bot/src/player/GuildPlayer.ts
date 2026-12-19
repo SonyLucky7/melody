@@ -19,6 +19,7 @@ import type { FallbackResolver } from '../services/fallbackResolver.js';
 import type { TelegramStreamService } from '../services/telegramStream.js';
 import type { LoopMode, QueueSnapshot, Track } from '../types.js';
 import { buildErrorEmbed, buildInfoEmbed, buildNowPlayingPayload } from '../ui/embeds.js';
+import { clampOpusBitrate, resolveFfmpegBinary } from './audioConfig.js';
 import { QueueEngine } from './QueueEngine.js';
 
 export interface GuildPlayerDeps {
@@ -44,6 +45,7 @@ export class GuildPlayer {
   private destroyed = false;
   private textChannelId: string | null = null;
   private voiceChannelId: string | null = null;
+  private channelBitrate = 96_000;
   private lastNowPlayingMessageId: string | null = null;
 
   constructor(
@@ -94,8 +96,10 @@ export class GuildPlayer {
 
   async connect(
     voiceChannelId: string,
-    adapterCreator: DiscordGatewayAdapterCreator
+    adapterCreator: DiscordGatewayAdapterCreator,
+    channelBitrate?: number | null
   ): Promise<void> {
+    this.channelBitrate = clampOpusBitrate(channelBitrate);
     if (
       this.connection &&
       this.voiceChannelId === voiceChannelId &&
@@ -212,8 +216,9 @@ export class GuildPlayer {
         return;
       }
 
+      const ffmpegBin = resolveFfmpegBinary();
       const ffmpeg = spawn(
-        'ffmpeg',
+        ffmpegBin,
         [
           '-loglevel',
           'error',
@@ -253,6 +258,11 @@ export class GuildPlayer {
         inputType: StreamType.Raw,
         inlineVolume: true,
       });
+      try {
+        resource.encoder?.setBitrate(this.channelBitrate);
+        resource.encoder?.setFEC(true);
+        resource.encoder?.setPLP(0.05);
+      } catch {}
       resource.volume?.setVolume(this.queue.getVolume() / 100);
       this.currentResource = resource;
       this.consecutiveErrors = 0;
