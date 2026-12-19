@@ -54,6 +54,10 @@ export class GuildPlayer {
       behaviors: { noSubscriber: NoSubscriberBehavior.Pause },
     });
 
+    this.audioPlayer.on('stateChange', (oldState, newState) => {
+      console.log(`[GuildPlayer ${this.guildId}] Audio: ${oldState.status} -> ${newState.status}`);
+    });
+
     this.audioPlayer.on(AudioPlayerStatus.Idle, () => {
       if (this.destroyed || this.suppressIdleAdvance) return;
       this.cleanupActiveStream();
@@ -80,6 +84,10 @@ export class GuildPlayer {
     return this.voiceChannelId;
   }
 
+  isReady(): boolean {
+    return !this.destroyed && this.connection?.state.status === VoiceConnectionStatus.Ready;
+  }
+
   setTextChannel(channelId: string): void {
     this.textChannelId = channelId;
   }
@@ -91,13 +99,16 @@ export class GuildPlayer {
     if (
       this.connection &&
       this.voiceChannelId === voiceChannelId &&
-      this.connection.state.status !== VoiceConnectionStatus.Destroyed
+      this.connection.state.status === VoiceConnectionStatus.Ready
     ) {
       return;
     }
 
     if (this.connection && this.connection.state.status !== VoiceConnectionStatus.Destroyed) {
-      this.connection.destroy();
+      try {
+        this.connection.destroy();
+      } catch {}
+      this.connection = null;
     }
 
     this.voiceChannelId = voiceChannelId;
@@ -131,26 +142,46 @@ export class GuildPlayer {
     });
 
     conn.on(VoiceConnectionStatus.Destroyed, () => {
-      if (!this.destroyed) {
+      if (!this.destroyed && this.connection === conn) {
         this.destroy();
       }
     });
 
-    await entersState(conn, VoiceConnectionStatus.Ready, 20_000);
-    conn.subscribe(this.audioPlayer);
+    try {
+      try {
+        await entersState(conn, VoiceConnectionStatus.Ready, 12_000);
+      } catch {
+        // Retry once with rejoin() in case Discord held a stale voice session after a bot restart
+        console.warn(`[GuildPlayer ${this.guildId}] Voice handshake timed out in state=${conn.state.status}; retrying rejoin...`);
+        conn.rejoin({ channelId: voiceChannelId, selfDeaf: true, selfMute: false });
+        await entersState(conn, VoiceConnectionStatus.Ready, 12_000);
+      }
+      conn.subscribe(this.audioPlayer);
+    } catch (err) {
+      try {
+        if (conn.state.status !== VoiceConnectionStatus.Destroyed) conn.destroy();
+      } catch {}
+      this.connection = null;
+      this.voiceChannelId = null;
+      this.destroy();
+      throw new Error('Could not connect to the voice channel in time. Please try `/play` again.');
+    }
   }
 
-  async enqueueAndPlay(tracks: Track[]): Promise<{ startedImmediately: boolean; queuedCount: number }> {
+  async enqueueAndPlay(
+    tracks: Track[],
+    options: { suppressFirstCard?: boolean } = {}
+  ): Promise<{ startedImmediately: boolean; queuedCount: number }> {
     this.clearIdleTimer();
     this.queue.enqueue(tracks);
     if (!this.queue.getCurrent() && this.audioPlayer.state.status === AudioPlayerStatus.Idle) {
-      await this.playNext(false);
+      await this.playNext(false, options.suppressFirstCard);
       return { startedImmediately: true, queuedCount: tracks.length };
     }
     return { startedImmediately: false, queuedCount: tracks.length };
   }
 
-  async playNext(forceSkip: boolean): Promise<void> {
+  async playNext(forceSkip: boolean, suppressCard = false): Promise<void> {
     if (this.destroyed) return;
     const token = ++this.playToken;
     this.cleanupActiveStream();
@@ -227,7 +258,9 @@ export class GuildPlayer {
       this.consecutiveErrors = 0;
 
       this.audioPlayer.play(resource);
-      await this.postNowPlayingCard();
+      if (!suppressCard) {
+        await this.postNowPlayingCard();
+      }
     } catch (err: any) {
       console.error(`[GuildPlayer ${this.guildId}] Failed to start "${track.title}":`, err?.message || err);
       this.cleanupActiveStream();
@@ -402,7 +435,9 @@ export class GuildPlayer {
       const payload = buildNowPlayingPayload(this.getSnapshot());
       const sent = await ch.send(payload);
       this.lastNowPlayingMessageId = sent.id;
-    } catch {}
+    } catch (err: any) {
+      console.warn(`[GuildPlayer ${this.guildId}] Could not post Now Playing card:`, err?.message || err);
+    }
   }
 
   private async sendChannelNotice(embed: ReturnType<typeof buildInfoEmbed>): Promise<void> {

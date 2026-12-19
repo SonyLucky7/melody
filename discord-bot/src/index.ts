@@ -53,6 +53,16 @@ async function main(): Promise<void> {
   client.once(Events.ClientReady, (readyClient) => {
     console.log(`[Melody Bot] Online as ${readyClient.user.tag} in ${readyClient.guilds.cache.size} server(s)!`);
     readyClient.user.setActivity('Melody Studio • /play', { type: ActivityType.Listening });
+    // Clear any ghost voice session left on Discord edge from a hard restart
+    for (const [, guild] of readyClient.guilds.cache) {
+      if (guild.members.me?.voice.channelId) {
+        console.log(`[Melody Bot] Clearing stale voice session in guild ${guild.name}...`);
+        guild.shard.send({
+          op: 4,
+          d: { guild_id: guild.id, channel_id: null, self_mute: false, self_deaf: true },
+        });
+      }
+    }
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {

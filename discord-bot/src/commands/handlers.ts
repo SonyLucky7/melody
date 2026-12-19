@@ -81,8 +81,14 @@ export async function handleSlashCommand(
 
   const guildId = interaction.guildId;
   const member = interaction.member;
-  const userVoice = getMemberVoiceChannel(member);
-  const existingPlayer = deps.players.get(guildId);
+  const userVoice =
+    interaction.guild.voiceStates.cache.get(interaction.user.id)?.channel ||
+    getMemberVoiceChannel(member);
+  let existingPlayer = deps.players.get(guildId);
+  if (existingPlayer && !existingPlayer.isReady()) {
+    existingPlayer.destroy();
+    existingPlayer = undefined;
+  }
 
   const ensureSameVoice = async (): Promise<boolean> => {
     if (!userVoice) {
@@ -94,6 +100,7 @@ export async function handleSlashCommand(
     }
     if (
       existingPlayer &&
+      existingPlayer.isReady() &&
       existingPlayer.currentVoiceChannelId &&
       existingPlayer.currentVoiceChannelId !== userVoice.id
     ) {
@@ -170,15 +177,19 @@ export async function handleSlashCommand(
         const player = deps.players.getOrCreate(guildId);
         player.setTextChannel(interaction.channelId);
         await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator);
-        const { startedImmediately, queuedCount } = await player.enqueueAndPlay(tracks);
+        const { startedImmediately, queuedCount } = await player.enqueueAndPlay(tracks, {
+          suppressFirstCard: true,
+        });
 
-        if (queuedCount === 1) {
+        if (startedImmediately) {
+          await interaction.editReply(buildNowPlayingPayload(player.getSnapshot()));
+        } else if (queuedCount === 1) {
           const t = tracks[0];
           const srcLabel = t.source === 'melody' ? 'Melody Studio (Telegram)' : 'YouTube Fallback';
           await interaction.editReply({
             embeds: [
               buildInfoEmbed(
-                startedImmediately ? 'Starting Playback' : 'Added to Queue',
+                'Added to Queue',
                 `**${t.title}** — *${t.artist}* \`[${formatDuration(t.durationSec)}]\`\nSource: ${srcLabel}`,
                 t.coverUrl
               ),
@@ -241,17 +252,23 @@ export async function handleSlashCommand(
         const player = deps.players.getOrCreate(guildId);
         player.setTextChannel(interaction.channelId);
         await player.connect(userVoice.id, interaction.guild.voiceAdapterCreator);
-        await player.enqueueAndPlay(tracks);
-
-        await interaction.editReply({
-          embeds: [
-            buildInfoEmbed(
-              `Queued Playlist: ${loaded.playlist.name}`,
-              `Added **${tracks.length} songs**${shouldShuffle ? ' (shuffled)' : ''} from Melody's live library.\n${loaded.playlist.description}`,
-              loaded.playlist.coverUrl
-            ),
-          ],
+        const { startedImmediately } = await player.enqueueAndPlay(tracks, {
+          suppressFirstCard: true,
         });
+
+        if (startedImmediately) {
+          await interaction.editReply(buildNowPlayingPayload(player.getSnapshot()));
+        } else {
+          await interaction.editReply({
+            embeds: [
+              buildInfoEmbed(
+                `Queued Playlist: ${loaded.playlist.name}`,
+                `Added **${tracks.length} songs**${shouldShuffle ? ' (shuffled)' : ''} from Melody's live library.\n${loaded.playlist.description}`,
+                loaded.playlist.coverUrl
+              ),
+            ],
+          });
+        }
       } catch (err: any) {
         console.error('[Command /playlist Error]', err);
         await interaction.editReply({
