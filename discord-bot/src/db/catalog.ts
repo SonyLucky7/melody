@@ -24,6 +24,15 @@ const BARE_SONG_COLUMNS =
 
 export const CURATED_PLAYLISTS: CuratedPlaylistDef[] = [
   {
+    id: 18,
+    name: 'Lucky',
+    description: 'Love Me Not, Sailor Song, All The Stars, Love Story, I Wanna Be Yours, Young And Beautiful, Sweater Weather, Golden Brown & chill favorites.',
+    totalSongs: 14,
+    coverUrl:
+      'https://mosaic.scdn.co/640/ab67616d00001e0233b05d358247bbe9971370f2ab67616d00001e024ae8ff731c49965bf2083405ab67616d00001e02c027ad28821777b00dcaa888ab67616d00001e02e6065f209e0a01986206bd53',
+    query: `SELECT ${SONG_COLUMNS} FROM playlist_songs ps JOIN songs s ON s.id = ps.song_id WHERE ps.playlist_id = 18 ORDER BY ps.position ASC, ps.song_id ASC`,
+  },
+  {
     id: 17,
     name: 'Sai Abhyankkar Essentials',
     description: 'Katchi Sera, Aasa Kooda, Sithira Puthiri, Vizhi Veekura, Oorum Blood, Pavazha Malli, God Mode & complete discography.',

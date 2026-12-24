@@ -72,6 +72,13 @@ function getGreeting(): string {
 // Curated Public Playlists always available to EVERYONE across mobile & desktop
 export const PUBLIC_PLAYLISTS: Playlist[] = [
   {
+    id: 18,
+    name: 'Lucky',
+    description: 'Love Me Not, Sailor Song, All The Stars, Love Story, I Wanna Be Yours, Young And Beautiful, Sweater Weather, Golden Brown & chill favorites.',
+    total_songs: 14,
+    cover_url: 'https://mosaic.scdn.co/640/ab67616d00001e0233b05d358247bbe9971370f2ab67616d00001e024ae8ff731c49965bf2083405ab67616d00001e02c027ad28821777b00dcaa888ab67616d00001e02e6065f209e0a01986206bd53',
+  },
+  {
     id: 17,
     name: 'Sai Abhyankkar Essentials',
     description: 'Katchi Sera, Aasa Kooda, Sithira Puthiri, Vizhi Veekura, Oorum Blood, Pavazha Malli, God Mode, Veezha Veera & full discography.',
@@ -223,6 +230,10 @@ export function getPlaylistTracks(playlist: Playlist, songCatalog: Song[]): Song
   if (!playlist || !songCatalog || songCatalog.length === 0) return [];
   const nameLower = (playlist.name || '').toLowerCase();
   const id = Number(playlist.id);
+
+  if (id === 18 || nameLower === 'lucky') {
+    return songCatalog.filter((x) => x.album?.toLowerCase() === 'lucky');
+  }
 
   if (id === 17 || nameLower.includes('sai abhyankkar')) {
     return songCatalog.filter((x) => isArtistMatch(x.artist, 'Sai Abhyankkar'));
